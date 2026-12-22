@@ -68,7 +68,7 @@ This is the first step for every host, and the box always starts empty, so a new
 U1, U2, U4, U5, U7, U11, B2, B4 and X12 can be ticked. U1 is about screens being built, shot and compared, which they are. B2's 29 February rule and B4's window were checked by reading the code and its test cases, not by running them. X12 asks only for the pages and their mark; the legal review itself is still to do.
 
 - **U2, tick.** Proof: `src/ui/theme.test.ts` fails on a stray colour, a raw radius or spacing, or a raw size used twice; it passes. A width or position drawn only once may still stand in its screen; the test says so.
-- **U7, tick**, once `e2e/12-failed-load.spec.ts` has a recorded pass. Proof: every page that loads data goes through `Gate` or handles loading, offline and error itself; the gallery shows those states and the empty ones, with no problem in `proof/screens/report.json`.
+- **U7, tick.** Proof: `e2e/12-failed-load.spec.ts` passes in the clean clone (`proof/v1-clean-clone.txt`); every page that loads data goes through `Gate` or handles loading, offline and error itself; the gallery shows those states and the empty ones, with no problem in `proof/screens/report.json`.
 
 **Final line, code at `afd91bc`:** all 106 of 106 gallery screens and states have been inspected by eye: 95 at `364776e`, 6 at `2ce39a1`, and now the last 5 (`16-today-reveal--live`, and 01 and 26 offline and error) plus all six states of 12 again, at 9 sizes. The rest were not looked at again after later changes; `proof/screens/report.json` finds no problem in any of the 106. No high is open. One medium is open: M4, the owner's decision.
 
