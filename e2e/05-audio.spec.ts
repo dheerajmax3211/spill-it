@@ -205,12 +205,18 @@ test("03 12: tapping the mic before picking an option never leads to a recording
   const priya = await world.person("Priya");
   await toFirstAnswer(priya);
   await expect(button(priya, "Record your answer")).toBeDisabled();
+  // It is only marked disabled, so that the tap can be answered.
   await button(priya, "Record your answer").click({ force: true });
+  await expect(priya.page.getByRole("alert").filter({ hasText: "Pick one of the four first." })).toBeVisible();
   await priya.page.waitForTimeout(1500);
-  // Either the tap asks for a pick first, or the take survives until one is made.
-  if (await button(priya, "Stop recording").isVisible()) {
-    await button(priya, "Stop recording").click();
-    await button(priya, "Use this one").click();
-    await expect(options(priya), "a way to pick, with the recording kept").toHaveCount(4);
-  } else await expect(options(priya)).toHaveCount(4);
+  expect(await mic(priya), "the microphone was never asked for").toEqual({ asked: 0, live: 0 });
+  await expect(heading(priya, "Spill it.")).toHaveCount(0);
+  await expect(options(priya)).toHaveCount(4);
+
+  // With a pick, the same button records.
+  await options(priya).nth(1).click();
+  await expect(text(priya, "Pick one of the four first.")).toHaveCount(0);
+  await button(priya, "Record your answer").click();
+  await expect(heading(priya, "Spill it.")).toBeVisible();
+  expect((await mic(priya)).asked).toBe(1);
 });
