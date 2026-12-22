@@ -11,7 +11,7 @@
 - Playwright Chromium and WebKit
 
 ## Skills and MCP servers
-Used from the existing Claude Code setup; no new skill and no MCP server was installed.
+Used for the build, from the existing Claude Code setup:
 
 | Skill | Source |
 |---|---|
@@ -22,6 +22,23 @@ Used from the existing Claude Code setup; no new skill and no MCP server was ins
 | webapp-testing | user skill in `~/.claude/skills` (terms in its LICENSE.txt) |
 | code-review, security-review | built into Claude Code |
 
-No separate accessibility skill was used; accessibility is checked by axe, a keyboard sweep and Lighthouse.
-The FigCraft MCP server was **not** added: the steps in the brief are Hermes commands and this was built with
-Claude Code (`DECISIONS.md` D1). The design was read from its PNGs and with the `figcraft-cli` command line.
+The app was built with Claude Code using the skills above (`DECISIONS.md` D1). The Hermes setup the brief asks for
+was done afterwards, so that Hermes has it for further work. Proof: `proof/s1-hermes.txt`.
+
+## Hermes (added 22 December)
+- MCP server `figcraft` (`~/.local/bin/figcraft-cli --args mcp`): added and tested.
+- Already there: `claude-design`, `design-md`, `popular-web-designs` (design), `test-driven-development`,
+  `systematic-debugging`, `requesting-code-review`, `open-code-review`.
+- Installed now, each passed Hermes's scan without `--force`:
+
+| Skill | Source | Scan |
+|---|---|---|
+| react-best-practices | `vercel-labs/agent-skills` | safe |
+| supabase | `supabase/agent-skills` | safe |
+| supabase-postgres-best-practices | `supabase/agent-skills` | safe |
+| accessibility | `addyosmani/web-quality-skills` | safe |
+| playwright | `openai/skills` (curated) | safe |
+| security-best-practices | `openai/skills` (curated) | caution, allowed for a trusted source |
+
+The only script among them is `playwright_cli.sh`, which runs Microsoft's `@playwright/cli` through `npx`.
+To undo: `hermes mcp remove figcraft` and `hermes skills uninstall <name>`.

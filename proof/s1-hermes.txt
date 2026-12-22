@@ -1,0 +1,23 @@
+# S1: Hermes setup, 2026-12-22 21:17
+
+$ hermes mcp list | grep figcraft
+ figcraft /Users/dheerajsrinivasa/.... all ✓ enabled
+
+$ hermes mcp test figcraft
+  ✓ Connected (895ms)
+  ✓ Tools discovered: 19
+
+$ hermes skills list (the ones this brief asks for)
+ accessibility |  skills.sh |  community |  enabled 
+ nexus-code-review |  clawhub |  community |  enabled 
+ open-code-review |  clawhub |  community |  enabled 
+ playwright |  github |  trusted |  enabled 
+ security-best-practices |  github |  trusted |  enabled 
+ supabase |  skills.sh |  community |  enabled 
+ supabase-postgres-best-practices |  skills.sh |  community |  enabled 
+ vercel-react-best-practices |  local |  local |  enabled 
+ creative/claude-design |  local |  local |  enabled 
+ design-md |  official |  official |  enabled 
+ software-development/requesting-code-review |  local |  local |  enabled 
+ software-development/systematic-debugging |  local |  local |  enabled 
+ software-development/test-driven-development |  local |  local |  enabled 
