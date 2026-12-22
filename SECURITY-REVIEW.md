@@ -2,6 +2,53 @@
 
 Independent attack on a production build (`next build`, `next start` on port 3300, Next 16.5.3) with the local Supabase, 2026-12-22. The build was of commit `8ba62c7`. `f73b12c` and `7e55603` landed later and were not attacked; neither touches the code behind a finding, except that `removeMember` (S7) now skips a round differently. Line numbers are as of `7e55603`. The application code was not changed.
 
+## Third round: commit `902ac2c`, 2026-12-22
+
+Server fixes are from `bc661d4`; `902ac2c` builds as committed, type check included. **Nothing high is open. One medium (S17) and one low (S18) are new**, both in seat claims. The attack suite gives 24 passes and 2 expected failures (S17, S18).
+
+| Finding | Status | How it was re-attacked |
+|---|---|---|
+| S6 low | **Closed** | Real client code: the mixed-up code is undone and the session still works; the next try warns that the address already has a seat; only a further request sends a sign-in code |
+| S10 low | **Closed** | Cursors for years -271821, +275760, 0001, 1000 and 9999, month 13 and 31 February: 400 or 200, never 500 |
+| S13 medium | **Closed as reported, bypassed by S17** | One claim hides the pick, and guessing again is refused without showing it |
+| S14 medium | **Closed** | A copy, and a copy of that copy: name and birthday gone from all. Deleting a copy leaves the original. 18 claims raced against a deletion: no name left. A replaced second seat loses its name and birthday |
+| S15 low | **Closed** | With the claim held open by a database lock, the member joined or created a group: the claimer did not get it. An email verified before the claim keeps the member's account. Six unassisted races: no deadlock, no 500 |
+| S16 low | **Closed** | The claimer sees no recording of a skipped round; the owner's own login still does |
+
+An author who has left the group can now remove a typed answer; another former member and an outsider get 404.
+
+### S17 (medium): a second claim shows the pick the first one hid
+**Where:** `src/server/seats.ts:118-121` (`claimSeat`). On a confirmed replacement, every guess of the browser's old seat in an unfinished round is re-dated to now, on the assumption that this browser made it. That is false if the old seat was itself claimed.
+
+1. Four members; a newer member V guesses. An older member X, not the host, has not guessed.
+2. The host claims V's seat in a private window. `myGuess` is null, as intended.
+3. In the same window the host claims X's seat with `confirmReplace: true`.
+4. `GET /api/groups/:id/today` there returns `myGuess: 2`, V's pick, before the reveal.
+
+It needs V to count as a duplicate: joined after X, no email, no other group, no finished guess. It is noticeable, because V loses their seat. **Fix:** re-date only guesses this login could already see: add `and g.created_at >= ${browser!.since}` to that update.
+
+### S18 (low): deleting an account also deletes what the claimer of its seat did elsewhere
+**Where:** `src/server/account.ts:57-67` (`deleteAccount`), decision D37. The deletion covers the whole copied player, including its logins and groups joined after the claim.
+
+1. A has another group (or an email), so a claim of A's seat makes a copy. Bob claims it, then creates a new group and answers there.
+2. A deletes their account. Bob is signed out and removed from that group, the login is deleted and the answer is gone. It cannot be undone.
+
+Bob must first have said "Yes, I'm A", and for one person with two browsers this is the wanted result, so it is low. By reading the code, an email on Bob's login would not help; that was not run. **Fix:** if the copy has a membership in another group or an email, clear only what came from A (name, birthday, and the copied group's recordings, typed answers and membership) and keep the login and the rest. If D37 is kept as it is, this is an accepted risk.
+
+### Client code (`798b51f`)
+No problem found, by reading. The seat page names the seat, says which second seat is removed, sends `confirmReplace` only after showing that, offers no button when the claim would be refused, and claims on a tap only. Switching accounts and deleting one end as intended. No raw HTML is inserted anywhere. The screens were not clicked through in a browser. On this build the four private values in `.env.local` are not in the browser files, the test clock and gallery are 404, and the security headers are present.
+
+### What can be ticked now
+
+| Item | Tick? | Basis |
+|---|---|---|
+| **X4** | **No** | S17. Yes once it is fixed and its test passes |
+| **X10** | **Yes** | S14 closed. S18 deletes too much, not too little |
+
+The other verdicts stay as in the second round. The project's own test suite was not run in this round.
+
+---
+
 ## Second round: commit `570236b`, 2026-12-22
 
 **Nothing high is open.** S2-S5 and S7-S9 are closed. S1 is closed as reported, but variations of it remain (S13, S15, S16). S6 is still open on the second try. S10 has one harmless case left. S13-S16 are new.
@@ -62,7 +109,7 @@ Also run on a copy of this commit: nine server test files (access, idor, limits,
 
 **First-round result: 2 high, 3 medium, 7 low.** Both high findings come from seat links. The direct attacks on X1, X2, X3, X5, O9 and B5 failed. X4 holds against the API, database and storage directly, but S1 gets round it. O14 works as written, but its scope is unsafe (S1, S2).
 
-Tests: `tests/security/attacks.test.ts` (how to run is at its top). `it.fails` marks an open finding; when one is fixed its test goes red, so change it to `it`. They need a production build, so `pnpm test` does not include them. S8, S11, S12 and S15 have no test there.
+Tests: `tests/security/attacks.test.ts` (how to run is at its top). `it.fails` marks an open finding; when one is fixed its test goes red, so change it to `it`. They need a production build, so `pnpm test` does not include them. S8, S11 and S12 have no test there.
 
 ## Findings
 

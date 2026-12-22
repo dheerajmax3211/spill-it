@@ -233,6 +233,51 @@ describe("found in the second round", () => {
   });
 });
 
+describe("found in the third round", () => {
+  it.fails("S17: a second seat claim does not reveal the pick the first one hid", async () => {
+    const game = await groupOf(4);
+    const members = (await round(game)).others.filter((p) => p !== game.host);
+    const [older, guesser] = [members[0]!, members.at(-1)!];
+    ok(await guess(game, guesser, 2));
+    const sock = await Browser.signedIn();
+    ok(await sock.post(await seatPath(game, guesser)));
+    ok(await sock.post(await seatPath(game, older), { confirmReplace: true }));
+    expect((await today(game, sock)).current!.myGuess).toBeNull();
+  });
+
+  it.fails("S18: deleting an account leaves alone what the claimer of its seat did elsewhere", async () => {
+    const game = await groupOf(3);
+    const member = game.players[1]!;
+    ok(await member.post(`/api/g/${(await createGroup()).token}/join`, profile(1)));
+    const claimer = await Browser.signedIn();
+    ok(await claimer.post(await seatPath(game, member)));
+    const own = ok(await claimer.post("/api/groups", { ...profile(2), groupName: "Their own", timezone: "Asia/Kolkata" }));
+    ok(await member.del("/api/me", { confirm: "DELETE" }));
+    expect((await claimer.get(`/api/groups/${own.groupId}/today`)).status).toBe(200);
+  });
+
+  it("S15: a group joined while a seat is being claimed is not handed over", async () => {
+    const game = await groupOf(3);
+    const member = game.players[1]!;
+    const other = await createGroup();
+    const sock = await Browser.signedIn();
+    const path = await seatPath(game, member);
+    const login = await member.authUserId();
+    // Holding the login's row keeps the claim open while the member joins the other group.
+    const calls = await sql.begin(async (tx) => {
+      await tx`select 1 from identities where auth_user_id = ${login} for update`;
+      const claim = sock.post(path);
+      await sleep(500);
+      const joining = member.post(`/api/g/${other.token}/join`, profile(4));
+      await sleep(500);
+      return { claim, joining };
+    });
+    ok(await calls.claim);
+    ok(await calls.joining);
+    expect((await sock.get(`/api/groups/${other.groupId}/today`)).status).toBe(404);
+  });
+});
+
 describe("attacks that fail", () => {
   it("V3: the test clock and the gallery do not exist in production", async () => {
     const browser = new Browser();
