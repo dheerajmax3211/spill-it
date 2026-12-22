@@ -1,0 +1,6 @@
+Lighthouse 13.9.1, mobile defaults (simulated slow 4G, 4x CPU), production build, 2026-12-22T12:55:18.347Z
+Page: /g/[token], a first visit by someone with no seat
+run 1: performance 95, accessibility 100, FCP 0.8 s, LCP 2.9 s, TBT 10 ms, CLS 0.001, SI 0.8 s
+run 2: performance 95, accessibility 100, FCP 0.8 s, LCP 2.9 s, TBT 20 ms, CLS 0.001, SI 0.8 s
+run 3: performance 95, accessibility 100, FCP 0.8 s, LCP 2.9 s, TBT 10 ms, CLS 0.001, SI 0.8 s
+median: performance 95, accessibility 100
