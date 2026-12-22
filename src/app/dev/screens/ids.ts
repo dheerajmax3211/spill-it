@@ -30,6 +30,7 @@ export const SCREEN_IDS = [
   "11-mic-blocked",
   "11-mic-blocked--denied",
   "12-today-spotlight",
+  "12-today-spotlight--no-pick",
   "12-today-spotlight--swap-used",
   "12-today-spotlight--typed",
   "13-post-question",

@@ -134,6 +134,8 @@ export function AnswerFlow({
   }
 
   const record = () => {
+    // A take with nothing picked could not be saved, so ask before the microphone opens.
+    if (choice === null) return setError("Pick one of the four first.");
     restored.current = true;
     setError(null);
     setTyping(false);
@@ -165,7 +167,8 @@ export function AnswerFlow({
       />
     );
   }
-  if (take) {
+  // An older draft can hold a take with no pick: show the options first and keep the take.
+  if (take && choice !== null) {
     const discard = () => {
       mediaId.current = undefined;
       setTake(null);

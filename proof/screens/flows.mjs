@@ -138,15 +138,16 @@ await step("host records the first answer; the draft survives a reload", A, asyn
   await heading(A, "Now make them sweat");
 });
 
-await step("invite: share sheet gets the question and the group link", A, async () => {
+await step("invite: share sheet gets the question and the group link; share and copy both go on", A, async () => {
+  await shot(A, "06-invite");
   await press(A, "Share to WhatsApp");
+  await heading(A, "2 more and the show starts");
   const { text } = await shared(A);
   token = /\/g\/([\w-]+)/.exec(text)[1];
+  await A.goto(`${group}?setup=invite`);
   await press(A, "Copy link");
-  expect(await A.evaluate(() => navigator.clipboard.readText())).toContain(`/g/${token}`);
-  await shot(A, "06-invite");
-  await A.goto(group);
   await heading(A, "2 more and the show starts");
+  expect(await A.evaluate(() => navigator.clipboard.readText())).toContain(`/g/${token}`);
   await shot(A, "07-waiting-room");
 });
 
@@ -220,9 +221,12 @@ await step("spotlight records and posts the question", B, async () => {
   await press(B, "Use this one");
   await heading(B, "Saved. Now make them guess.");
   await press(B, "Post to your group");
-  expect(decodeURIComponent((await shared(B)).url)).toContain("Guess the pick: ");
+  expect(decodeURIComponent((await shared(B)).url)).toContain("I’ve answered. Guess what I picked: ");
+  await heading(B, /Waiting on/);
+  // The question can be posted again until guessing closes, and Copy goes on too.
+  await press(B, "Post the question again");
   await shot(B, "13-post-question");
-  await press(B, "Back");
+  await press(B, "Copy message");
   await heading(B, /Waiting on/);
 });
 
@@ -277,10 +281,9 @@ await step("last guess reveals at once; the card is shared and the post recorded
   expect(sent.text).toContain("Asha got it.");
   expect(sent.text).toContain("Chirag is on the spot.");
   expect(sent.files[0]?.[1]).toBe("image/png");
-  // The question is on the reveal and in the words that go with the card.
-  const asked = await C.locator("h1 + p").textContent();
-  expect(asked).toContain("Bela");
-  expect(sent.text).toContain(`${asked} Bela picked `);
+  // The question is on the reveal screen; the words that go with the card start as DESIGN §5 has them.
+  expect(await C.locator("h1 + p").textContent()).toContain("Bela");
+  expect(sent.text).toMatch(/^Bela picked /);
   await soon(C.getByText(/posted it/)).toBeVisible();
   await shot(C, "16-today-reveal");
 });
@@ -349,6 +352,7 @@ await step("day 3: nobody answers, the day is skipped", A, async () => {
   await heading(A, "Devi never showed up");
   await shot(A, "17-day-skipped");
   await press(A, "Tease Devi");
+  await heading(A, /story/);
   expect((await shared(A)).text).toContain("Devi never showed up.");
 });
 

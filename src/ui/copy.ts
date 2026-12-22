@@ -10,13 +10,12 @@ export function groupLink(origin: string, token: string, day?: string): string {
   return `${origin}/g/${token}${day ? `?d=${day}` : ""}`;
 }
 
-/** Sent by the person the question is about. The question names them, so this never says "I". */
-export const questionPost = (question: string, link: string) => `Guess the pick: ${question} ${link}`;
+/** The spotlight's daily post, worded as DESIGN §5 has it. */
+export const questionPost = (question: string, link: string) => `I’ve answered. Guess what I picked: ${question} ${link}`;
 
 export const teaserPost = (question: string, link: string) => `${question} Guess the pick, then hear why: ${link}`;
 
 export function revealPost({
-  question,
   spotlight,
   picked,
   right,
@@ -24,7 +23,6 @@ export function revealPost({
   next,
   link,
 }: {
-  question: string;
   spotlight: string;
   picked: string;
   right: string[];
@@ -32,9 +30,10 @@ export function revealPost({
   next: { name: string; when: string } | null;
   link: string;
 }): string {
-  const who = right.length === 0 ? "Nobody got it." : right.length === guesses && guesses > 1 ? "Everybody got it." : `${listNames(right)} got it.`;
+  // Who got it is named, as in DESIGN §5; only a crowd that all did is summed up.
+  const who = right.length === 0 ? "Nobody got it." : right.length === guesses && guesses > 3 ? "Everybody got it." : `${listNames(right)} got it.`;
   const then = next ? ` ${next.when}: ${next.name} is on the spot.` : "";
-  return `${question} ${spotlight} picked ${picked}${/[.!?]$/.test(picked) ? "" : "."} ${who}${then} ${link}`;
+  return `${spotlight} picked ${picked}${/[.!?]$/.test(picked) ? "" : "."} ${who}${then} ${link}`;
 }
 
 export function skippedPost(spotlight: string, next: { name: string; when: string } | null, link: string): string {

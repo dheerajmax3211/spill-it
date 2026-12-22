@@ -16,7 +16,7 @@ export const PRESSABLE =
   "shadow-[0_5px_0_var(--edge)] transition-[translate,box-shadow] duration-150 ease-out active:translate-y-[5px] active:shadow-[0_0_0_var(--edge)]";
 
 const base =
-  "mb-[5px] flex min-h-[54px] w-full shrink-0 items-center justify-center rounded-button px-4 py-2 text-center font-display text-18 font-bold leading-tight";
+  "mb-[5px] flex min-h-[54px] w-full shrink-0 items-center justify-center rounded-button px-4 py-2 text-center font-display text-18 font-bold leading-tight [overflow-wrap:anywhere]";
 
 export const buttonClass = (kind: ButtonKind = "primary", className?: string) => cx(base, KIND[kind], PRESSABLE, className);
 

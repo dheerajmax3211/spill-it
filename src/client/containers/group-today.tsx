@@ -8,6 +8,7 @@ import { track } from "@/client/events";
 import { copyText, shareCard, shareText } from "@/client/share";
 import { store } from "@/client/store";
 import { useResource } from "@/client/use-resource";
+import { useMoveOn } from "@/client/use-move-on";
 import { useScrollTop } from "@/client/use-scroll-top";
 import { TabBar } from "@/ui/components/bars";
 import { ErrorScreen, LoadingScreen } from "@/ui/components/states";
@@ -206,7 +207,7 @@ function Today({ view, setup, reload }: { view: TodayView; setup: Setup; reload:
     return withExtras(
       <Refresh reload={reload}>
         <Guess
-          key={`${current.roundId}:${question.id}`}
+          key={current.roundId}
           view={view}
           frame={frame}
           banner={banner}
@@ -311,8 +312,8 @@ function SpotlightTurn({
 
 function PostQuestion({ view, revealAt, link, onBack }: { view: TodayView; revealAt: string; link: string; onBack: () => void }) {
   const current = view.current!;
-  const [posted, setPosted] = useState(false);
   const [copied, setCopied] = useState(false);
+  useMoveOn(copied, onBack);
   const text = questionPost(current.question.them, link);
   const record = () => {
     const body: PostedBody = { kind: "question" };
@@ -323,14 +324,13 @@ function PostQuestion({ view, revealAt, link, onBack }: { view: TodayView; revea
       look={view.me}
       message={questionPost(current.question.them, `${location.host}/g/${view.group.token}`)}
       revealAt={revealAt}
-      posted={posted}
       copied={copied}
       onBack={onBack}
       onPost={() => {
         void shareText(text).then((outcome) => {
           if (outcome === "cancelled") return;
-          setPosted(true);
           record();
+          onBack();
         });
       }}
       onCopy={() => void copyText(text).then(setCopied)}
@@ -354,7 +354,9 @@ function Guess({
   reload: () => Promise<void>;
 }) {
   const current = view.current!;
-  const [choice, setChoice] = useState<number | null>(null);
+  // A pick belongs to the question it was made on; the reason it was turned away outlives a swap.
+  const [pick, setPick] = useState<{ questionId: string; choice: number } | null>(null);
+  const choice = pick?.questionId === current.question.id ? pick.choice : null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -387,7 +389,7 @@ function Guess({
       busy={busy}
       error={error}
       banner={banner}
-      onPick={setChoice}
+      onPick={(next) => setPick({ questionId: current.question.id, choice: next })}
       onLock={() => void lock()}
       onPoke={onPoke}
     />
@@ -413,6 +415,7 @@ function Reveal({
   continueLabel: string;
   reload: () => Promise<void>;
 }) {
+  const router = useRouter();
   const result = view.last!;
   const { group, me } = view;
   const revealed = result.outcome === "revealed";
@@ -444,10 +447,11 @@ function Reveal({
 
   async function post(text: string) {
     const outcome = revealed ? await shareCard(text, card ?? null) : await shareText(text);
-    if (outcome === "cancelled") return;
+    if (outcome === "cancelled") return false;
     const body: PostedBody = { kind: "reveal" };
     await api<Ok>(`/api/rounds/${result.roundId}/posted`, { method: "POST", body, keepalive: true }).catch(() => undefined);
     await reload();
+    return true;
   }
 
   const nextPost = next ? { name: next.player.name, when: next.when } : null;
@@ -462,7 +466,11 @@ function Reveal({
         streak={group.streak}
         next={next}
         banner={banner}
-        onTease={() => void post(skippedPost(result.spotlight.name, nextPost, link))}
+        onTease={() =>
+          void post(skippedPost(result.spotlight.name, nextPost, link)).then((sent) => {
+            if (sent) router.push(`/groups/${group.id}/story`);
+          })
+        }
         onContinue={onContinue}
         continueLabel={continueLabel}
       />
@@ -484,7 +492,6 @@ function Reveal({
       onPost={() =>
         void post(
           revealPost({
-            question: result.question.them,
             spotlight: result.spotlight.name,
             picked: result.question.options[result.answer ?? 0] ?? "",
             right: result.guesses.filter((g) => g.correct).map((g) => g.player.name),
@@ -503,6 +510,7 @@ function Reveal({
 /** 06, straight after the first answer. */
 function Invite({ view, link, onDone }: { view: TodayView; link: string; onDone: () => void }) {
   const [copied, setCopied] = useState(false);
+  useMoveOn(copied, onDone);
   const info = useResource(`link:${view.group.token}`, () => api<LinkInfo>(`/api/g/${view.group.token}`));
   if (info.loading) return <LoadingScreen />;
   const question = info.data?.teaser?.question ?? view.teaserPending?.question;
@@ -515,7 +523,11 @@ function Invite({ view, link, onDone }: { view: TodayView; link: string; onDone:
       members={view.members}
       copied={copied}
       onBack={onDone}
-      onShare={() => void shareText(teaserPost(question.them, link))}
+      onShare={() =>
+        void shareText(teaserPost(question.them, link)).then((outcome) => {
+          if (outcome !== "cancelled") onDone();
+        })
+      }
       onCopy={() => void copyText(link).then(setCopied)}
       onContinue={onDone}
     />

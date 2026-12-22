@@ -320,6 +320,7 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   "11-mic-blocked": () => <MicBlockedScreen look={sam} inApp hasDraft onCopy={no} onRetry={no} onType={no} onBack={no} />,
   "11-mic-blocked--denied": () => <MicBlockedScreen look={sam} inApp={false} hasDraft={false} onCopy={no} onRetry={no} onType={no} onBack={no} />,
   "12-today-spotlight": () => spotlightPick({}),
+  "12-today-spotlight--no-pick": () => spotlightPick({ choice: null, error: "Pick one of the four first." }),
   "12-today-spotlight--swap-used": () => spotlightPick({ canSwap: false, choice: 2 }),
   "12-today-spotlight--typed": () => spotlightPick({ typing: true, choice: 1, text: "" }),
   "13-post-question": () => (

@@ -268,7 +268,6 @@ export function PostQuestionScreen({
   look,
   message,
   revealAt,
-  posted,
   copied,
   onBack,
   onPost,
@@ -279,7 +278,6 @@ export function PostQuestionScreen({
   /** What will be sent, as shown in the preview bubble. */
   message: string;
   revealAt: string;
-  posted?: boolean;
   copied?: boolean;
   onBack: () => void;
   onPost: () => void;
@@ -297,7 +295,6 @@ export function PostQuestionScreen({
           {message}
         </div>
         <Dock className="mt-auto pt-6 short:pt-3">
-          {posted && <Notice tone="good">Sent to the share sheet. Now we wait.</Notice>}
           <Button data-main kind="good" onClick={onPost}>
             Post to your group
           </Button>
