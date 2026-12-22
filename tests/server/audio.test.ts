@@ -77,7 +77,16 @@ describe("A4: the stored file", () => {
     expect(loudness(file)).toBeLessThan(-14);
   });
 
-  it("completing twice is safe", async () => {
+  it("completing twice at once is safe", async () => {
+    const bytes = tone(3);
+    const created = ok(await player.post("/api/media", { contentType: "audio/webm", bytes: bytes.length }));
+    await fetch(created.uploadUrl, { method: "PUT", headers: { "Content-Type": "audio/webm" }, body: new Uint8Array(bytes) });
+    const replies = await Promise.all([0, 1, 2].map(() => player.post(`/api/media/${created.mediaId}/complete`)));
+    expect(replies.map((r) => r.status)).toEqual([200, 200, 200]);
+    expect(await objects(created.mediaId)).toEqual([`clips/${created.mediaId}.m4a`]);
+  });
+
+  it("completing again is safe", async () => {
     const { mediaId, complete } = await uploadAudio(player, tone(2), "audio/webm");
     const again = await player.post(`/api/media/${mediaId}/complete`);
     expect(ok(again)).toEqual(ok(complete));

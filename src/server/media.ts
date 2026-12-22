@@ -53,7 +53,12 @@ export async function completeUpload(player: Player, mediaId: string): Promise<C
   if (media.status === "failed") throw new ApiError("BAD_AUDIO");
 
   const raw = await download(rawPath(mediaId));
-  if (!raw) throw new ApiError("BAD_AUDIO", "The recording hasn't arrived. Upload it again.");
+  if (!raw) {
+    // A second call may arrive while the first one finishes and removes the original.
+    const after = await ownMedia(player, mediaId);
+    if (after.status === "ready") return { mediaId, durationMs: after.durationMs! };
+    throw new ApiError("BAD_AUDIO", "The recording hasn't arrived. Upload it again.");
+  }
   const sql = db();
   try {
     const converted = await convertRecording(raw);

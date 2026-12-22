@@ -42,6 +42,15 @@ describe("X7: rate limits", () => {
     expect((await new Browser().get(`/api/g/${game.token}`)).status).toBe(200);
   });
 
+  it("link preview metadata on the group page stops once the address is over the limit", async () => {
+    await advance(LIMIT_RULES.linkLookup.windowSeconds * 1000);
+    const visitor = new Browser();
+    const page = async () => (await visitor.get(`/g/${game.token}`)).bytes.toString();
+    expect(await page()).toContain("College idiots on Spotlight");
+    await Promise.all(Array.from({ length: LIMIT_RULES.linkLookup.max }, () => visitor.get("/api/g/no-such-token")));
+    expect(await page()).not.toContain("College idiots on Spotlight");
+  });
+
   it("teaser guess", async () => {
     const visitor = new Browser();
     await exhaust(LIMIT_RULES.teaserGuess.max, () => visitor.post(`/api/g/${game.token}/teaser-guess`, { choice: 0 }));

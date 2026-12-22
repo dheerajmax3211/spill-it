@@ -164,6 +164,21 @@ describe("O14: seat links", () => {
     expect(errorOf(await (await Browser.signedIn()).post(seatPath(link.url)))).toEqual([410, "SEAT_LINK_INVALID"]);
   });
 
+  it("never treats the host, or anyone who was there first, as the duplicate", async () => {
+    await setNow(ist("2036-04-10T10:00:00"));
+    const game = await groupOf(4);
+    const [host, earlier, later] = game.players;
+    const link = ok(await game.host.post<SeatLinkResult>(`/api/groups/${game.groupId}/members/${later!.playerId}/seat-link`));
+    // The link is opened in the wrong browser: the host's own, or another long-standing member's.
+    for (const wrong of [host!, earlier!]) {
+      expect(errorOf(await wrong.post(seatPath(link.url)))).toEqual([409, "ALREADY_MEMBER"]);
+      expect((await today(game, wrong)).me.id).toBe(wrong.playerId);
+    }
+    expect((await today(game)).members).toHaveLength(4);
+    // The link was not used up by the mistake.
+    ok(await (await Browser.signedIn()).post(seatPath(link.url)));
+  });
+
   it("refuses an expired link, a replaced one and one for someone who left", async () => {
     await setNow(ist("2036-04-14T10:00:00"));
     const game = await groupOf(4);

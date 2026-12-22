@@ -5,7 +5,7 @@ import { db, type Sql } from "./db";
 import { ApiError } from "./errors";
 import { deleteMedia } from "./media-store";
 import { removeMember } from "./membership";
-import { groupById, isMember } from "./model";
+import { groupById, isMember, members, type Group } from "./model";
 import { playerFor, type Session } from "./session";
 import { changeGroup } from "./settle";
 import { sha256 } from "./tokens";
@@ -31,7 +31,10 @@ export async function claimSeat(session: Session, token: string): Promise<SeatCl
 
     const seat = claimed.playerId;
     const duplicate = await playerFor(tx, session.authUserId);
-    if (duplicate && duplicate.id !== seat) await removeDuplicate(tx, group.id, duplicate.id, seat);
+    if (duplicate && duplicate.id !== seat) {
+      await requireNewer(tx, group, duplicate.id, seat);
+      await removeDuplicate(tx, group.id, duplicate.id, seat);
+    }
 
     // Anonymous logins on the old browser lose the seat. A login with an email stays, so it can
     // still be used to sign back in.
@@ -44,6 +47,24 @@ export async function claimSeat(session: Session, token: string): Promise<SeatCl
       on conflict (auth_user_id) do update set player_id = excluded.player_id`;
     return { groupId: group.id };
   });
+}
+
+/**
+ * A duplicate is someone who joined again after losing their seat, so they are never the host
+ * and never older than the seat. Otherwise the link was opened in the wrong browser, and
+ * removing that person would delete a real member. The link is not used up.
+ */
+async function requireNewer(tx: Sql, group: Group, browserPlayer: string, seat: string): Promise<void> {
+  const current = await members(tx, group.id);
+  const mine = current.find((m) => m.playerId === browserPlayer);
+  if (!mine) return;
+  const theirs = current.find((m) => m.playerId === seat)!;
+  if (group.hostId === browserPlayer || mine.joinedAt <= theirs.joinedAt) {
+    throw new ApiError(
+      "ALREADY_MEMBER",
+      "This browser already has its own seat in the group. Open the link on the phone of the person it is for.",
+    );
+  }
 }
 
 async function removeDuplicate(tx: Sql, groupId: string, duplicate: string, seat: string): Promise<void> {

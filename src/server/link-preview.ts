@@ -1,10 +1,13 @@
 import "server-only";
+import { headers } from "next/headers";
 import type { PlayerRef } from "@/contract/api";
 import { localDate } from "@/core/time";
 import { now } from "./clock";
 import { db } from "./db";
 import { env } from "./env";
+import { ApiError } from "./errors";
 import { playableTeaser } from "./groups";
+import { address, limit } from "./limits";
 import { openRound, playerRefs, questionById, questionView, type Group } from "./model";
 import { settle } from "./settle";
 
@@ -40,6 +43,13 @@ export interface LinkPreview {
 
 /** For `generateMetadata` on /g/[token]. Null when the link no longer works. */
 export async function getLinkPreview(token: string): Promise<LinkPreview | null> {
+  // Rendering the page is a link lookup too (X7). Over the limit, the page gets no preview.
+  try {
+    await limit("linkLookup", address(await headers()));
+  } catch (error) {
+    if (error instanceof ApiError) return null;
+    throw error;
+  }
   const content = await linkContent(token);
   if (!content) return null;
   const day = localDate(now(), content.timezone);
