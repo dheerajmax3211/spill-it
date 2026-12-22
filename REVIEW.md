@@ -6,7 +6,9 @@ By an agent that wrote none of the code. "Proved" means reproduced against a run
 
 Re-checked by reading the code changes since `00af71c` and looking at all 95 screens in `proof/screens` at 8 sizes. No tests were run in this pass, because qa was using the shared database, so fixes marked "read" were not replayed against a server. The findings below are kept as first written; line numbers in them are from before the fixes.
 
-**Open, high: none. Open, medium: two.** M8 (new, below) needs a fix. M4 waits for the owner.
+**Open, high: none. Open, medium: one.** M4 waits for the owner. M8, found in this pass, is fixed.
+
+**Update, code at `2ce39a1`:** M8 and N1 to N3 were fixed in `a68b240` and checked again on a dev server without a database: `/new` itself, and 12 gallery screens, the six new ones included, at 320x640, 360x640, 375x667, 390x664, 360x740 and 390x844. Accessibility checks (axe) on 16 screens at 3 sizes found nothing.
 
 | Item | Status | What was seen |
 |---|---|---|
@@ -23,7 +25,7 @@ Re-checked by reading the code changes since `00af71c` and looking at all 95 scr
 | L3 | Open, low | Allowed by DESIGN |
 | L4 | Noted | The limit is explained in `funnel.sql` |
 | S1 | Fixed (read, screens) | A reveal already watched is skipped once the next round opens; otherwise "See today's" comes first and stays in view |
-| S2 | Fixed (screens) | Lock it in, the mic and Post are in view at 360x640, 375x667 and 390x664. Left, low: see N1. The fix also caused M8 |
+| S2 | Fixed (screens) | Lock it in, the mic and Post are in view at 360x640, 375x667 and 390x664. What it left or caused, N1 and M8, is fixed too |
 | S3 | Fixed (read) | Each change of state starts at the top |
 | S4 | Fixed (screens) | The question is under the reveal heading; the shared card carries it too (D33) |
 | S5, S6, S7 | Fixed (screens) | Warm-up line on 08; names whole at 320 and 360; "Already playing? Sign in" on landing |
@@ -33,6 +35,8 @@ Re-checked by reading the code changes since `00af71c` and looking at all 95 scr
 | S15 | Fixed, low leftover | Questions and screens are curly. A few server messages ("That recording can't be used") are still straight |
 
 ### New, medium
+
+*Fixed in `a68b240`. With only the box unticked, "Continue" now scrolls the box and its message into view and focuses the box, at all six sizes and on a second try too. Below is what was found.*
 
 **M8. On a short phone, "Continue" on the first form does nothing and does not say why.** Proved on `/new`. `src/ui/screens/create-group.tsx` (`Dock`), `src/client/containers/new-group.tsx`
 "Continue" now stays in view, but the 18+ box is further down. With both names filled in and the box not ticked, a tap sends nothing, does not scroll and leaves the focus on the button.
@@ -50,14 +54,15 @@ This is the first step for every host, and the box always starts empty, so a new
 
 ### New, low
 
-- **N1. Typing an answer on 12 hides "Save".** `12-today-spotlight--typed` at 320, 360x640, 375x667 and 390x664. It is behind the tab bar until you scroll. Dock it as on the other screens.
-- **N2. "Pick one of the four first." is half behind the tab bar** on `12-today-spotlight--no-pick` at 320 and 390x844.
-- **N3. A form error prints over the accessories** on `02-create-group--errors` ("Too many groups from here for now") on short screens. Give the dock a solid background when it holds a message.
+- **N1. Fixed (`a68b240`).** "Save" for a typed answer on 12 was behind the tab bar on short screens. It is now docked above it, and the text box scrolls clear when you type.
+- **N2. Fixed (`a68b240`).** "Pick one of the four first." on 12 was half behind the tab bar at 320 and 390x844. It now stands beside or under the mic, whole at every size.
+- **N3. Fixed (`a68b240`).** A form error on 02 was printed over the accessories. The dock is now solid when it holds a message.
 - **N4. Reworded questions need a reseed.** The curly-quote edit changed the text the seed matches on. A database that is already seeded keeps the old wording until `scripts/seed.mjs` runs; after that a group could see a reworded question again within 180 days. A new database is not affected.
+- **N5. Open. Two pages treat a failed load as "you have no seat".** Read. `src/client/containers/home.tsx` and `SaveAccount` in `src/client/containers/me.tsx`. If the first request fails, `/` shows a returning member "Start a group", and `/me/account` shows the page as if they had no seat or saved email. Other data pages show the offline or error screen with "Try again". *Fix:* show those screens unless the error is `UNAUTHENTICATED`.
 
 ### Requirements
 
-U1, U4, U5, U11, B2, B4 and X12 can be ticked. U1 is about screens being built, shot and compared, which they are; M8 is a behaviour bug to fix separately. B2's 29 February rule and B4's window were checked by reading the code and its test cases, not by running them. X12 asks only for the pages and their mark; the legal review itself is still to do.
+U1, U4, U5, U11, B2, B4 and X12 can be ticked. U1 is about screens being built, shot and compared, which they are. B2's 29 February rule and B4's window were checked by reading the code and its test cases, not by running them. X12 asks only for the pages and their mark; the legal review itself is still to do.
 
 ## 1. Question bank
 
