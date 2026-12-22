@@ -1,0 +1,92 @@
+# Spotlight
+
+A daily voice guessing game for friend groups. One person is on the spot, records an answer, and everyone else guesses what they picked.
+
+The rules of the game are in `../DESIGN.md`, the design of the system in `../ARCHITECTURE.md`, and choices made while building in `DECISIONS.md`.
+
+## Run it
+
+You need Node 22 or newer (built with 24.22), pnpm 11 (11.25) and a running Docker (Docker Desktop or `colima start`).
+
+```bash
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` starts the local Supabase stack, writes `.env.local`, applies the migrations, seeds the question bank and a demo group if the database is empty, and starts the app on http://localhost:3000. The first run downloads the Supabase images, so it takes a while. The demo group's link is printed when it is created.
+
+| Local service | Address |
+|---|---|
+| App | http://localhost:3000 |
+| Email inbox (sign-in codes land here) | http://127.0.0.1:54324 |
+| Supabase Studio | http://127.0.0.1:54323 |
+
+For about ten seconds after Supabase starts, its auth service sends its stock emails instead of ours. Ask for a new code if you get a link.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Everything above |
+| `pnpm test` | Unit and server tests |
+| `pnpm typecheck` | Generate route types, then `tsc` |
+| `pnpm lint` | ESLint |
+| `pnpm build`, `pnpm start` | Production build and server (reads `.env.local`) |
+| `pnpm test:e2e` | Playwright end-to-end tests |
+| `pnpm verify` | Typecheck, lint, test, build and end-to-end, in that order |
+| `pnpm db:start`, `pnpm db:stop` | Start or stop local Supabase |
+| `pnpm db:reset` | Delete the local database and re-apply migrations. Run `pnpm db:seed` afterwards |
+| `pnpm db:seed` | Load the question bank and demo group. Safe to repeat |
+
+## Tests
+
+The tests need the local stack and `.env.local`:
+
+```bash
+node scripts/dev.mjs --setup-only   # once
+pnpm test
+```
+
+- **Unit** (`src/**/*.test.ts`): the game rules in `src/core` and pure server pieces.
+- **Server** (`tests/server`): start their own `next dev` on port 3100 (build folder `.next-core`, so your dev server can stay up) and call the real routes against the real local database, storage and test inbox. Port 3100 must be free. They add groups and players to your local database.
+
+Run one set with `pnpm vitest run --project unit` or `--project server`.
+
+`tests/server/setup.test.ts` creates and drops a throwaway database inside the local Postgres container to prove that the migrations apply to an empty one.
+
+### Test clock
+
+Outside production, time can be moved so that several days can be played in a minute:
+
+```bash
+curl -X POST localhost:3000/api/test/clock -H 'Content-Type: application/json' -d '{"now":"2027-01-05T20:59:00+05:30"}'
+curl -X POST localhost:3000/api/test/clock -H 'Content-Type: application/json' -d '{"advanceMs":120000}'
+curl -X POST localhost:3000/api/test/clock -H 'Content-Type: application/json' -d '{"reset":true}'
+```
+
+`{"resetLimits":true}` clears the rate limit counters. `GET` returns the current time. In a production build the route answers 404 and the clock cannot be moved.
+
+## Settings
+
+`.env.example` lists every variable. `pnpm dev` fills `.env.local` with local values and keeps anything you added. Gift requests stay hidden unless `GIFT_REQUEST_ENABLED=true` and `OWNER_WHATSAPP` is set.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/core` | Game rules as pure functions |
+| `src/contract` | The HTTP contract between the screens and the server |
+| `src/server` | Database, sessions, settling rounds, audio, images |
+| `src/app/api` | Route handlers |
+| `src/proxy.ts` | Origin checks, security headers, session refresh |
+| `src/app`, `src/ui`, `src/client` | Pages, components and browser code |
+| `supabase` | Local config, migrations, email template, question bank, `queries/funnel.sql` |
+| `scripts` | `dev.mjs`, `seed.mjs` |
+
+Every browser request for data goes through `src/app/api`. The database gives the browser's Supabase keys no access at all; the browser uses them only to sign in.
+
+## Main versions
+
+Next.js 16.5.3, React 19.3.1, TypeScript 6.0.3, Tailwind CSS 4.3.5, Supabase CLI 3.7.0 (Postgres 17), `@supabase/ssr` 0.12.7, `postgres` 4.3.0, Zod 4.6.7, FFmpeg 6.0 (`ffmpeg-static` 5.3.0), Vitest 5.1.2, Playwright 1.66.1. `pnpm-lock.yaml` has the exact set.
+
+To deploy, see `DEPLOY.md`.
