@@ -107,6 +107,15 @@
       "360x640": []
     }
   },
+  "03-first-answer--link-copied": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
   "04-recording": {
     "layout": {},
     "console": [],
@@ -360,6 +369,15 @@
     }
   },
   "12-today-spotlight--typed-no-pick": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "12-today-spotlight--link-copied": {
     "layout": {},
     "console": [],
     "axe": {

@@ -21,6 +21,8 @@ export interface PickProps {
   text: string;
   hint?: string | null;
   error?: string | null;
+  /** News from another screen, such as the link having been copied on 11. */
+  notice?: string | null;
   busy?: boolean;
   onPick: (choice: number) => void;
   onMic: () => void;
@@ -28,6 +30,12 @@ export interface PickProps {
   onText: (text: string) => void;
   onSaveText: () => void;
 }
+
+const Copied = ({ notice, className }: { notice: string; className: string }) => (
+  <p role="status" className={cx("rounded-card border-hair border-good bg-surface px-4 py-3 text-center text-14 font-bold text-good short:py-2", className)}>
+    {notice}
+  </p>
+);
 
 function Options({ question, choice, onPick, height, gap }: Pick<PickProps, "question" | "choice" | "onPick"> & { height: number; gap: string }) {
   return (
@@ -110,6 +118,7 @@ export function FirstAnswerScreen({ onBack, ...given }: PickProps & { onBack?: (
     <Screen>
       <StepsBar step={2} onBack={onBack} href={onBack ? undefined : "/"} />
       <div ref={ref} className="flex flex-1 flex-col px-6 pt-d20 short:pt-1">
+        {props.notice && <Copied notice={props.notice} className="mb-3 short:mb-1" />}
         <h1 className="text-center text-27 short:text-22">{props.question.you}</h1>
         <div className="mt-d28 short:mt-3">
           <Options question={props.question} choice={props.choice} onPick={props.onPick} height={54} gap="gap-d7" />
@@ -143,8 +152,12 @@ export function SpotlightPickScreen({ frame, look, canSwap, swapping, onSwap, ..
   return (
     <GroupFrame frame={frame} tab="today">
       <div ref={ref} className="flex flex-1 flex-col px-6 pt-2 short:pt-0">
-        {/* Typing, the box has to clear Save: below the drawn height the character makes way, and on a short screen the title too. */}
-        <Stage look={look} mood="shock" size={112} top={66} half={140} className={props.typing ? "under-844:hidden" : undefined} />
+        {/*
+         * The screen is full. The copied-link notice takes the character's place; typing, the box has to
+         * clear Save, so below the drawn height the character makes way, and on a short screen the title too.
+         */}
+        {props.notice && <Copied notice={props.notice} className="mb-2" />}
+        <Stage look={look} mood="shock" size={112} top={66} half={140} className={props.notice ? "hidden" : props.typing ? "under-844:hidden" : undefined} />
         <h1 className={cx("mt-d6 text-center text-34 text-accent short:mt-0 short:text-27", props.typing && "short:sr-only")}>You&rsquo;re up!</h1>
         <h2 className="mt-d10 text-center text-19 short:mt-1 short:text-16">{props.question.you}</h2>
         <div className="mt-d15 short:mt-2">
@@ -258,7 +271,6 @@ export function MicBlockedScreen({
   look,
   inApp,
   hasDraft,
-  copied,
   onCopy,
   onRetry,
   onType,
@@ -267,7 +279,6 @@ export function MicBlockedScreen({
   look: Look;
   inApp: boolean;
   hasDraft: boolean;
-  copied?: boolean;
   onCopy: () => void;
   onRetry: () => void;
   onType: () => void;
@@ -287,7 +298,7 @@ export function MicBlockedScreen({
         {hasDraft && <p className="mt-d64 text-14 font-bold text-good short:mt-3">Your draft is saved.</p>}
         <Dock className="mt-auto pt-6 short:pb-2 short:pt-3">
           {inApp ? (
-            <Button data-main onClick={onCopy}>{copied ? "Link copied. Paste it in your browser" : "Copy link, open in browser"}</Button>
+            <Button data-main onClick={onCopy}>Copy link, open in browser</Button>
           ) : (
             <Button data-main onClick={onRetry}>
               Try the mic again

@@ -7,9 +7,9 @@ Where `proof/screens/flows.mjs` drives a tap, a change there fails that run. `e2
 | From | Tap | Prototype | What the app does |
 |---|---|---|---|
 | 01 Landing | Start a group | 02 | Same: `/new`. |
-| 02 Create group | Back | 01 | Same: `/`. |
+| 02 Create group | Back | 01 | Same: `/` (which takes someone who already has a group on to today). |
 | 02 | Continue | 03 | Same: creates the group, then `/groups/[id]?setup=answer`. |
-| 03 First answer | Back | 02 | **Differs:** goes to the group's waiting room (07). The group already exists, so going back to 02 would make a second one. |
+| 03 First answer | Back | 02 | Same: 02 filled in with the name, group and character (`/groups/[id]?setup=group`). Continue saves the changes to the same group and returns to 03. For anyone but the host, or once the first answer is in, that address is just today. |
 | 03 | Mic | 04 | Same. |
 | 03 | Type it instead | 06 | Opens a text box on 03; Save leads to 06. |
 | 04 Recording | Back | 03 | Same: drops the take. |
@@ -28,7 +28,7 @@ Where `proof/screens/flows.mjs` drives a tap, a change there fails that run. `e2
 | 09 | Start my own group | 02 | Same: `/new`. |
 | 10 Birthday | Save, Skip | 07 | Same: the group's today, which is 07 while there are under three people. |
 | 11 Mic blocked | Back | 03 | Same: back to the question. |
-| 11 | Copy link | 03 | **Differs:** copies and stays, showing "Link copied. Paste it in your browser". |
+| 11 | Copy link | 03 | Same: copies, then the question it came from (03, or 12 on a turn) says "Link copied. Paste it in your browser". |
 | 11 | Type my answer instead | 06 | Opens the text box; Save leads on as typing does from 03 or 12. |
 | 12 Your turn | Settings, group name | 22, 25 | Same. |
 | 12 | Mic, Type it instead | 13 | Records or types, then 13. |
@@ -40,7 +40,7 @@ Where `proof/screens/flows.mjs` drives a tap, a change there fails that run. `e2
 | 15 Waiting | Settings, group name, birthday banner | 22, 25, 20 | Same. |
 | 15 | Poke | 16 | **Differs:** shares the poke and stays. 16 appears when the last guess is in or at reveal time. |
 | 16 Reveal | Settings, group name | 22, 25 | Same. |
-| 16 | Post the reveal | 18 | **Differs:** shares the card and stays. The Story tab leads to 18. |
+| 16 | Post the reveal | 18 | Same, once the share succeeds: "{name} posted it" shows for a moment (REQUIREMENTS W3), then the story. A cancelled share stays. |
 | 17 Skipped | Settings, group name | 22, 25 | Same. |
 | 17 | Open your story | 18 | Same. |
 | 17 | Tease | 18 | Same, once the share succeeds. |
@@ -69,5 +69,5 @@ Where `proof/screens/flows.mjs` drives a tap, a change there fails that run. `e2
 | 28 Confirm | Delete | 01 | Same: `/`. |
 | 28 | Keep my account | 22 | Same: closes the sheet. |
 
-Where it differs: Back never returns to a step whose work is already saved, the microphone only starts from a mic or record button,
-and a poke or nudge stays on the screen until the game itself moves on.
+Five links differ, each because drawing it would break a rule (DECISIONS.md D39): an answer is final once saved, the microphone
+only starts from a mic or record button, and 14 and 16 do not exist until the game gets there.

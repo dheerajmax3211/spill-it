@@ -286,6 +286,7 @@ await step("last guess reveals at once; the card is shared and the post recorded
   expect(sent.text).toMatch(/^Bela picked /);
   await soon(C.getByText(/posted it/)).toBeVisible();
   await shot(C, "16-today-reveal");
+  await C.waitForURL(/\/story$/);
 });
 
 await step("that evening the spotlight watches the reveal, with nothing to go on to yet", B, async () => {
@@ -295,6 +296,7 @@ await step("that evening the spotlight watches the reveal, with nothing to go on
 });
 
 await step("next spotlight can go on from the reveal", C, async () => {
+  await C.goto(group);
   await press(C, "You’re up. Go");
   await heading(C, "You’re up!");
 });

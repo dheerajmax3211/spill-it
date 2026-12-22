@@ -308,6 +308,7 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   "03-first-answer--typed-empty": () => <FirstAnswerScreen {...pick} typing error="Write a few words, or record them instead." />,
   "03-first-answer--typed": () => <FirstAnswerScreen {...pick} typing text="Gadgets. Always gadgets." />,
   "03-first-answer--error": () => <FirstAnswerScreen {...pick} choice={null} hint="Pick one first, then say why." />,
+  "03-first-answer--link-copied": () => <FirstAnswerScreen {...pick} notice="Link copied. Paste it in your browser" />,
   "04-recording": () => <RecordingScreen look={dheeraj} elapsedMs={7_400} onStop={no} onBack={no} />,
   "05-review-recording": () => <ReviewScreen onBack={no} look={dheeraj} src="/dev/no-audio.m4a" durationMs={14_000} demoProgress={0.35} onUse={no} onAgain={no} />,
   "05-review-recording--upload-failed": () => (
@@ -339,6 +340,7 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   "12-today-spotlight--typed": () => spotlightPick({ typing: true, choice: 1, text: "" }),
   "12-today-spotlight--typed-empty": () => spotlightPick({ typing: true, choice: 1, error: "Write a few words, or record them instead." }),
   "12-today-spotlight--typed-no-pick": () => spotlightPick({ typing: true, choice: null, text: "Because", error: "Pick one of the four first." }),
+  "12-today-spotlight--link-copied": () => spotlightPick({ notice: "Link copied. Paste it in your browser" }),
   "13-post-question": () => (
     <PostQuestionScreen look={dheeraj} message={questionPost(salary.them, "…/g/8fK2qX")} revealAt="9 pm" onBack={no} onPost={no} onCopy={no} />
   ),

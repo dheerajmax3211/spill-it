@@ -47,7 +47,8 @@ export function AnswerFlow({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [talking, setTalking] = useState(false);
-  const [copied, setCopied] = useState(false);
+  /** Said on the question screen after 11's "Copy link". */
+  const [notice, setNotice] = useState<string | null>(null);
   const mediaId = useRef<string | undefined>(undefined);
   const restored = useRef(false);
 
@@ -138,6 +139,7 @@ export function AnswerFlow({
     if (choice === null) return setError("Pick one of the four first.");
     restored.current = true;
     setError(null);
+    setNotice(null);
     setTyping(false);
     void recorder.start();
   };
@@ -153,8 +155,13 @@ export function AnswerFlow({
         look={look}
         inApp={isInAppBrowser(navigator.userAgent)}
         hasDraft={choice !== null || text !== ""}
-        copied={copied}
-        onCopy={() => void copyText(copyLink).then(setCopied)}
+        onCopy={() =>
+          void copyText(copyLink).then((copied) => {
+            if (!copied) return;
+            recorder.unblock();
+            setNotice("Link copied. Paste it in your browser");
+          })
+        }
         onRetry={() => {
           recorder.unblock();
           record();
@@ -201,6 +208,7 @@ export function AnswerFlow({
     text,
     hint: recorder.problem ?? (recorder.state === "asking" ? "Allow the microphone to start recording." : null),
     error,
+    notice,
     busy,
     onPick: (next) => {
       restored.current = true;
@@ -209,7 +217,10 @@ export function AnswerFlow({
       void saveDraft(draft({ choice: next }));
     },
     onMic: record,
-    onType: setTyping,
+    onType: (next) => {
+      setNotice(null);
+      setTyping(next);
+    },
     onText: (next) => {
       restored.current = true;
       setText(next);

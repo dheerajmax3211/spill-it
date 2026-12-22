@@ -82,6 +82,7 @@ test("V2: four friends play three days", async ({ world }) => {
     await riya.page.waitForLoadState("networkidle");
     await button(riya, "Post the reveal to your group").click();
     await expect(text(riya, "You posted it")).toBeVisible();
+    await expect(heading(riya, "The group's story")).toBeVisible();
     const post = riya.lastShare();
     // The next round is tomorrow's, so the link carries tomorrow's date or today's, never none.
     expect(post.text).toMatch(new RegExp(`Arjun picked ${literal(picked)}[.!?]? Sam and Priya got it\\. Tomorrow: Riya is on the spot\\. ${literal(group.link)}\\?d=(${world.date(0)}|${world.date(1)})$`));
@@ -236,5 +237,6 @@ for (const share of ["text", "none"] as const) {
     expect(url.searchParams.get("text")).toContain(`${group.link}?d=`);
     expect(riya.shares).toEqual([]);
     await expect(text(riya, "You posted it")).toBeVisible();
+    await expect(heading(riya, "The group's story")).toBeVisible();
   });
 }

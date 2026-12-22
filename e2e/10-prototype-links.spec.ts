@@ -1,16 +1,22 @@
-import { answer, button, dialog, entries, fillCreate, groupOf, heading, linkIn, lockIn, open, openAndJoin, options, recordTake, row, startGroup, tab, type Group } from "./support/play";
+import { devices } from "@playwright/test";
+import type { GroupList, MeResult } from "../src/contract/api";
+import { answer, button, dialog, entries, fillCreate, groupIdIn, groupOf, heading, linkIn, lockIn, open, openAndJoin, options, recordTake, row, startGroup, tab, text, type Group } from "./support/play";
 import { expect, test, type Person } from "./support/world";
 
 // U9: every tap link on the page "Version 1" of design/spotlight.figcraft, by journey.
 //
-// Four links point back in time and cannot be followed once the server has the data; the app goes
-// to the nearest place that still exists, and that is what is checked:
-//   03 Back → 02     the group exists already, so Back is its waiting room (07)
-//   05 Back → 04     Back drops the take and returns to the question (03)
-//   06 Back → 05     the answer is saved, so Back is the waiting room (07)
-//   13 Back → 12     the pick is final, so Back is 15
+// Five links are not followed as drawn, each because drawing it would break a rule (DECISIONS.md D39);
+// what the app does instead is what is checked:
+//   05 Back → 04      Back drops the take and returns to the question (03): it never starts the microphone
+//   06 Back → 05      the answer is saved and final, so Back is the waiting room (07)
+//   07 Nudge → 14     sends the nudge and stays: there is no 14 until three people are in
+//   13 Back → 12      the pick is final once saved, so Back is 15
+//   15 Poke → 16      sends the poke and stays: there is no 16 until the round ends
 // 25's rows → 14 and 12 are proved by the R22 test in 03-rules.spec.ts, 20 → 21 → 20 by 07-birthdays.spec.ts.
-// 16 "Post the reveal" → 18 loses to REQUIREMENTS W3, which keeps the reveal up to say who posted.
+
+/** A browser inside a chat app, where screen 11 offers the link instead of another try. */
+const IN_APP = `${devices["Pixel 7"].userAgent.replace("Pixel 7)", "Pixel 7; wv)")} WhatsApp/2.26`;
+const COPIED = "Link copied. Paste it in your browser";
 
 test("U9 row 1: start a group, and mic blocked", async ({ world }) => {
   await world.at(0, "10:00");
@@ -173,7 +179,9 @@ test("U9 rows 3 and 4: a day, the story and birthdays", async ({ world }) => {
   await lockIn(riya, 1); // last guess → 16
   await expect(heading(riya, "Too easy, Arjun!")).toBeVisible();
   await frame(riya, group, "16");
-  await tab(riya, "Story").click();
+  await riya.page.waitForLoadState("networkidle"); // the card has to be here before the tap
+  await button(riya, "Post the reveal to your group").click(); // 16 → 18, once it says who posted
+  await expect(text(riya, "You posted it")).toBeInViewport();
   await riya.page.waitForURL("**/story");
   await expect(heading(riya, "The group's story")).toBeVisible();
   await frame(riya, group, "18");
@@ -290,3 +298,125 @@ for (const how of ["Back", "Save"] as const) {
     await expect(button(priya, "Delete my account")).toBeVisible();
   });
 }
+
+test("U9 row 1: 03 Back → 02, filled in; Continue saves the changes and returns to 03, with still one group", async ({ world }) => {
+  await world.at(0, "10:00");
+  const priya = await world.person("Priya");
+  const { page } = priya;
+  const field = { name: page.getByLabel("Your name"), group: page.getByLabel("Group name") };
+  const look = (name: string) => page.getByRole("radio", { name, exact: true });
+  const groups = async () => ((await (await page.request.get("/api/groups")).json()) as GroupList).groups.map((g) => g.name);
+  const record = button(priya, "Record your answer");
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Start a group" }).click();
+  await fillCreate(priya, "College idiots");
+  await button(priya, "Continue").click();
+  await expect(record).toBeVisible();
+  const groupId = groupIdIn(page.url());
+  await page.goBack(); // the phone's own back button must not land on an empty form
+  await expect(heading(priya, "2 more and the show starts")).toBeVisible();
+  await button(priya, "Record your first answer").click();
+  await options(priya).nth(2).click();
+
+  await button(priya, "Back").click(); // 03 → 02
+  await expect(heading(priya, "Who's your crew?")).toBeVisible();
+  for (const again of [false, true]) {
+    if (again) await page.reload();
+    await expect(field.name).toHaveValue("Priya");
+    await expect(field.group).toHaveValue("College idiots");
+    await expect(look("Yellow")).toBeChecked();
+    await expect(look("tuft")).toBeChecked();
+    await expect(page.getByRole("checkbox")).toBeChecked();
+  }
+  await field.name.fill("Priyanka");
+  await field.group.fill("College chaos");
+  await look("Mint").check();
+  await look("cap").check();
+  await button(priya, "Continue").click(); // 02 → 03
+  await expect(record).toBeVisible();
+  await expect(options(priya).nth(2), "the pick made before going back").toHaveAttribute("aria-pressed", "true");
+  expect(await groups()).toEqual(["College chaos"]);
+  const me = (await (await page.request.get("/api/me")).json()) as MeResult;
+  expect(me.player).toMatchObject({ name: "Priyanka", colour: "good", accessory: "cap" });
+
+  await button(priya, "Back").click();
+  await expect(field.group).toHaveValue("College chaos");
+  await expect(look("Mint")).toBeChecked();
+  await page.getByRole("link", { name: "Back" }).click(); // 02 → 01, which takes a member on to today
+  await expect(heading(priya, "2 more and the show starts")).toBeVisible();
+  await expect(text(priya, "Priyanka")).toBeVisible();
+
+  // The same address later, by someone with nothing left to set up, is just today.
+  await button(priya, "Record your first answer").click();
+  await answer(priya, { choice: 0, say: "text", text: "Yes" });
+  await expect(heading(priya, "Now make them sweat")).toBeVisible();
+  await page.goto(`/groups/${groupId}?setup=group`);
+  await expect(heading(priya, "2 more and the show starts")).toBeVisible();
+  await expect(field.group).toHaveCount(0);
+  const arjun = await world.person("Arjun");
+  await openAndJoin(arjun, { name: "College chaos", id: groupId, token: "", link: ((await (await page.request.get("/api/groups")).json()) as GroupList).groups.map((g) => `/g/${g.token}`)[0]! });
+  await arjun.page.goto(`/groups/${groupId}?setup=group`);
+  await expect(heading(arjun, "1 more and the show starts")).toBeVisible();
+  await expect(arjun.page.getByLabel("Group name")).toHaveCount(0);
+});
+
+test("U9 row 1: 11 Copy link → the question it came from, 03 or 12, saying the link is copied", async ({ world }) => {
+  await world.at(0, "10:00");
+  const inChat = { mic: false, context: { userAgent: IN_APP } };
+  const priya = await world.person("Priya", inChat);
+  const arjun = await world.person("Arjun", inChat);
+  const riya = await world.person("Riya");
+  const group = await groupOf([priya, arjun, riya], "College idiots");
+
+  const blockedThenCopy = async (who: Person) => {
+    await options(who).nth(1).click();
+    await button(who, "Record your answer").click(); // → 11
+    await expect(heading(who, "This app is covering my ears")).toBeVisible();
+    await button(who, "Copy link, open in browser").click();
+    await expect(heading(who, "This app is covering my ears")).toHaveCount(0);
+    await expect(text(who, COPIED)).toBeInViewport();
+    await expect(options(who).nth(1), "the pick is kept").toHaveAttribute("aria-pressed", "true");
+    expect(await who.page.evaluate(() => navigator.clipboard.readText())).toContain("/g/");
+  };
+
+  await open(arjun, group);
+  await blockedThenCopy(arjun); // 11 → 12
+  await expect(heading(arjun, "You're up!")).toBeVisible();
+  expect(await arjun.page.evaluate(() => navigator.clipboard.readText())).toContain(group.token);
+  await button(arjun, "Type it instead").click();
+  await expect(text(arjun, COPIED)).toHaveCount(0);
+
+  await priya.page.goto("/new");
+  await priya.page.getByLabel("Group name").fill("Cousins");
+  await priya.page.getByRole("checkbox").check();
+  await button(priya, "Continue").click();
+  await blockedThenCopy(priya); // 11 → 03
+  await expect(button(priya, "Record your answer")).toBeVisible();
+});
+
+test("U9 row 3: 16 stays put when the share is closed without sending", async ({ world }) => {
+  await world.at(0, "10:00");
+  const people = [];
+  for (const name of ["Priya", "Arjun", "Riya"]) people.push(await world.person(name));
+  const [priya, arjun, riya] = people as [Person, Person, Person];
+  const group = await groupOf(people, "College idiots");
+  await open(arjun, group);
+  await answer(arjun, { choice: 1, say: "text", text: "Yes" });
+  await lockIn(priya, 1);
+  await expect(heading(priya, "Waiting on Riya")).toBeVisible();
+  await lockIn(riya, 1);
+  await expect(heading(riya, "Too easy, Arjun!")).toBeVisible();
+  await riya.page.waitForLoadState("networkidle");
+  await riya.page.evaluate(() => {
+    const closed = async () => {
+      throw new DOMException("The share sheet was closed", "AbortError");
+    };
+    Object.defineProperty(navigator, "share", { get: () => closed, configurable: true });
+  });
+  await button(riya, "Post the reveal to your group").click();
+  await riya.page.waitForTimeout(1500); // longer than the moment a sent post takes to move on
+  await expect(text(riya, "Not posted yet. Be the one.")).toBeVisible();
+  await expect(button(riya, "Post the reveal to your group")).toBeEnabled();
+  expect(new URL(riya.page.url()).pathname).toBe(`/groups/${group.id}`);
+});

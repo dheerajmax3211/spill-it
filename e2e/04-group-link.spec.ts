@@ -78,8 +78,10 @@ test("O10 O12: with no first answer, visitors name themselves; the host is remin
   await fillCreate(priya, "Silent start");
   await button(priya, "Continue").click();
   await priya.page.waitForURL(/setup=answer/);
-  // She wanders off without answering.
+  // She wanders off without answering: back to 02, and back again (01 takes a member on to today).
   await button(priya, "Back").click();
+  await expect(priya.page.getByLabel("Group name")).toHaveValue("Silent start");
+  await priya.page.getByRole("link", { name: "Back" }).click();
   await expect(heading(priya, "2 more and the show starts")).toBeVisible();
   await expect(text(priya, "Host, not answered yet")).toBeVisible();
   await button(priya, "Nudge on WhatsApp").click();

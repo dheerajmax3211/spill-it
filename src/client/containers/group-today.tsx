@@ -20,8 +20,9 @@ import { DaySkippedScreen, HostEmailSheet, RevealScreen, TodayGuessScreen, Today
 import { AnswerFlow } from "./answer-flow";
 import { Gate } from "./gate";
 import { NOT_YOUR_GROUP, useGroupFrame, useToday } from "./group";
+import { EditNewGroup } from "./new-group";
 
-export type Setup = "answer" | "invite" | null;
+export type Setup = "group" | "answer" | "invite" | null;
 
 const REFRESH_MS = 20_000;
 
@@ -95,6 +96,19 @@ function Today({ view, setup, reload }: { view: TodayView; setup: Setup; reload:
     </>
   );
 
+  // Only the host, and only until the first answer is in; otherwise the address is just today.
+  if (setup === "group" && view.teaserPending && group.isHost) {
+    return (
+      <EditNewGroup
+        view={view}
+        onSaved={async () => {
+          await reload();
+          router.replace(`${home}?setup=answer`);
+        }}
+      />
+    );
+  }
+
   if (setup === "answer" && view.teaserPending) {
     const teaser = view.teaserPending;
     return (
@@ -110,7 +124,7 @@ function Today({ view, setup, reload }: { view: TodayView; setup: Setup; reload:
         }}
         onStale={() => void reload()}
       >
-        {(pick) => <FirstAnswerScreen {...pick} onBack={() => router.replace(home)} />}
+        {(pick) => <FirstAnswerScreen {...pick} onBack={() => router.replace(group.isHost ? `${home}?setup=group` : home)} />}
       </AnswerFlow>
     );
   }
@@ -421,6 +435,9 @@ function Reveal({
   const revealed = result.outcome === "revealed";
   const [fresh] = useState(() => store.get(`animated.${group.id}`) !== result.roundId);
   const [talking, setTalking] = useState(false);
+  /** Sent from this screen: it says who posted for a moment, then the story (16 → 18). */
+  const [posted, setPosted] = useState(false);
+  useMoveOn(posted, () => router.push(`/groups/${group.id}/story`));
   /** Undefined while it downloads; null if it could not be made. */
   const [card, setCard] = useState<File | null | undefined>(undefined);
 
@@ -487,6 +504,7 @@ function Reveal({
       animate={fresh}
       banner={banner}
       preparing={card === undefined}
+      justPosted={posted}
       onTalking={setTalking}
       onStale={() => void reload()}
       onPost={() =>
@@ -499,7 +517,7 @@ function Reveal({
             next: nextPost,
             link,
           }),
-        )
+        ).then(setPosted)
       }
       onContinue={onContinue}
       continueLabel={continueLabel}

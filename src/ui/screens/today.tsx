@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import type { Look, Mood, PlayerRef, QuestionView, RoundResult } from "@/contract/api";
 import { Character } from "@/ui/characters/character";
@@ -10,6 +11,7 @@ import { OptionButton, OptionRow } from "@/ui/components/option";
 import { BottomSheet } from "@/ui/components/sheet";
 import { Stage } from "@/ui/components/stage";
 import { Notice } from "@/ui/components/states";
+import { inView } from "@/ui/components/use-show-problem";
 import { VoicePlayer } from "@/ui/components/voice";
 import { listNames } from "@/ui/copy";
 import { daysLeft } from "@/ui/format";
@@ -271,6 +273,7 @@ export function RevealScreen({
   demoProgress,
   error,
   preparing,
+  justPosted,
   onTalking,
   onPost,
   onStale,
@@ -289,6 +292,8 @@ export function RevealScreen({
   error?: string | null;
   /** The result card is still downloading. */
   preparing?: boolean;
+  /** Just sent from here: who posted is brought into view before the screen moves on. */
+  justPosted?: boolean;
   onTalking?: (talking: boolean) => void;
   onPost: () => void;
   onStale?: () => void;
@@ -299,6 +304,10 @@ export function RevealScreen({
   const order = [answer, ...result.question.options.map((_, i) => i).filter((i) => i !== answer)];
   const right = result.guesses.filter((g) => g.correct);
   const name = isSpotlight ? "You" : result.spotlight.name;
+  const postedLine = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (justPosted && postedLine.current && !inView(postedLine.current)) postedLine.current.scrollIntoView({ block: "center" });
+  }, [justPosted]);
   return (
     <GroupFrame frame={frame} tab="today">
       <div className={`flex flex-1 flex-col px-6 pt-2 text-center short:pt-1 ${animate ? "reveal" : ""}`}>
@@ -372,15 +381,15 @@ export function RevealScreen({
           const actions = (
             <>
               {error && <Notice>{error}</Notice>}
-              <Button data-main={onContinue ? undefined : true} kind="good" onClick={onPost} busy={preparing} busyLabel="Making your card…">
+              <Button data-main={onContinue ? undefined : true} kind="good" onClick={onPost} busy={preparing} busyLabel="Making your card…" disabled={justPosted}>
                 Post the reveal to your group
               </Button>
             </>
           );
           return onContinue ? <div className="mt-2 flex flex-col gap-2">{actions}</div> : <Dock tabs className="mt-1">{actions}</Dock>;
         })()}
-        <p role="status" className="mt-1 text-13 font-bold text-muted">
-          {result.postedBy ? `${result.postedBy.id === meId ? "You" : result.postedBy.name} posted it` : "Not posted yet. Be the one."}
+        <p ref={postedLine} role="status" className="mt-1 text-13 font-bold text-muted">
+          {result.postedBy && result.postedBy.id !== meId ? `${result.postedBy.name} posted it` : result.postedBy || justPosted ? "You posted it" : "Not posted yet. Be the one."}
         </p>
         <div className="mt-d18">
           <NextChip next={next} />

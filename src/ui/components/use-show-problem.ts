@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 const PROBLEM = '[aria-invalid="true"], [data-problem] button';
 
 /** On screen, with no dock or tab bar over its top or bottom edge. */
-function inView(el: Element) {
+export function inView(el: Element) {
   const r = el.getBoundingClientRect();
   const x = r.left + r.width / 2;
   // Sampled short of the edges: a neighbouring control's touch area may reach a few pixels in.

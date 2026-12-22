@@ -193,7 +193,10 @@ test("A6: in a chat app's browser, screen 11 offers the link for a real one", as
   await button(priya, "Record your answer").click();
   await expect(text(priya, "Chat apps sometimes block the mic in their built-in browser.")).toBeVisible();
   await button(priya, "Copy link, open in browser").click();
-  await expect(button(priya, "Link copied. Paste it in your browser")).toBeVisible();
+  await expect(text(priya, "Link copied. Paste it in your browser")).toBeVisible();
+  await expect(heading(priya, "This app is covering my ears")).toHaveCount(0);
+  expect(await priya.page.evaluate(() => navigator.clipboard.readText())).toContain("/g/");
+  await button(priya, "Record your answer").click();
   await button(priya, "Type my answer instead").click();
   await priya.page.getByLabel("Say why").fill("Typed");
   await button(priya, "Save").click();
