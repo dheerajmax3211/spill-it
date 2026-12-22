@@ -10,10 +10,10 @@ import type {
   StoryItem,
   TodayView,
 } from "@/contract/api";
-import { daysUntilBirthday, inBirthdayWindow } from "@/core/birthdays";
+import { daysUntilBirthday, inBirthdayWindow, inGiftWindow } from "@/core/birthdays";
 import { localDate } from "@/core/time";
 import { now } from "./clock";
-import { audibleClip, isRemoved } from "./clips";
+import { audibleClip, isRemoved, pageClips } from "./clips";
 import { db, type Sql } from "./db";
 import { env } from "./env";
 import { ApiError } from "./errors";
@@ -25,15 +25,18 @@ import {
   playerRef,
   playerRefs,
   questionById,
+  questionsByIds,
   questionView,
   requireMember,
   teaserOf,
+  type Answer,
   type Group,
   type MemberRow,
   type Round,
 } from "./model";
 import type { Player } from "./session";
 import { expectedIn, settle } from "./settle";
+import { uuid } from "./validation";
 
 /** Settles, then checks membership: the first two steps of every group read. */
 export async function readGroup(player: Player, groupId: string): Promise<Group> {
@@ -104,7 +107,8 @@ export async function roundResult(
   };
 }
 
-async function currentRound(sql: Sql, group: Group, current: MemberRow[], viewerId: string): Promise<CurrentRound | null> {
+async function currentRound(sql: Sql, group: Group, current: MemberRow[], viewer: Player): Promise<CurrentRound | null> {
+  const viewerId = viewer.id;
   const round = await openRound(sql, group.id);
   if (!round) return null;
   const answer = await answerOf(sql, round.id);
@@ -114,6 +118,9 @@ async function currentRound(sql: Sql, group: Group, current: MemberRow[], viewer
   const expected = await expectedIn(sql, group, round);
   const spotlight = (await playerRefs(sql, [round.spotlightId])).get(round.spotlightId)!;
   const mine = round.spotlightId === viewerId;
+  // A login attached to this player after the answer was saved, by a seat link say, waits for
+  // the reveal like everyone else (S1).
+  const showMine = mine && answer && viewer.since <= answer.createdAt;
   return {
     roundId: round.id,
     day: round.day!,
@@ -127,10 +134,7 @@ async function currentRound(sql: Sql, group: Group, current: MemberRow[], viewer
     waitingOnIds: expected.filter((p) => p !== round.spotlightId && !guessed.includes(p)),
     myGuess: guesses.find((g) => g.playerId === viewerId)?.choice ?? null,
     // Nobody but the spotlight ever receives a pick before the reveal (X4).
-    myAnswer:
-      mine && answer
-        ? { choice: answer.choice, text: answer.text, audio: await audibleClip(sql, answer) }
-        : null,
+    myAnswer: showMine ? { choice: answer.choice, text: answer.text, audio: await audibleClip(sql, answer) } : null,
     canSwap: mine && !answer && !round.swapped && guesses.length === 0,
   };
 }
@@ -152,7 +156,7 @@ export async function todayView(player: Player, groupId: string): Promise<TodayV
   const group = await readGroup(player, groupId);
   const sql = db();
   const current = await members(sql, groupId);
-  const round = await currentRound(sql, group, current, player.id);
+  const round = await currentRound(sql, group, current, player);
 
   const [lastRound] = await sql<Round[]>`
     select * from rounds where group_id = ${groupId} and kind = 'daily' and finished_at is not null
@@ -181,8 +185,53 @@ const STORY_PAGE = 20;
 function readCursor(cursor: string): { at: Date; id: string } {
   const [at, id] = Buffer.from(cursor, "base64url").toString().split("|");
   const when = new Date(at ?? "");
-  if (Number.isNaN(when.getTime()) || !/^[0-9a-f-]{36}$/.test(id ?? "")) throw new ApiError("VALIDATION", "Bad cursor.");
+  if (Number.isNaN(when.getTime()) || !uuid.safeParse(id).success) throw new ApiError("VALIDATION", "Bad cursor.");
   return { at: when, id: id! };
+}
+
+/** The page's entries. Everything is read in batches, so a long page costs no more calls (M7). */
+async function storyItems(sql: Sql, page: Round[], viewerId: string, group: Group): Promise<StoryItem[]> {
+  if (page.length === 0) return [];
+  const roundIds = page.map((r) => r.id);
+  const people = await playerRefs(sql, page.map((r) => r.spotlightId));
+  const questions = new Map((await questionsByIds(sql, page.map((r) => r.questionId))).map((q) => [q.id, q]));
+  const answerRows = await sql<Answer[]>`select * from answers where round_id in ${sql(roundIds)}`;
+  const answers = new Map(answerRows.map((a) => [a.roundId, a]));
+  const flags = await sql<{ roundId: string; mine: boolean; open: boolean }[]>`
+    select round_id, bool_or(reporter_id = ${viewerId}) as mine, bool_or(resolved_at is null) as open
+    from reports where round_id in ${sql(roundIds)} group by round_id`;
+  const hidden = new Set(flags.filter((f) => f.mine).map((f) => f.roundId));
+  const reported = new Set(group.hostId === viewerId ? flags.filter((f) => f.open).map((f) => f.roundId) : []);
+  const skipped = new Set(page.filter((r) => r.outcome === "skipped").map((r) => r.id));
+  const { removed, clips } = await pageClips(
+    sql,
+    answerRows.filter((a) => !skipped.has(a.roundId)),
+    (a) => !hidden.has(a.roundId),
+  );
+
+  return page.map((round) => {
+    const out = skipped.has(round.id);
+    const answer = out ? undefined : answers.get(round.id);
+    const gone = removed.has(round.id);
+    const veiled = !out && hidden.has(round.id);
+    const spotlight = people.get(round.spotlightId)!;
+    const mine = round.spotlightId === viewerId;
+    return {
+      roundId: round.id,
+      day: round.day ?? localDate(round.createdAt, group.timezone),
+      spotlight,
+      question: questionView(questions.get(round.questionId)!, spotlight.name),
+      outcome: out ? "skipped" : "revealed",
+      answer: answer?.choice ?? null,
+      text: answer && !gone && !veiled ? answer.text : null,
+      audio: clips.get(round.id) ?? null,
+      removed: gone,
+      hidden: veiled,
+      mine,
+      reported: reported.has(round.id),
+      mediaId: mine && !gone ? (answer?.mediaId ?? null) : null,
+    };
+  });
 }
 
 /** Past answers, newest first: finished daily rounds, and the first answer once it exists. */
@@ -200,32 +249,7 @@ export async function story(player: Player, groupId: string, cursor: string | nu
     order by sort_at desc, r.id desc limit ${STORY_PAGE + 1}`;
   const page = rows.slice(0, STORY_PAGE);
 
-  const people = await playerRefs(sql, page.map((r) => r.spotlightId));
-  const items: StoryItem[] = [];
-  for (const round of page) {
-    const skipped = round.outcome === "skipped";
-    const answer = skipped ? null : await answerOf(sql, round.id);
-    const removed = answer ? await isRemoved(sql, answer) : false;
-    const hidden = !skipped && (await isHidden(sql, round.id, player.id));
-    const playable = answer && !removed && !hidden;
-    const spotlight = people.get(round.spotlightId)!;
-    const reported =
-      isHost && (await sql`select 1 from reports where round_id = ${round.id} and resolved_at is null limit 1`).length > 0;
-    items.push({
-      roundId: round.id,
-      day: round.day ?? localDate(round.createdAt, group.timezone),
-      spotlight,
-      question: questionView(await questionById(sql, round.questionId), spotlight.name),
-      outcome: skipped ? "skipped" : "revealed",
-      answer: answer?.choice ?? null,
-      text: playable ? answer.text : null,
-      audio: playable ? await audibleClip(sql, answer) : null,
-      removed,
-      hidden,
-      mine: round.spotlightId === player.id,
-      reported,
-    });
-  }
+  const items = await storyItems(sql, page, player.id, group);
 
   const [totals] = await sql<{ clips: number; since: Date | null }[]>`
     select count(*) filter (where m.id is not null and m.deleted_at is null and a.removed_at is null)::int as clips,
@@ -251,7 +275,7 @@ export async function birthdays(player: Player, groupId: string): Promise<Birthd
   return {
     items: upcoming(current, player.id, localDate(now(), group.timezone)).map((b) => ({
       ...b,
-      canGift: env.giftsAvailable && inBirthdayWindow(b.daysAway),
+      canGift: env.giftsAvailable && inGiftWindow(b.daysAway),
     })),
     mine:
       player.birthDay !== null && player.birthMonth !== null ? { day: player.birthDay, month: player.birthMonth } : null,

@@ -10,7 +10,7 @@ import { removeMember } from "./membership";
 import { groupById } from "./model";
 import { playerFor, type Player, type Session } from "./session";
 import { changeGroup } from "./settle";
-import { clip } from "./storage";
+import { clips } from "./storage";
 import { admin } from "./supabase";
 
 async function view(player: Player, session: Session): Promise<Me> {
@@ -88,26 +88,34 @@ export async function deleteAccount(player: Player): Promise<Ok> {
 }
 
 export async function recordings(player: Player): Promise<Recordings> {
+  // Not an unrevealed answer saved before this login was attached to the player (S1), and not
+  // the current name of a group the player is no longer in (S9).
   const rows = await db()<
-    { mediaId: string; groupName: string; textThird: string; displayName: string; storagePath: string; durationMs: number }[]
+    { mediaId: string; groupName: string | null; textThird: string; displayName: string; storagePath: string; durationMs: number }[]
   >`
-    select m.id as media_id, g.name as group_name, q.text_third, p.display_name, m.storage_path, m.duration_ms
+    select m.id as media_id, case when s.player_id is not null then g.name end as group_name,
+           q.text_third, p.display_name, m.storage_path, m.duration_ms
     from media m
     join answers a on a.media_id = m.id and a.removed_at is null
     join rounds r on r.id = a.round_id
     join groups g on g.id = r.group_id
+    left join memberships s on s.group_id = g.id and s.player_id = m.owner_id and s.left_at is null
     join questions q on q.id = r.question_id
     join players p on p.id = r.spotlight_id
     where m.owner_id = ${player.id} and m.status = 'ready' and m.deleted_at is null
+      and (r.kind = 'teaser' or r.finished_at is not null or a.created_at >= ${player.since})
     order by a.created_at desc`;
+  const signed = await clips(rows.map((r) => ({ path: r.storagePath, durationMs: r.durationMs })));
   return {
-    items: await Promise.all(
-      rows.map(async (r) => ({
-        mediaId: r.mediaId,
-        groupName: r.groupName,
-        question: r.textThird.replaceAll("{name}", () => r.displayName),
-        audio: await clip(r.storagePath, r.durationMs),
-      })),
+    items: rows.flatMap((r, i) =>
+      signed[i]
+        ? [{
+            mediaId: r.mediaId,
+            groupName: r.groupName ?? "A group you left",
+            question: r.textThird.replaceAll("{name}", () => r.displayName),
+            audio: signed[i],
+          }]
+        : [],
     ),
   };
 }

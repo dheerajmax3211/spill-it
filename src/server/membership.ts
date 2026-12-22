@@ -21,6 +21,8 @@ export async function addMember(tx: Sql, group: Group, playerId: string): Promis
 async function setHost(tx: Sql, group: Group, playerId: string): Promise<void> {
   await tx`update groups set host_id = ${playerId} where id = ${group.id}`;
   group.hostId = playerId;
+  // Seat links are the host's to give; a former host's unused ones die with the role (S7).
+  await tx`delete from seat_links where group_id = ${group.id} and used_at is null`;
 }
 
 /**

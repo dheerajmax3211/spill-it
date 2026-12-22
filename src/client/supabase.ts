@@ -73,8 +73,18 @@ export async function sendEmailCode(email: string): Promise<CodeKind> {
 }
 
 export async function verifyEmailCode(email: string, code: string, type: CodeKind): Promise<void> {
-  const { error } = await supabase().auth.verifyOtp({ email, token: code, type });
+  const auth = supabase().auth;
+  const before = type === "email_change" ? (await auth.getSession()).data.session : null;
+  const { error } = await auth.verifyOtp({ email, token: code, type });
   if (error) throw authError(error);
+  if (!before) return;
+  // Adding an email keeps the same account. If the code turns out to belong to someone else's
+  // request for this address, stay who we were.
+  const after = (await auth.getSession()).data.session;
+  if (after && after.user.id !== before.user.id) {
+    await auth.setSession({ access_token: before.access_token, refresh_token: before.refresh_token });
+    throw new ApiError("VALIDATION", "That code is from a different request. Send yourself a new one.");
+  }
 }
 
 /** After an account is deleted the browser forgets the session. */

@@ -10,7 +10,7 @@ import { tone } from "./tone";
 
 let victim: Game;
 let other: Game;
-let ids: { group: string; member: string; host: string; finished: string; open: string; question: string; media: string };
+let ids: { group: string; member: string; host: string; finished: string; open: string; question: string; media: string; author: string };
 
 beforeAll(async () => {
   await setNow(ist("2032-02-02T10:00:00"));
@@ -29,6 +29,7 @@ beforeAll(async () => {
     member: victim.players[1]!.playerId,
     host: victim.host.playerId,
     finished: first.current.roundId,
+    author: first.spotlight.playerId,
     open: open.roundId,
     question: open.question.id,
     media,
@@ -75,7 +76,7 @@ const NOT_ID_BASED: Record<string, string> = {
   "g/[token]/teaser-guess": "the token is the permission",
   "g/[token]/join": "the token is the permission; forged receipts below",
   "og/[token]": "the token is the permission",
-  "seat/[token]": "the token is the permission (membership.test.ts)",
+  "seat/[token]": "the token is the permission (seats.test.ts)",
   events: "tested below",
   groups: "acts on the session only",
   me: "acts on the session only",
@@ -146,8 +147,9 @@ describe("X6: another group's ids", () => {
   });
 
   it("a member who is not the host cannot use host actions (403)", async () => {
-    const member = victim.players[1]!;
-    const target = victim.players[2]!.playerId;
+    // Not the host, and not the author of the finished round, who may remove their own answer.
+    const [member, another] = victim.players.slice(1).filter((p) => p.playerId !== ids.author);
+    const target = another?.playerId ?? ids.author;
     const before = await snapshot();
     for (const [method, url, body] of [
       ["PATCH", `/api/groups/${ids.group}`, { name: "Mine now" }],
@@ -156,7 +158,7 @@ describe("X6: another group's ids", () => {
       ["POST", `/api/groups/${ids.group}/members/${target}/seat-link`, undefined],
       ["DELETE", `/api/rounds/${ids.finished}/clip`, undefined],
     ] as const) {
-      expect((await member.request(method, url, body)).status, `${method} ${url}`).toBe(403);
+      expect((await member!.request(method, url, body)).status, `${method} ${url}`).toBe(403);
     }
     expect(await snapshot()).toEqual(before);
   });

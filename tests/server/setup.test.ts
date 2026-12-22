@@ -28,7 +28,9 @@ describe("S4: from an empty database", () => {
        alter default privileges for role postgres in schema public grant all on tables to anon, authenticated;`,
     );
     // What a new Supabase project already has: its own auth and storage schemas, without rows.
-    psql(SCRATCH, docker(["pg_dump", "-U", "supabase_admin", "-d", "postgres", "--schema-only", "-n", "auth", "-n", "storage", "-n", "extensions"]));
+    const stock = docker(["pg_dump", "-U", "supabase_admin", "-d", "postgres", "--schema-only", "-n", "auth", "-n", "storage", "-n", "extensions"]);
+    // Our own trigger on storage.objects is not part of a new project; the migrations add it.
+    psql(SCRATCH, stock.replace(/^CREATE TRIGGER refuse_unwanted_audio .*$/m, ""));
     for (const file of readdirSync("supabase/migrations").sort()) {
       psql(SCRATCH, `set role postgres;\n${readFileSync(`supabase/migrations/${file}`, "utf8")}`);
     }
@@ -45,6 +47,18 @@ describe("S4: from an empty database", () => {
         from questions where active`;
       expect(questions!.total).toBeGreaterThanOrEqual(200);
       expect(questions!.both_forms).toBe(questions!.total);
+      // M6: a question taken out of the file, or reworded, stops being asked.
+      await sql`
+        insert into questions (category, text_second, text_third, options)
+        values ('habits', 'An old wording you dropped?', 'An old wording {name} dropped?', array['a','b','c','d'])`;
+      await sql`update questions set active = false where text_second = (select min(text_second) from questions)`;
+      seed();
+      const [bank] = await sql`
+        select count(*) filter (where active)::int as active,
+               count(*) filter (where active and text_second = 'An old wording you dropped?')::int as dropped
+        from questions`;
+      expect(bank).toEqual({ active: questions!.total, dropped: 0 });
+
       const [counts] = await sql`
         select (select count(*) from groups)::int as groups, (select count(*) from memberships)::int as members,
                (select count(*) from rounds where finished_at is not null)::int as finished`;

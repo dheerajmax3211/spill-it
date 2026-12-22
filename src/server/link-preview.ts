@@ -8,7 +8,7 @@ import { env } from "./env";
 import { ApiError } from "./errors";
 import { playableTeaser } from "./groups";
 import { address, limit } from "./limits";
-import { openRound, playerRefs, questionById, questionView, type Group } from "./model";
+import { findByToken, openRound, playerRefs, questionById, questionView } from "./model";
 import { settle } from "./settle";
 
 export interface LinkContent {
@@ -22,10 +22,10 @@ export interface LinkContent {
 /** What a link preview may show: group, spotlight and question. Never an answer (W5). */
 export async function linkContent(token: string): Promise<LinkContent | null> {
   const sql = db();
-  const [found] = await sql<Group[]>`select * from groups where invite_token = ${token}`;
+  const found = await findByToken(sql, token);
   if (!found) return null;
   await settle(found.id);
-  const [group] = await sql<Group[]>`select * from groups where invite_token = ${token}`;
+  const group = await findByToken(sql, token);
   if (!group) return null;
   const round = (await openRound(sql, group.id)) ?? (await playableTeaser(sql, group))?.round ?? null;
   if (!round) return { groupName: group.name, timezone: group.timezone, spotlight: null, question: null };

@@ -13,6 +13,8 @@ export interface Player {
   accessory: import("@/contract/api").Accessory;
   birthDay: number | null;
   birthMonth: number | null;
+  /** When this browser's login was attached to the player (see views: the unrevealed answer). */
+  since: Date;
 }
 
 export interface Session {
@@ -44,7 +46,7 @@ export async function getSession(): Promise<Session | null> {
 
 export async function playerFor(sql: Sql, authUserId: string): Promise<Player | null> {
   const [row] = await sql<Player[]>`
-    select p.id, p.display_name, p.colour, p.accessory, p.birth_day, p.birth_month
+    select p.id, p.display_name, p.colour, p.accessory, p.birth_day, p.birth_month, i.created_at as since
     from identities i join players p on p.id = i.player_id
     where i.auth_user_id = ${authUserId} and p.deleted_at is null`;
   return row ?? null;

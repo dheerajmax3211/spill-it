@@ -38,6 +38,12 @@ For about ten seconds after Supabase starts, its auth service sends its stock em
 | `pnpm db:reset` | Delete the local database and re-apply migrations. Run `pnpm db:seed` afterwards |
 | `pnpm db:seed` | Load the question bank and demo group. Safe to repeat |
 
+### On shared networks
+
+The local setup is for your own machine, but by default it listens on every network interface: the database (with its well-known local password) and Supabase on ports 54321–54324, and Next on its port. A development server also lets anyone who can reach it move the test clock. Do not run it on public or shared Wi-Fi without a firewall that blocks those ports. `pnpm dev -H 127.0.0.1` keeps Next to this machine; Supabase CLI 3.7 has no such option for its ports.
+
+Rate limits are counted per caller address, taken from `x-real-ip` or `x-forwarded-for`. They hold only behind something that sets those headers itself (see `DEPLOY.md`, "On another host").
+
 ## Tests
 
 The tests need the local stack and `.env.local`:
@@ -51,6 +57,8 @@ pnpm test
 - **Server** (`tests/server`): start their own `next dev` on port 3100 (build folder `.next-core`, so your dev server can stay up) and call the real routes against the real local database, storage and test inbox. Port 3100 must be free. They add groups and players to your local database.
 
 Run one set with `pnpm vitest run --project unit` or `--project server`.
+
+The attack tests in `tests/security` need a production build on port 3300 and are not part of `pnpm test`; the commands are at the top of `tests/security/attacks.test.ts`.
 
 `tests/server/setup.test.ts` creates and drops a throwaway database inside the local Postgres container to prove that the migrations apply to an empty one.
 

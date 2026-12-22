@@ -101,7 +101,9 @@ describe("O15: email codes", () => {
     const link = ok(await game.host.post<SeatLinkResult>(`/api/groups/${game.groupId}/members/${player.playerId}/seat-link`));
     const phone = await Browser.signedIn();
     ok(await phone.post(`/api/seat/${link.url.split("/seat/")[1]}`));
-    expect((await today(game, phone)).me.id).toBe(player.playerId);
-    expect((await today(game, player)).me.id).toBe(player.playerId);
+    // The seat moves; the email account is not handed to whoever opened the link.
+    expect((await today(game, phone)).me).toMatchObject({ name: "Riya" });
+    expect((await today(game, phone)).me.id).not.toBe(player.playerId);
+    expect(ok(await player.get<MeResult>("/api/me")).player).toMatchObject({ id: player.playerId, email });
   });
 });

@@ -1,5 +1,5 @@
 import "server-only";
-import type { NewLinkResult, Ok, PatchGroupBody, SeatLinkResult } from "@/contract/api";
+import type { NewLinkResult, Ok, PatchGroupBody, RemoveMemberResult, SeatLinkResult } from "@/contract/api";
 import { now } from "./clock";
 import { db, type Sql } from "./db";
 import { ApiError } from "./errors";
@@ -41,12 +41,15 @@ export async function replaceLink(player: Player, groupId: string): Promise<NewL
   });
 }
 
-export async function removeFromGroup(player: Player, groupId: string, targetId: string): Promise<Ok> {
+/** The link they hold stops working too, or removing someone would not keep them out (S3, R21). */
+export async function removeFromGroup(player: Player, groupId: string, targetId: string): Promise<RemoveMemberResult> {
   return asHost(player, groupId, async (tx, group) => {
     if (targetId === player.id) throw new ApiError("VALIDATION", "Use Leave group for yourself.");
     if (!(await isMember(tx, groupId, targetId))) throw new ApiError("NOT_FOUND");
     await removeMember(tx, group, targetId);
-    return { ok: true as const };
+    const token = newToken();
+    await tx`update groups set invite_token = ${token} where id = ${groupId}`;
+    return { ok: true as const, token };
   });
 }
 

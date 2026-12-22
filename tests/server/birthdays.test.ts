@@ -42,6 +42,8 @@ describe("birthdays", () => {
     expect(early.bytes.toString()).toContain("DTSTART;VALUE=DATE:20370221"); // 7 days before 28 February
     expect(early.bytes.toString()).toContain("28 February");
     expect((await reminder(soon!.playerId)).bytes.toString()).toContain("DTSTART;VALUE=DATE:20370220"); // passed: today
+    // L1: it alerts at 09:00 on the day, whatever the phone's default for all-day events.
+    expect(early.bytes.toString()).toMatch(/BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:[^\r]+\r\nTRIGGER:PT9H\r\nEND:VALARM\r\nEND:VEVENT/);
 
     const gift = ok(await me!.post<GiftRequestResult>(`/api/groups/${game.groupId}/gift-requests`, { forPlayerId: soon!.playerId }));
     const url = new URL(gift.whatsappUrl);
@@ -87,6 +89,17 @@ describe("birthdays", () => {
     expect((await star!.post(`/api/groups/${game.groupId}/gift-requests`, { forPlayerId: star!.playerId })).status).toBe(404);
     // Neither the shared card nor the preview is built from birthdays.
     expect((await star!.get(`/api/rounds/${finished}/card.png`)).status).toBe(200);
+  });
+
+  it("L2: marks the day itself with the banner, without the gift button", async () => {
+    await setNow(ist("2037-05-04T10:00:00"));
+    const game = await groupOf(3);
+    const star = game.players[1]!;
+    ok(await star.patch("/api/me", { birthDay: 4, birthMonth: 5 }));
+    expect((await today(game)).birthdayBanner).toMatchObject({ daysAway: 0 });
+    expect(ok(await game.host.get<Birthdays>(`/api/groups/${game.groupId}/birthdays`)).items[0]).toMatchObject({ daysAway: 0, canGift: false });
+    expect((await game.host.post(`/api/groups/${game.groupId}/gift-requests`, { forPlayerId: star.playerId })).status).toBe(400);
+    expect((await today(game, star)).birthdayBanner).toBeNull();
   });
 
   it("offers no gift or reminder for a stranger or someone without a birthday", async () => {

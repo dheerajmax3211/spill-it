@@ -23,7 +23,7 @@ pnpm supabase db push --remote --dry-run   # shows what will be applied
 pnpm supabase db push --remote
 ```
 
-This creates the tables with row level security, takes away the browser keys' access, and creates the private `audio` storage bucket.
+This creates the tables with row level security, takes away the browser keys' access, and creates the private `audio` storage bucket. It also adds a trigger on `storage.objects` that stops an upload link being used after its recording is finished or deleted. Supabase allows triggers on that table; this has been run locally only, so check that the push reports no error. Push new migrations before deploying the code that needs them.
 
 Load the questions, without the demo group. Copy a pooler connection string from the dashboard's **Connect** dialog and percent-encode special characters in the password:
 
@@ -31,7 +31,7 @@ Load the questions, without the demo group. Copy a pooler connection string from
 DATABASE_URL='<connection string>' node scripts/seed.mjs --questions-only
 ```
 
-It should print `Questions:` followed by 200 or more. Run it again whenever `supabase/seed/questions.json` changes.
+It should print `Questions:` followed by 200 or more. Run it again whenever `supabase/seed/questions.json` changes: questions no longer in the file, or reworded, stop being asked.
 
 Do not use `supabase config push`. `supabase/config.jsonc` holds local settings, including rate limits far too high for a public site.
 

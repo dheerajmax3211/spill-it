@@ -68,6 +68,11 @@ describe("X7: rate limits", () => {
     await exhaust(LIMIT_RULES.upload.max, () => player.post("/api/media", { contentType: "audio/webm", bytes: 100 }));
   });
 
+  it("conversion", async () => {
+    const player = (await createGroup()).host;
+    await exhaust(LIMIT_RULES.convert.max, () => player.post("/api/media/00000000-0000-0000-0000-000000000000/complete"));
+  });
+
   it("report", async () => {
     await answer(game, 0);
     const { current, others } = await round(game);

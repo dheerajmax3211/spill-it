@@ -4,7 +4,7 @@ import type { EventBody, Ok } from "@/contract/api";
 import { db } from "./db";
 import { track } from "./events";
 import { cookieOptions } from "./cookies";
-import { isMember } from "./model";
+import { findByToken, isMember } from "./model";
 import type { Player } from "./session";
 
 // The browser's random visitor id, remembered so that a later guess and join can be linked
@@ -21,10 +21,7 @@ export async function visitorId(): Promise<string | null> {
 export async function recordVisit(input: EventBody, player: Player | null): Promise<Ok> {
   const sql = db();
   let groupId: string | null = null;
-  if (input.token) {
-    const [group] = await sql<{ id: string }[]>`select id from groups where invite_token = ${input.token}`;
-    groupId = group?.id ?? null;
-  }
+  if (input.token) groupId = (await findByToken(sql, input.token))?.id ?? null;
   const member = !!player && !!(groupId ?? input.groupId) && (await isMember(sql, (groupId ?? input.groupId)!, player.id));
   // A group id is taken at face value only from its members, so nobody can inflate another group's numbers.
   if (!groupId && member) groupId = input.groupId!;

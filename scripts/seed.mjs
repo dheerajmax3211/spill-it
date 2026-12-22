@@ -27,8 +27,11 @@ try {
         insert into questions (category, text_second, text_third, options)
         values (${q.category}, ${q.text_second}, ${q.text_third}, ${q.options})
         on conflict (text_second) do update
-          set category = excluded.category, text_third = excluded.text_third, options = excluded.options`;
+          set category = excluded.category, text_third = excluded.text_third, options = excluded.options,
+              active = true`;
     }
+    // A question dropped or reworded in the file is no longer asked. Past rounds keep theirs.
+    await tx`update questions set active = false where not (text_second = any(${questions.map((q) => q.text_second)}))`;
   });
   const [{ count }] = await sql`select count(*)::int as count from questions where active`;
   console.log(`Questions: ${count}`);

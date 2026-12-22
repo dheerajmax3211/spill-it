@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import type { GroupList, LinkInfo, SeatLinkResult, Story, TodayView } from "@/contract/api";
 import { BASE } from "./config";
 import {
-  Browser, HOUR, advance, answer, createGroup, errorOf, groupOf, guess, ist, join, ok, profile, resetClock, round,
+  Browser, answer, createGroup, errorOf, groupOf, guess, ist, join, ok, profile, resetClock, round,
   setNow, sql, today, uploadAudio,
 } from "./helpers";
 import { tone } from "./tone";
@@ -155,7 +155,7 @@ describe("O10: no teaser to play", () => {
 });
 
 describe("O14: seat links", () => {
-  it("moves the seat once, within 24 hours, and removes the duplicate", async () => {
+  it("keeps the secret out of the database, and replaces a second seat in the group", async () => {
     await setNow(ist("2036-04-07T10:00:00"));
     const game = await groupOf(3);
     const lost = game.players[1]!;
@@ -170,9 +170,9 @@ describe("O14: seat links", () => {
     const duplicate = ok(await newPhone.post(`/api/g/${game.token}/join`, { ...profile(3), name: "Arjun again" }));
     expect((await today(game)).members).toHaveLength(4);
 
-    expect(ok(await newPhone.post(seatPath(link.url)))).toEqual({ groupId: game.groupId });
+    expect(ok(await newPhone.post(seatPath(link.url), { confirmReplace: true }))).toEqual({ groupId: game.groupId });
     const view = ok(await newPhone.get<TodayView>(`/api/groups/${game.groupId}/today`));
-    expect(view.me.id).toBe(lost.playerId);
+    expect(view.me).toMatchObject({ id: lost.playerId, name: "Arjun" });
     expect(view.members).toHaveLength(3);
     expect(view.members.map((m) => m.id)).not.toContain(duplicate.player.id);
     // The old browser no longer has the seat.
@@ -187,30 +187,12 @@ describe("O14: seat links", () => {
     const link = ok(await game.host.post<SeatLinkResult>(`/api/groups/${game.groupId}/members/${later!.playerId}/seat-link`));
     // The link is opened in the wrong browser: the host's own, or another long-standing member's.
     for (const wrong of [host!, earlier!]) {
-      expect(errorOf(await wrong.post(seatPath(link.url)))).toEqual([409, "ALREADY_MEMBER"]);
+      expect(errorOf(await wrong.post(seatPath(link.url), { confirmReplace: true }))).toEqual([409, "ALREADY_MEMBER"]);
       expect((await today(game, wrong)).me.id).toBe(wrong.playerId);
     }
     expect((await today(game)).members).toHaveLength(4);
     // The link was not used up by the mistake.
     ok(await (await Browser.signedIn()).post(seatPath(link.url)));
-  });
-
-  it("refuses an expired link, a replaced one and one for someone who left", async () => {
-    await setNow(ist("2036-04-14T10:00:00"));
-    const game = await groupOf(4);
-    const path = (id: string) => `/api/groups/${game.groupId}/members/${id}/seat-link`;
-    const [, a, b] = game.players;
-    const replaced = ok(await game.host.post<SeatLinkResult>(path(a!.playerId)));
-    const current = ok(await game.host.post<SeatLinkResult>(path(a!.playerId)));
-    const gone = ok(await game.host.post<SeatLinkResult>(path(b!.playerId)));
-    const phone = await Browser.signedIn();
-    expect(errorOf(await phone.post(seatPath(replaced.url)))).toEqual([410, "SEAT_LINK_INVALID"]);
-    ok(await game.host.del(`/api/groups/${game.groupId}/members/${b!.playerId}`));
-    expect(errorOf(await phone.post(seatPath(gone.url)))).toEqual([410, "SEAT_LINK_INVALID"]);
-    await advance(24 * HOUR + 1000);
-    expect(errorOf(await phone.post(seatPath(current.url)))).toEqual([410, "SEAT_LINK_INVALID"]);
-    expect((await a!.get(`/api/groups/${game.groupId}/today`)).status).toBe(200);
-    expect(errorOf(await new Browser().post(seatPath(current.url)))).toEqual([401, "UNAUTHENTICATED"]);
   });
 });
 

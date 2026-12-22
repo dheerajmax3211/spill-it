@@ -30,7 +30,9 @@ function wallClock(instant: number, timezone: string): number {
   return Date.UTC(parts.year!, parts.month! - 1, parts.day!, parts.hour!, parts.minute!, parts.second!);
 }
 
+/** A named zone. Offsets like "+05:30" are not accepted: the database reads their sign the other way. */
 export function isTimezone(value: string): boolean {
+  if (!/^[A-Za-z]/.test(value)) return false;
   try {
     formatter(value);
     return true;

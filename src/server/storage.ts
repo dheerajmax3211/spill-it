@@ -20,6 +20,18 @@ export async function clip(path: string, durationMs: number): Promise<Clip> {
   return { url: data.signedUrl, durationMs };
 }
 
+/** `clip` for many at once, in the order asked; null where there is no file. */
+export async function clips(items: { path: string; durationMs: number }[]): Promise<(Clip | null)[]> {
+  if (items.length === 0) return [];
+  const paths = items.map((i) => i.path);
+  const data = check(await admin().storage.from(BUCKET).createSignedUrls(paths, SIGNED_URL_SECONDS));
+  const urls = new Map(data.map((d) => [d.path, d.error ? null : d.signedUrl]));
+  return items.map((i) => {
+    const url = urls.get(i.path);
+    return url ? { url, durationMs: i.durationMs } : null;
+  });
+}
+
 /** Null when nothing was uploaded to that path. */
 export async function download(path: string): Promise<Buffer | null> {
   const { data } = await admin().storage.from(BUCKET).download(path);

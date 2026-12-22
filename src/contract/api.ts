@@ -250,6 +250,8 @@ export interface StoryItem {
   mine: boolean;
   /** Only ever true in the host's responses. */
   reported: boolean;
+  /** The viewer's own recording, for DELETE /api/media/:id. null unless `mine` and still there. */
+  mediaId: string | null;
 }
 export interface Story {
   items: StoryItem[];
@@ -346,4 +348,26 @@ export interface SeatLinkResult {
 /** Routes with nothing to return send `{ ok: true }`. */
 export interface Ok {
   ok: true;
+}
+
+// ---- DELETE /api/groups/:id/members/:playerId  (host) ----
+/** Removing someone also replaces the group link; the host shares the new one. */
+export interface RemoveMemberResult extends Ok {
+  token: string;
+}
+
+// ---- GET /api/seat/:token  (no session needed; uses one if there is) ----
+export interface SeatPreview {
+  /** Whose seat the link is for: ask "Are you {name}?" before claiming. */
+  name: string;
+  groupName: string;
+  /** This browser's own second seat in the group, which the claim would remove; else null. */
+  replaces: string | null;
+  /** False when this browser belongs to someone in their own right: claiming would be refused. */
+  canClaim: boolean;
+}
+// ---- POST /api/seat/:token  (session) ----
+export interface SeatClaimBody {
+  /** Required when the preview's `replaces` is not null. */
+  confirmReplace?: boolean;
 }

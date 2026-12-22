@@ -3,6 +3,8 @@ import type { Accessory, Colour, Member, PlayerRef, QuestionView } from "@/contr
 import type { Sql } from "./db";
 import { ApiError } from "./errors";
 
+const TOKEN = /^[A-Za-z0-9_-]{1,64}$/;
+
 export interface Group {
   id: string;
   name: string;
@@ -36,6 +38,7 @@ export interface Answer {
   choice: number;
   text: string | null;
   mediaId: string | null;
+  createdAt: Date;
   removedAt: Date | null;
 }
 
@@ -55,8 +58,15 @@ export async function groupById(sql: Sql, groupId: string): Promise<Group | null
   return row ?? null;
 }
 
-export async function groupByToken(sql: Sql, token: string): Promise<Group> {
+/** The group behind a link, if it is one. Anything that could not be a token is not looked up. */
+export async function findByToken(sql: Sql, token: string): Promise<Group | null> {
+  if (!TOKEN.test(token)) return null;
   const [row] = await sql<Group[]>`select * from groups where invite_token = ${token}`;
+  return row ?? null;
+}
+
+export async function groupByToken(sql: Sql, token: string): Promise<Group> {
+  const row = await findByToken(sql, token);
   if (!row) throw new ApiError("NOT_FOUND", "This group link no longer works.");
   return row;
 }
@@ -103,6 +113,10 @@ export async function openRound(sql: Sql, groupId: string): Promise<Round | null
   const [row] = await sql<Round[]>`
     select * from rounds where group_id = ${groupId} and kind = 'daily' and finished_at is null`;
   return row ?? null;
+}
+
+export async function questionsByIds(sql: Sql, ids: string[]): Promise<Question[]> {
+  return sql<Question[]>`select id, text_second, text_third, options from questions where id in ${sql(ids)}`;
 }
 
 export async function answerOf(sql: Sql, roundId: string): Promise<Answer | null> {

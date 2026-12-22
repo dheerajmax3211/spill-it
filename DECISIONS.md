@@ -10,8 +10,8 @@
 | D6 | The label on a story or reveal play bar is the option the spotlight picked. | The design shows a quote; version one has no transcription. |
 | D8 | "Active member" counts daily rounds only: joined since the third-latest finished round was created, or played in one of the last 3 finished. | The teaser never affects the streak or scores. |
 | D9 | The teaser is offered to visitors only while its author is the current host. | A departed member's voice should not be played to strangers. |
-| D10 | The birthday banner and gift button cover the 14 days before a birthday, not the day itself. | DESIGN §7 says "before". |
-| D11 | A seat link is refused, and stays unused, if the browser already holds a seat in that group that is the host's or older than the one linked. | Otherwise a link opened by the wrong person would delete a real member as a "duplicate". |
+| D10 | The birthday banner covers the 14 days before a birthday and the day itself; the gift button covers only the 14 days before. | DESIGN §7 puts the gift "before", and a banner that vanishes on the day reads as a fault. |
+| D11 | A seat link gives one group's seat only. If that player also has other groups or an email, the group's history moves to a new player and the old one keeps the rest. A browser may replace its own seat in the group only if that seat is newer, has no answers or finished guesses, nothing elsewhere and no email, and the person confirms. Otherwise the link is refused and stays unused. No player is ever deleted by a claim. | A link made by one group's host must not reach anything outside it, and a link opened by the wrong person must cost nothing. The price: someone with several groups and no email gets back one group per browser by link. |
 | D12 | Email confirmations are on in Supabase. | With them off, an email is saved without any code being sent, so anyone could attach any address. |
 | D13 | Server tests run against a real `next dev` on port 3100 (build folder `.next-core`) and the local Supabase, one file at a time. | Real cookies, proxy and row locks; no stand-ins for the database. |
 | D14 | Recordings are accepted up to 0.25 s outside 1–20 s and trimmed to 20 s. | A browser's recorder stops a few milliseconds late or early. |
@@ -28,3 +28,6 @@
 | D25 | Screen 11 in a chat app no longer says "We'll remember you there"; it says to add an email or get a seat link first. | A different browser does not know the player unless they do one of those. |
 | D26 | Deleting your own clip from the story finds the recording by its storage path in your recordings list. | StoryItem has no mediaId; this needs no contract change. |
 | D27 | "Post the reveal" waits for the result card (8 seconds at most) before it can be tapped. | A tap before the download finished would send the words without the card. |
+| D28 | Removing a member also replaces the group link. | Otherwise they can walk back in with the link they already have (R21). |
+| D29 | An answer is not shown, before its reveal, to a login attached to the player after it was saved. | A host could otherwise read the spotlight's answer early by claiming their own seat link. |
+| D30 | A converted recording that no answer uses is deleted an hour later, by the next person to upload. | There is no cron, and nobody can see or delete an unused recording. |

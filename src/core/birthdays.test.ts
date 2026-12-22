@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysUntilBirthday, inBirthdayWindow, isValidBirthday, nextBirthday, reminderDate } from "./birthdays";
+import { daysUntilBirthday, inBirthdayWindow, inGiftWindow, isValidBirthday, nextBirthday, reminderDate } from "./birthdays";
 
 describe("isValidBirthday", () => {
   it.each([
@@ -34,15 +34,26 @@ describe("nextBirthday and daysUntilBirthday", () => {
   });
 });
 
-describe("inBirthdayWindow: the 14 days before", () => {
+describe("inBirthdayWindow: the 14 days before, and the day itself", () => {
   it.each([
-    [0, false],
+    [0, true],
     [1, true],
     [14, true],
     [15, false],
     [364, false],
   ])("%i days away is %s", (days, inside) => {
     expect(inBirthdayWindow(days)).toBe(inside);
+  });
+});
+
+describe("inGiftWindow: the 14 days before only", () => {
+  it.each([
+    [0, false],
+    [1, true],
+    [14, true],
+    [15, false],
+  ])("%i days away is %s", (days, inside) => {
+    expect(inGiftWindow(days)).toBe(inside);
   });
 });
 

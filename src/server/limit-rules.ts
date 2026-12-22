@@ -10,6 +10,7 @@ export const LIMIT_RULES = {
   teaserGuess: { max: 60, windowSeconds: HOUR },
   join: { max: 60, windowSeconds: HOUR },
   upload: { max: 30, windowSeconds: HOUR },
+  convert: { max: 60, windowSeconds: HOUR },
   report: { max: 20, windowSeconds: HOUR },
   seatClaim: { max: 30, windowSeconds: HOUR },
   giftRequest: { max: 5, windowSeconds: DAY },

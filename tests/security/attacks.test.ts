@@ -49,7 +49,7 @@ async function newestCode(to: string, count: number): Promise<string> {
 }
 
 describe("open findings", () => {
-  it.fails("S1: a host cannot read the spotlight's answer early by claiming their seat", async () => {
+  it("S1: a host cannot read the spotlight's answer early by claiming their seat", async () => {
     const game = await groupOf(3);
     await answer(game, 3, "before the reveal");
     const { spotlight } = await round(game);
@@ -59,7 +59,7 @@ describe("open findings", () => {
     expect(seen.bytes.toString()).not.toContain("before the reveal");
   });
 
-  it.fails("S1: a seat link for one group gives nothing in the member's other groups", async () => {
+  it("S1: a seat link for one group gives nothing in the member's other groups", async () => {
     const game = await groupOf(3);
     const victim = game.players[1]!;
     const other = await createGroup();
@@ -69,7 +69,7 @@ describe("open findings", () => {
     expect((await sock.get(`/api/groups/${other.groupId}/today`)).status).not.toBe(200);
   });
 
-  it.fails("S2: opening a stranger's seat link does not hand over the groups you already have", async () => {
+  it("S2: opening a stranger's seat link does not hand over the groups you already have", async () => {
     const trap = await groupOf(2);
     const victims = await groupOf(3);
     await victims.host.post(await seatPath(trap, trap.players[1]!));
@@ -78,20 +78,20 @@ describe("open findings", () => {
     expect(groups.map((g) => g.id)).toEqual([victims.groupId]);
   });
 
-  it.fails("S2: a real member who joined later is not deleted by opening someone else's link", async () => {
+  it("S2: a real member who joined later is not deleted by opening someone else's link", async () => {
     const game = await groupOf(4);
     await game.players[3]!.post(await seatPath(game, game.players[1]!));
     expect((await today(game)).members).toHaveLength(4);
   });
 
-  it.fails("S3: a removed member cannot walk back in with the same link", async () => {
+  it("S3: a removed member cannot walk back in with the same link", async () => {
     const game = await groupOf(4);
     const removed = game.players[3]!;
     ok(await game.host.del(`/api/groups/${game.groupId}/members/${removed.playerId}`));
     expect((await removed.post(`/api/g/${game.token}/join`, profile(6))).status).not.toBe(200);
   });
 
-  it.fails("S4: deleting a recording while it is converting leaves no file", async () => {
+  it("S4: deleting a recording while it is converting leaves no file", async () => {
     const { host } = await groupOf(1);
     const { id } = await rawUpload(host, 19);
     const converting = host.post(`/api/media/${id}/complete`);
@@ -101,7 +101,7 @@ describe("open findings", () => {
     expect(await files(id)).toHaveLength(0);
   });
 
-  it.fails("S5: an upload URL is no use once its recording is deleted", async () => {
+  it("S5: an upload URL is no use once its recording is deleted", async () => {
     const { host } = await groupOf(1);
     const { id, put } = await rawUpload(host, 2);
     ok(await host.post(`/api/media/${id}/complete`));
@@ -121,14 +121,14 @@ describe("open findings", () => {
     expect(ok(await victim.get("/api/me")).player.id).toBe(victim.playerId);
   });
 
-  it.fails("S7: a seat link dies when the host who made it leaves", async () => {
+  it("S7: a seat link dies when the host who made it leaves", async () => {
     const game = await groupOf(4);
     const path = await seatPath(game, game.players[2]!);
     ok(await game.host.post(`/api/groups/${game.groupId}/leave`));
     expect((await (await Browser.signedIn()).post(path)).status).toBe(410);
   });
 
-  it.fails("S9: a former member does not learn the group's new name", async () => {
+  it("S9: a former member does not learn the group's new name", async () => {
     const game = await groupOf(4);
     const { current, spotlight } = await round(game);
     const { id } = await rawUpload(spotlight, 2);
@@ -139,7 +139,7 @@ describe("open findings", () => {
     expect(ok(await spotlight.get<Recordings>("/api/me/recordings")).items[0]!.groupName).not.toBe("Renamed since");
   });
 
-  it.fails("S10: a NUL character is refused as bad input, not a server error", async () => {
+  it("S10: a NUL character is refused as bad input, not a server error", async () => {
     const { host } = await groupOf(1);
     expect((await host.get("/api/g/%00")).status).toBeLessThan(500);
   });

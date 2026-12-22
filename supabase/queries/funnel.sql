@@ -1,4 +1,6 @@
 -- The four signals of DESIGN §1. Run it in the Supabase dashboard (SQL editor).
+-- A visitor is one browser. Someone who opens the link in an app's own browser and then again in
+-- their usual one counts twice, so signal 2 reads a little low.
 with
   -- "Of the first 10 groups": in the order they were created through the app.
   first_groups as (

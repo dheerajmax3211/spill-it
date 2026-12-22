@@ -9,6 +9,7 @@ import { answerOf, isMember, questionById, questionView, requireHost, roundById,
 import { pickQuestion } from "./questions";
 import type { Player } from "./session";
 import { changeGroup } from "./settle";
+import { plain } from "./validation";
 
 /**
  * Runs a change to a round, under its group's lock, for a member of that group.
@@ -61,7 +62,7 @@ export async function swapQuestion(player: Player, roundId: string): Promise<Swa
 }
 
 export async function saveAnswer(player: Player, roundId: string, input: AnswerBody): Promise<{ ok: true }> {
-  const text = input.text?.trim() || null;
+  const text = plain(input.text?.replace(/\r\n/g, "\n") ?? "").trim() || null;
   if ((text === null) === (input.mediaId === undefined)) {
     throw new ApiError("VALIDATION", "Record a voice note or type an answer, one of the two.");
   }
@@ -78,7 +79,8 @@ export async function saveAnswer(player: Player, roundId: string, input: AnswerB
       const [media] = await tx`
         select 1 from media m
         where m.id = ${input.mediaId} and m.owner_id = ${player.id} and m.status = 'ready' and m.deleted_at is null
-          and not exists (select 1 from answers a where a.media_id = m.id)`;
+          and not exists (select 1 from answers a where a.media_id = m.id)
+        for update`;
       if (!media) throw new ApiError("BAD_AUDIO", "That recording can't be used. Record it again.");
     }
     await tx`
@@ -148,10 +150,10 @@ export async function reportClip(player: Player, roundId: string): Promise<{ ok:
   });
 }
 
-/** The host takes a clip out of the group's story, for everyone. */
+/** The host, or the person who gave the answer, takes it out of the story for everyone. */
 export async function removeClip(player: Player, roundId: string): Promise<{ ok: true }> {
   return changeRound(player, roundId, async (tx, group, round) => {
-    requireHost(group, player.id);
+    if (round.spotlightId !== player.id) requireHost(group, player.id);
     const answer = await answerOf(tx, round.id);
     if (!audible(round) || !answer) throw new ApiError("NOT_FOUND");
     await tx`update answers set removed_at = coalesce(removed_at, ${now()}), text = null where round_id = ${round.id}`;

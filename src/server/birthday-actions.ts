@@ -1,6 +1,6 @@
 import "server-only";
 import type { GiftRequestResult } from "@/contract/api";
-import { daysUntilBirthday, inBirthdayWindow, nextBirthday, reminderDate } from "@/core/birthdays";
+import { daysUntilBirthday, inGiftWindow, nextBirthday, reminderDate } from "@/core/birthdays";
 import { addDays, localDate } from "@/core/time";
 import { now } from "./clock";
 import { db } from "./db";
@@ -52,6 +52,12 @@ export async function reminder(player: Player, groupId: string, friendId: string
     `SUMMARY:${icsText(summary)}`,
     `DESCRIPTION:${icsText(`From your Spotlight group ${group.name}.`)}`,
     "TRANSP:TRANSPARENT",
+    // 09:00 on the day, whatever the calendar's own default for all-day events.
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${icsText(summary)}`,
+    "TRIGGER:PT9H",
+    "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
     "",
@@ -63,7 +69,7 @@ export async function requestGift(player: Player, groupId: string, forPlayerId: 
   if (!env.giftsAvailable) throw new ApiError("NOT_FOUND");
   const { group, friend: f } = await friend(player, groupId, forPlayerId);
   const today = localDate(now(), group.timezone);
-  if (!inBirthdayWindow(daysUntilBirthday(today, f.birthDay, f.birthMonth))) {
+  if (!inGiftWindow(daysUntilBirthday(today, f.birthDay, f.birthMonth))) {
     throw new ApiError("VALIDATION", "Gifts can be asked for in the 14 days before a birthday.");
   }
   await limit("giftRequest", player.id);

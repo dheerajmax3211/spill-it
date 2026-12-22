@@ -24,8 +24,13 @@ export function daysUntilBirthday(today: Day, day: number, month: number): numbe
   return daysBetween(today, nextBirthday(today, day, month));
 }
 
-/** True during the 14 days before a birthday, when the banner and the gift button show. */
+/** The banner shows during the 14 days before a birthday, and on the day itself. */
 export function inBirthdayWindow(daysAway: number): boolean {
+  return daysAway >= 0 && daysAway <= BIRTHDAY_WINDOW_DAYS;
+}
+
+/** A gift can be asked for only before the day. */
+export function inGiftWindow(daysAway: number): boolean {
   return daysAway >= 1 && daysAway <= BIRTHDAY_WINDOW_DAYS;
 }
 

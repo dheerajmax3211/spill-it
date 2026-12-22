@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, localDate, zonedTime } from "./time";
+import { addDays, localDate, zonedTime, isTimezone } from "./time";
 
 describe("localDate", () => {
   it.each([
@@ -38,5 +38,19 @@ describe("addDays", () => {
     ["2026-01-01", -1, "2025-12-31"],
   ])("%s %i days", (day, n, out) => {
     expect(addDays(day, n)).toBe(out);
+  });
+});
+
+describe("isTimezone: a named zone only", () => {
+  it.each([
+    ["Asia/Kolkata", true],
+    ["Europe/London", true],
+    ["UTC", true],
+    ["+05:30", false],
+    ["-0800", false],
+    ["Not/AZone", false],
+    ["", false],
+  ])("%j is %s", (value, ok) => {
+    expect(isTimezone(value)).toBe(ok);
   });
 });

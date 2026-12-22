@@ -74,9 +74,9 @@ if (run(supabase, ["migration", "up"], { stdio: "inherit" }).status !== 0) {
 const sql = postgres(env.DATABASE_URL, { max: 1 });
 const [{ count }] = await sql`select count(*)::int as count from questions`;
 await sql.end();
-if (count === 0 && run(process.execPath, ["scripts/seed.mjs"], { stdio: "inherit" }).status !== 0) {
-  fail("Seeding failed.");
-}
+// A new database gets the demo group too; later runs only bring the question bank up to date.
+const seed = ["scripts/seed.mjs", ...(count === 0 ? [] : ["--questions-only"])];
+if (run(process.execPath, seed, { stdio: "inherit" }).status !== 0) fail("Seeding failed.");
 
 if (process.argv.includes("--setup-only")) process.exit(0);
 
