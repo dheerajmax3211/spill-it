@@ -82,18 +82,18 @@ export function VoicePlayer({
   const progress = playing || position > 0 ? Math.min(1, (position * 1000) / Math.max(1, durationMs)) : demoProgress;
 
   return (
-    <div className={`flex min-h-[78px] shrink-0 items-center gap-3.5 rounded-card border-[1.5px] border-line bg-surface py-2 pl-3 pr-3.5 ${className ?? ""}`}>
+    <div className={`flex min-h-bar shrink-0 items-center gap-d14 rounded-card border-hair border-line bg-surface py-2 pl-3 pr-d14 ${className ?? ""}`}>
       <button
         type="button"
         onClick={toggle}
         aria-label={playing ? `Pause ${name}` : `Play ${name}`}
-        className="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-accent pl-0.5 text-onAccent transition-transform duration-150 active:scale-95"
+        className="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-accent pl-d2 text-onAccent transition-transform duration-150 active:scale-95"
       >
         {playing ? <PauseIcon /> : <PlayIcon />}
       </button>
       <div className="min-w-0 flex-1">
         <WaveBars count={30} progress={progress} />
-        <div className="mt-0.5 flex items-start justify-between gap-2 text-12 font-bold text-muted">
+        <div className="mt-d2 flex items-start justify-between gap-2 text-12 font-bold text-muted">
           <span role="status" className="min-w-0 [overflow-wrap:anywhere]">
             {failed ? "Couldn’t play that. Tap to try again." : label}
           </span>

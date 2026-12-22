@@ -1,6 +1,8 @@
 /** One entry per screen in DESIGN §10 and per state in its "Also handle" column. */
 export const SCREEN_IDS = [
   "01-landing",
+  "01-landing--offline",
+  "01-landing--error",
   "02-create-group",
   "02-create-group--errors",
   "02-create-group--adult",
@@ -84,6 +86,8 @@ export const SCREEN_IDS = [
   "26-save-account--has-seat",
   "26-save-account--wrong-code",
   "26-save-account--done",
+  "26-save-account--offline",
+  "26-save-account--error",
   "27-my-recordings",
   "27-my-recordings--empty",
   "28-confirm-sheet",

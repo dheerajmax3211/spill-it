@@ -28,7 +28,7 @@ export function Confetti({ top, height, delayMs = 0 }: { top: number; height: nu
       {PIECES.map((p, i) => (
         <span key={i} className="absolute block" style={{ left: `${p.left}%`, top: `${(p.top * 100).toFixed(1)}%`, rotate: `${p.rotate}deg` }}>
           <span
-            className="confetti-piece block rounded-[2px]"
+            className="confetti-piece block rounded-fleck"
             style={{ width: p.width, height: p.height, background: `var(--color-${p.colour})`, animationDelay: `${delayMs + p.delay}ms` }}
           />
         </span>

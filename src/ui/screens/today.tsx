@@ -24,13 +24,13 @@ export interface Banner {
 export function BirthdayBanner({ player, daysAway, href }: Banner) {
   const when = daysAway === 0 ? "is today" : `is in ${daysLeft(daysAway)}`;
   return (
-    <Link href={href} className="flex min-h-[76px] shrink-0 items-center gap-3 rounded-card border-[1.5px] border-info bg-surface px-3 py-2">
+    <Link href={href} className="flex min-h-[76px] shrink-0 items-center gap-3 rounded-card border-hair border-info bg-surface px-3 py-2">
       <Character colour={player.colour} accessory={player.accessory} size={52} alive={false} />
       <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
         <span className="block text-15 font-bold">
           {player.name}&rsquo;s birthday {when}
         </span>
-        <span className="mt-1.5 block text-12 font-semibold text-muted">{player.name} can&rsquo;t see this</span>
+        <span className="mt-d6 block text-12 font-semibold text-muted">{player.name} can&rsquo;t see this</span>
       </span>
       <span className="text-muted">
         <ChevronRight />
@@ -77,9 +77,9 @@ export function TodayGuessScreen({
     <GroupFrame frame={frame} tab="today">
       <div className="flex flex-1 flex-col px-6 pt-6 short:pt-2">
         <Stage look={spotlight} mood="smug" size={128} top={82} half={150} />
-        <h1 className="mt-3.5 text-center text-28 short:mt-1.5 short:text-22">{spotlight.name}&rsquo;s on the spot</h1>
-        <h2 className="mx-auto mt-[17px] max-w-[300px] text-center text-19 text-muted short:mt-1.5 short:text-16">{question.them}</h2>
-        <div role="group" aria-label={`What did ${spotlight.name} pick?`} className="mt-[27px] flex flex-col gap-[9px] short:mt-3 short:gap-1.5">
+        <h1 className="mt-d14 text-center text-28 short:mt-d6 short:text-22">{spotlight.name}&rsquo;s on the spot</h1>
+        <h2 className="mx-auto mt-d17 max-w-lead text-center text-19 text-muted short:mt-d6 short:text-16">{question.them}</h2>
+        <div role="group" aria-label={`What did ${spotlight.name} pick?`} className="mt-d27 flex flex-col gap-d9 short:mt-3 short:gap-d6">
           {question.options.map((option, i) => (
             <OptionButton key={option} height={52} state={choice === i ? "picked" : "idle"} disabled={Boolean(opensAt) || busy} onClick={() => onPick(i)}>
               {option}
@@ -92,11 +92,11 @@ export function TodayGuessScreen({
             {opensAt ? `Guessing opens ${opensAt}` : "Lock it in"}
           </Button>
         </Dock>
-        <div className="mt-[18px] flex items-center gap-3 short:mt-3">
+        <div className="mt-d18 flex items-center gap-3 short:mt-3">
           {guessed.length > 0 && (
             <ul aria-hidden="true" className="flex shrink-0">
               {guessed.slice(0, 3).map((p, i) => (
-                <li key={p.id} className={`flex size-[38px] items-center justify-center rounded-full bg-raised ${i ? "-ml-1.5" : ""}`}>
+                <li key={p.id} className={`flex size-[38px] items-center justify-center rounded-full bg-raised ${i ? "-ml-d6" : ""}`}>
                   <Character colour={p.colour} accessory={p.accessory} size={32} alive={false} />
                 </li>
               ))}
@@ -178,15 +178,15 @@ export function TodayWaitingScreen({
   let doneIndex = 0;
   return (
     <GroupFrame frame={frame} tab="today">
-      <div className="flex flex-1 flex-col px-6 pt-[30px] text-center short:pt-2">
+      <div className="flex flex-1 flex-col px-6 pt-d30 text-center short:pt-2">
         <Stage look={spotlight} mood="think" size={120} top={88} half={140} />
-        <h1 className="mt-3.5 text-34 short:mt-1.5 short:text-27">{title}</h1>
-        <p className="mx-auto mt-[17px] max-w-[330px] text-15 font-semibold text-muted short:mt-2">{sub}</p>
-        <ul aria-label="Who has guessed" className="mt-5 grid min-h-[136px] shrink-0 grid-cols-4 gap-y-3 short:mt-3 short:min-h-0 rounded-[24px] border-[1.5px] border-line bg-surface px-1.5 py-3">
+        <h1 className="mt-d14 text-34 short:mt-d6 short:text-27">{title}</h1>
+        <p className="mx-auto mt-d17 max-w-intro text-15 font-semibold text-muted short:mt-2">{sub}</p>
+        <ul aria-label="Who has guessed" className="mt-d20 grid min-h-[136px] shrink-0 grid-cols-4 gap-y-3 short:mt-3 short:min-h-0 rounded-panel border-hair border-line bg-surface px-d6 py-3">
           {people.map(({ player, done, isYou }) => (
             <li key={player.id} className="flex min-w-0 flex-col items-center">
               <Character colour={player.colour} accessory={player.accessory} mood={done ? DONE_MOODS[doneIndex++ % 3] : "sleep"} size={54} alive={false} />
-              <span className="mt-1.5 max-w-full px-0.5 text-13 font-bold [overflow-wrap:anywhere]">{isYou ? "You" : player.name}</span>
+              <span className="mt-d6 max-w-full px-d2 text-13 font-bold [overflow-wrap:anywhere]">{isYou ? "You" : player.name}</span>
               <span className={`text-12 font-bold ${done ? "text-good" : "text-muted"}`}>{done ? "In" : "Snoozing"}</span>
             </li>
           ))}
@@ -205,11 +205,11 @@ export function TodayWaitingScreen({
           )}
         </Dock>
         {banner && (
-          <div className="mt-auto pt-10 text-left">
+          <div className="mt-auto pt-d40 text-left">
             <BirthdayBanner {...banner} />
           </div>
         )}
-        <div className="h-[90px] max-h-[90px] shrink short:h-4" />
+        <div className="h-tall max-h-tall shrink short:h-4" />
       </div>
     </GroupFrame>
   );
@@ -226,7 +226,7 @@ export interface NextUp {
 
 function NextChip({ next }: { next: NextUp | null }) {
   return (
-    <div className="flex min-h-14 shrink-0 items-center gap-3.5 rounded-button border-[1.5px] border-accent bg-surface px-3 py-2 text-left">
+    <div className="flex min-h-14 shrink-0 items-center gap-d14 rounded-button border-hair border-accent bg-surface px-3 py-2 text-left">
       {next && <Character colour={next.player.colour} accessory={next.player.accessory} mood="shock" size={40} alive={false} />}
       <p className="min-w-0 text-15 font-bold text-accent">
         {next ? `${next.when}: ${next.isYou ? "you’re" : `${next.player.name} is`} on the spot` : "The show pauses until there are 3 of you."}
@@ -305,8 +305,8 @@ export function RevealScreen({
         <Confetti top={62} height={86} delayMs={animate ? 700 : 0} />
         <Stage look={result.spotlight} mood="laugh" size={104} top={66} half={125} talking={talking} />
         <h1 className="mt-1 text-28 short:text-22">{revealHeadline(result, isSpotlight)}</h1>
-        <p className="mx-auto mt-1.5 max-w-[320px] text-14 font-bold text-muted short:mt-1 short:text-13">{result.question.them}</p>
-        <ul aria-label="Options and who picked them" className="mt-3 flex flex-col gap-[7px] text-left short:mt-2 short:gap-1">
+        <p className="mx-auto mt-d6 max-w-prompt text-14 font-bold text-muted short:mt-1 short:text-13">{result.question.them}</p>
+        <ul aria-label="Options and who picked them" className="mt-3 flex flex-col gap-d7 text-left short:mt-2 short:gap-1">
           {order.map((index) => {
             const here = result.guesses.filter((g) => g.choice === index);
             const correct = index === answer;
@@ -315,7 +315,7 @@ export function RevealScreen({
                 key={index}
                 state={correct ? "correct" : "faded"}
                 height={correct ? 54 : 40}
-                className={correct ? "reveal-answer mb-[7px] short:mb-[5px]" : "py-0!"}
+                className={correct ? "reveal-answer mb-d7! short:mb-d5!" : "py-0!"}
                 aside={
                   here.length > 0 && (
                     <Chips
@@ -332,12 +332,12 @@ export function RevealScreen({
           })}
         </ul>
         {result.hidden ? (
-          <p className="mt-1.5 rounded-card border-[1.5px] border-line bg-surface px-4 py-4 text-14 font-bold text-muted">You reported this clip, so it&rsquo;s hidden from you.</p>
+          <p className="mt-d6 rounded-card border-hair border-line bg-surface px-4 py-4 text-14 font-bold text-muted">You reported this clip, so it&rsquo;s hidden from you.</p>
         ) : result.removed ? (
-          <p className="mt-1.5 rounded-card border-[1.5px] border-line bg-surface px-4 py-4 text-14 font-bold text-muted">Removed. That recording is gone for good.</p>
+          <p className="mt-d6 rounded-card border-hair border-line bg-surface px-4 py-4 text-14 font-bold text-muted">Removed. That recording is gone for good.</p>
         ) : result.audio ? (
           <VoicePlayer
-            className="mt-1.5 text-left"
+            className="mt-d6 text-left"
             src={result.audio.url}
             durationMs={result.audio.durationMs}
             label={result.question.options[answer] ?? ""}
@@ -347,9 +347,9 @@ export function RevealScreen({
             demoProgress={demoProgress}
           />
         ) : result.text ? (
-          <p className="mt-1.5 rounded-card bg-paper px-4.5 py-4 text-16 font-bold text-onAccent [overflow-wrap:anywhere]">&ldquo;{result.text}&rdquo;</p>
+          <p className="mt-d6 rounded-card bg-paper px-d18 py-4 text-16 font-bold text-onAccent [overflow-wrap:anywhere]">&ldquo;{result.text}&rdquo;</p>
         ) : null}
-        <p className="mt-3.5 flex flex-wrap justify-center gap-x-4 text-13 font-bold text-good">
+        <p className="mt-d14 flex flex-wrap justify-center gap-x-4 text-13 font-bold text-good">
           {right.length === 0 ? (
             <span className="text-muted">No points this time. {isSpotlight ? "You stay" : `${result.spotlight.name} stays`} a mystery.</span>
           ) : (
@@ -362,7 +362,7 @@ export function RevealScreen({
         </p>
         {/* With a new question waiting, the way to it stays in view; otherwise posting does. */}
         {onContinue && (
-          <Dock tabs className="mt-2.5">
+          <Dock tabs className="mt-d10">
             <Button data-main onClick={onContinue}>
               {continueLabel}
             </Button>
@@ -382,7 +382,7 @@ export function RevealScreen({
         <p role="status" className="mt-1 text-13 font-bold text-muted">
           {result.postedBy ? `${result.postedBy.id === meId ? "You" : result.postedBy.name} posted it` : "Not posted yet. Be the one."}
         </p>
-        <div className="mt-[18px]">
+        <div className="mt-d18">
           <NextChip next={next} />
         </div>
         {banner && (
@@ -424,31 +424,31 @@ export function DaySkippedScreen({
   const storyHref = `/groups/${frame.groupId}/story`;
   return (
     <GroupFrame frame={frame} tab="today">
-      <div className="flex flex-1 flex-col px-6 pt-16 text-center short:pt-6">
+      <div className="flex flex-1 flex-col px-6 pt-d64 text-center short:pt-6">
         <Stage look={spotlight} mood="sleep" size={160} top={122}>
           <span aria-hidden="true" className="absolute -top-3 left-[calc(50%+55px)] whitespace-nowrap font-display text-28 font-extrabold text-info">
             z z z
           </span>
         </Stage>
-        <h1 className="mx-auto mt-[30px] max-w-[280px] text-34 short:mt-3 short:text-27">{departed ? `${spotlight.name} left the group` : isSpotlight ? "You never showed up" : `${spotlight.name} never showed up`}</h1>
-        <p className="mx-auto mt-[22px] max-w-[310px] text-15 font-semibold text-muted short:mt-2.5">
+        <h1 className="mx-auto mt-d30 max-w-title text-34 short:mt-3 short:text-27">{departed ? `${spotlight.name} left the group` : isSpotlight ? "You never showed up" : `${spotlight.name} never showed up`}</h1>
+        <p className="mx-auto mt-d22 max-w-copy text-15 font-semibold text-muted short:mt-d10">
           {departed
             ? "So that turn was skipped. Nobody scores for it."
             : streak > 0
               ? "No points for that one. Your streak survives because enough of you played."
               : "No points for that one, and the streak starts over. Fresh stage next round."}
         </p>
-        <div className="mt-[52px] short:mt-4">
+        <div className="mt-d52 short:mt-4">
           <NextChip next={next} />
         </div>
         {onContinue && (
-          <Dock tabs className="mt-11 short:mt-3">
+          <Dock tabs className="mt-d44 short:mt-3">
             <Button data-main onClick={onContinue}>
               {continueLabel}
             </Button>
           </Dock>
         )}
-        <div className={`flex flex-col gap-[11px] pb-6 ${onContinue ? "mt-[11px]" : "mt-11 short:mt-3"}`}>
+        <div className={`flex flex-col gap-d11 pb-6 ${onContinue ? "mt-d11" : "mt-d44 short:mt-3"}`}>
           {!isSpotlight && !departed && (
             <Button kind="good" onClick={onTease}>
               Tease {spotlight.name}
@@ -479,7 +479,7 @@ export function HostEmailSheet({ open, look, saveHref, onClose }: { open: boolea
         <p aria-hidden="true" className="mt-3 font-display text-27 font-extrabold">
           Keep your seat
         </p>
-        <p className="mx-auto mt-3 max-w-[300px] text-15 font-semibold text-muted">
+        <p className="mx-auto mt-3 max-w-lead text-15 font-semibold text-muted">
           Your crew is in. You&rsquo;re the host, so nobody can bring you back if this phone forgets you. An email can.
         </p>
       </div>

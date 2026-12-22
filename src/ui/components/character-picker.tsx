@@ -12,7 +12,7 @@ export const lookName = (look: Look) => `${COLOUR_NAMES[look.colour]} with ${loo
 export function CharacterPicker({ value, onChange, mood = "laugh", className }: { value: Look; onChange: (look: Look) => void; mood?: Mood; className?: string }) {
   const id = useId();
   return (
-    <div className={`rounded-[24px] border-[1.5px] border-line bg-surface px-2.5 pb-2 pt-1.5 ${className ?? ""}`}>
+    <div className={`rounded-panel border-hair border-line bg-surface px-d10 pb-2 pt-d6 ${className ?? ""}`}>
       <div className="flex justify-center">
         <Character colour={value.colour} accessory={value.accessory} mood={mood} size={96} label={`Your character: ${lookName(value)}`} />
       </div>
@@ -41,7 +41,7 @@ export function CharacterPicker({ value, onChange, mood = "laugh", className }: 
       </fieldset>
       <fieldset className="mt-1">
         <legend className="sr-only">Accessory</legend>
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-4 gap-d6">
           {ACCESSORIES.map((accessory) => (
             <label key={accessory} className="relative flex h-[62px] cursor-pointer items-center justify-center">
               <input
@@ -50,7 +50,7 @@ export function CharacterPicker({ value, onChange, mood = "laugh", className }: 
                 value={accessory}
                 checked={value.accessory === accessory}
                 onChange={() => onChange({ ...value, accessory })}
-                className="peer absolute inset-0 cursor-pointer appearance-none rounded-[16px] border-[1.5px] border-line bg-bg checked:border-accent checked:bg-raised"
+                className="peer absolute inset-0 cursor-pointer appearance-none rounded-field border-hair border-line bg-bg checked:border-accent checked:bg-raised"
               />
               <span className="sr-only">{accessory}</span>
               <Character colour={value.colour} accessory={accessory} size={50} alive={false} className="pointer-events-none relative" />

@@ -6,9 +6,9 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Screen>
       <BackBar href="/" />
-      <article className="flex flex-col gap-3 px-6 pb-10 pt-4 text-16 text-text [&_h2]:mt-4 [&_h2]:text-22 [&_ul]:list-disc [&_ul]:pl-5">
+      <article className="flex flex-col gap-3 px-6 pb-d40 pt-4 text-16 text-text [&_h2]:mt-4 [&_h2]:text-22 [&_ul]:list-disc [&_ul]:pl-d20">
         <h1 className="text-32">{title}</h1>
-        <p className="rounded-card border-[1.5px] border-accent bg-surface px-4 py-3 text-14 font-bold text-accent">Draft. Needs legal review before launch.</p>
+        <p className="rounded-card border-hair border-accent bg-surface px-4 py-3 text-14 font-bold text-accent">Draft. Needs legal review before launch.</p>
         {children}
       </article>
     </Screen>

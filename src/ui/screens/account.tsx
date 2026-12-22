@@ -64,13 +64,13 @@ export function SaveAccountScreen({
   return (
     <Screen>
       <BackBar href={backHref} title="Save my account" />
-      <form ref={formRef} onSubmit={submit} noValidate className="flex flex-1 flex-col px-6 pt-[34px] text-center short:pt-1">
+      <form ref={formRef} onSubmit={submit} noValidate className="flex flex-1 flex-col px-6 pt-d34 text-center short:pt-1">
         <Stage look={look} mood={error ? "sad" : "wink"} size={130} top={90} half={150} />
-        <h1 className="mt-[26px] text-30 short:mt-2">{title}</h1>
-        <p className="mx-auto mt-5 max-w-[310px] text-15 font-semibold text-muted [overflow-wrap:anywhere] short:mt-2">{blurb}</p>
+        <h1 className="mt-d26 text-30 short:mt-2">{title}</h1>
+        <p className="mx-auto mt-d20 max-w-copy text-15 font-semibold text-muted [overflow-wrap:anywhere] short:mt-2">{blurb}</p>
         {step === "email" && (
           <Field
-            className="mt-[58px] text-left short:mt-4"
+            className="mt-d58 text-left short:mt-4"
             label="Email"
             type="email"
             inputMode="email"
@@ -83,7 +83,7 @@ export function SaveAccountScreen({
         )}
         {step === "code" && (
           <Field
-            className="mt-[58px] text-left short:mt-4"
+            className="mt-d58 text-left short:mt-4"
             label="6-digit code"
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -110,7 +110,7 @@ export function SaveAccountScreen({
           )}
         </Dock>
         <div className="flex min-h-[148px] short:min-h-0 short:pb-3 flex-col items-center gap-1 pt-4">
-          {step === "email" && <p className="max-w-[310px] text-13 font-semibold text-muted">Saved one already? Use this box to sign in.</p>}
+          {step === "email" && <p className="max-w-copy text-13 font-semibold text-muted">Saved one already? Use this box to sign in.</p>}
           {step === "code" && (
             <>
               <TextButton onClick={onSend} disabled={busy}>
@@ -134,15 +134,15 @@ export function RecordingsScreen({ items, backHref, demoProgress, onDelete, onSt
   return (
     <Screen>
       <BackBar href={backHref} title="My recordings" />
-      <div className="flex flex-1 flex-col px-6 pt-3.5">
+      <div className="flex flex-1 flex-col px-6 pt-d14">
         <h1 className="text-28">Your voice notes</h1>
         {items.length === 0 ? (
-          <div className="flex flex-1 flex-col justify-center pb-16 text-center">
+          <div className="flex flex-1 flex-col justify-center pb-d64 text-center">
             <Stage look={{ colour: "sky", accessory: "headphones" }} mood="sleep" size={130} top={260} />
-            <p className="mx-auto mt-9 max-w-[300px] text-15 font-semibold text-muted">Nothing on tape yet. Your turn will come.</p>
+            <p className="mx-auto mt-d36 max-w-lead text-15 font-semibold text-muted">Nothing on tape yet. Your turn will come.</p>
           </div>
         ) : (
-          <ul className="mt-[22px] flex flex-col gap-[22px] pb-6">
+          <ul className="mt-d22 flex flex-col gap-d22 pb-6">
             {items.map((item) => (
               <li key={item.mediaId}>
                 <div className="flex items-start justify-between gap-3">
@@ -151,7 +151,7 @@ export function RecordingsScreen({ items, backHref, demoProgress, onDelete, onSt
                     Delete
                   </button>
                 </div>
-                <VoicePlayer className="mt-2.5" src={item.audio.url} durationMs={item.audio.durationMs} label={item.groupName} name={`your answer to ${item.question}`} demoProgress={demoProgress} onStale={onStale} />
+                <VoicePlayer className="mt-d10" src={item.audio.url} durationMs={item.audio.durationMs} label={item.groupName} name={`your answer to ${item.question}`} demoProgress={demoProgress} onStale={onStale} />
               </li>
             ))}
           </ul>

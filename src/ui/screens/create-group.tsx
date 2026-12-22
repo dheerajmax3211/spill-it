@@ -69,10 +69,10 @@ export function CreateGroupScreen({
   return (
     <Screen>
       <StepsBar step={1} href="/" />
-      <form ref={formRef} onSubmit={submit} noValidate className="flex flex-1 flex-col px-6 pt-5">
+      <form ref={formRef} onSubmit={submit} noValidate className="flex flex-1 flex-col px-6 pt-d20">
         <h1 className="text-30">Who&rsquo;s your crew?</h1>
         <Field
-          className="mt-5"
+          className="mt-d20"
           label="Your name"
           value={values.name}
           onChange={(e) => onChange({ ...values, name: e.target.value })}
@@ -89,14 +89,14 @@ export function CreateGroupScreen({
           autoComplete="off"
           error={errors.groupName}
         />
-        <p className="mb-1.5 mt-4 text-13 font-bold text-muted">Your character</p>
+        <p className="mb-d6 mt-4 text-13 font-bold text-muted">Your character</p>
         <CharacterPicker value={values.look} onChange={(look) => onChange({ ...values, look })} />
         <div className="mt-6">
           <Checkbox checked={values.adult} onChange={(adult) => onChange({ ...values, adult })} error={errors.adult}>
             <TermsLine />
           </Checkbox>
         </div>
-        <Dock className="mt-auto pb-3 pt-6 short:pt-3">
+        <Dock className="mt-auto pt-6 short:pt-3">
           {errors.form && <Notice>{errors.form}</Notice>}
           <Button data-main type="submit" busy={busy} busyLabel="Setting the stage…">
             Continue

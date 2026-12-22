@@ -56,7 +56,7 @@ export function ConfirmSheet({
         <p aria-hidden="true" className="mt-3 text-center font-display text-26 font-extrabold leading-tight">
           {title}
         </p>
-        <p className="mx-auto mt-3 max-w-[310px] text-center text-14 font-semibold text-muted">{body}</p>
+        <p className="mx-auto mt-3 max-w-copy text-center text-14 font-semibold text-muted">{body}</p>
         {typeWord && (
           <Field
             className="mt-4"

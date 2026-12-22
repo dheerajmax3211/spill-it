@@ -10,7 +10,7 @@ import { Notice } from "@/ui/components/states";
 /** The share card: the host's face, the question and a dare. */
 export function ShareCard({ look, question, groupName }: { look: Look; question: string; groupName: string }) {
   return (
-    <div className="relative isolate mx-3 flex min-h-[398px] flex-col items-center overflow-hidden rounded-hero bg-linear-to-b from-art-cardTop to-art-cardBottom px-5 pb-6 pt-5.5 text-center text-onAccent">
+    <div className="relative isolate mx-3 flex min-h-[398px] flex-col items-center overflow-hidden rounded-hero bg-linear-to-b from-art-cardTop to-art-cardBottom px-d20 pb-6 pt-d22 text-center text-onAccent">
       <div aria-hidden="true" className="absolute left-1/2 top-[242px] -z-10 h-px w-px">
         <Beam floor={378} half={120} topHalf={24} strength={0.66} />
       </div>
@@ -54,13 +54,13 @@ export function InviteScreen({
         <Beam floor={378} half={120} topHalf={24} strength={0.66} />
       </div>
       <StepsBar step={3} onBack={onBack} />
-      <div className="flex flex-1 flex-col px-6 pt-5 text-center short:pt-1">
+      <div className="flex flex-1 flex-col px-6 pt-d20 text-center short:pt-1">
         <h1 className="text-30">Now make them sweat</h1>
         {/* The card keeps its drawing and just gets smaller on a short screen. */}
-        <div className="mt-7 short:mt-2 short:[zoom:0.76]">
+        <div className="mt-d28 short:mt-2 short:[zoom:0.76]">
           <ShareCard look={look} question={question} groupName={groupName} />
         </div>
-        <Dock className="mt-[30px] short:mt-1">
+        <Dock className="mt-d30 short:mt-1">
           <Button data-main kind="good" onClick={onShare}>
             Share to WhatsApp
           </Button>
@@ -81,7 +81,7 @@ export function InviteScreen({
         <button type="button" onClick={onContinue} className="hit mt-3 self-center text-14 font-bold">
           {missing > 0 ? `${missing} more ${missing === 1 ? "friend" : "friends"} and the game starts` : "Everyone’s here. Go to today"}
         </button>
-        <p className="mt-2 pb-5 text-13 font-semibold text-muted">Pin the link in your group. Everyone plays from it.</p>
+        <p className="mt-2 pb-d20 text-13 font-semibold text-muted">Pin the link in your group. Everyone plays from it.</p>
         {copied && <Notice tone="good">Paste it in your WhatsApp group.</Notice>}
       </div>
     </Screen>
@@ -121,9 +121,9 @@ export function WaitingRoomScreen({
   return (
     <Screen>
       <TopBar group={groupName} streak={streak} settingsHref={settingsHref} onSwitch={onSwitch} />
-      <div className="flex flex-1 flex-col px-6 pt-6.5 short:pt-3">
-        <h1 className="max-w-[260px] text-32 short:text-27">{missing === 1 ? "1 more and the show starts" : `${missing} more and the show starts`}</h1>
-        <div className="relative mt-[53px] h-[116px] shrink-0 short:mt-3 short:[zoom:0.75]">
+      <div className="flex flex-1 flex-col px-6 pt-d26 short:pt-3">
+        <h1 className="max-w-headline text-32 short:text-27">{missing === 1 ? "1 more and the show starts" : `${missing} more and the show starts`}</h1>
+        <div className="relative mt-d53 h-art shrink-0 short:mt-3 short:[zoom:0.75]">
           {lit && (
             <div className="absolute left-[calc(50%-125px)] top-0 size-[110px]">
               <Beam floor={206 + 104} half={110} />
@@ -132,20 +132,20 @@ export function WaitingRoomScreen({
           )}
           {beside && <Character colour={beside.colour} accessory={beside.accessory} mood="wink" size={96} className="absolute left-[calc(50%+20px)] top-4" />}
         </div>
-        <ul className="mt-9.5 flex flex-col gap-3 short:mt-3 short:gap-2">
+        <ul className="mt-d38 flex flex-col gap-3 short:mt-3 short:gap-2">
           {seats.map(({ player, status }) => (
-            <li key={player.id} className="flex min-h-[66px] items-center gap-3.5 short:min-h-[58px] rounded-[20px] border-[1.5px] border-line bg-surface px-3.5 py-2">
+            <li key={player.id} className="flex min-h-row items-center gap-d14 short:min-h-row-short rounded-row border-hair border-line bg-surface px-d14 py-2">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-raised">
                 <Character colour={player.colour} accessory={player.accessory} size={37} />
               </span>
               <span className="min-w-0">
                 <span className="block text-17 font-bold [overflow-wrap:anywhere]">{player.name}</span>
-                <span className="mt-0.5 block text-13 font-semibold text-muted">{status}</span>
+                <span className="mt-d2 block text-13 font-semibold text-muted">{status}</span>
               </span>
             </li>
           ))}
           {Array.from({ length: Math.max(0, 3 - seats.length) }, (_, i) => (
-            <li key={i} className="flex min-h-[66px] items-center gap-3.5 short:min-h-[58px] rounded-[20px] border-[1.5px] border-line px-3.5 py-2">
+            <li key={i} className="flex min-h-row items-center gap-d14 short:min-h-row-short rounded-row border-hair border-line px-d14 py-2">
               <span className="size-11 shrink-0 rounded-full bg-raised" />
               <span>
                 <span className="block text-17 font-bold text-muted">Invite a friend</span>
@@ -157,7 +157,7 @@ export function WaitingRoomScreen({
         <p className="mt-6 text-center text-14 font-bold text-muted short:mt-3">
           {teaserPending ? "Your first answer is missing. Friends who open the link have nothing to guess yet." : "The moment they join, the first round opens."}
         </p>
-        <Dock className="mt-auto pb-[48px] pt-6 short:pb-3 short:pt-2">
+        <Dock className="mt-auto pt-6 short:pb-3 short:pt-2">
           {teaserPending && (
             <Button data-main onClick={onRecord}>
               Record your first answer

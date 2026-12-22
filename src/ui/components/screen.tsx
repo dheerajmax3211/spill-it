@@ -8,7 +8,7 @@ import { cx } from "./cx";
 export function Screen({ children, footer, className }: { children: ReactNode; footer?: ReactNode; className?: string }) {
   return (
     <div className="app-column relative isolate flex min-h-dvh flex-col overflow-x-clip">
-      <main className={cx("flex flex-1 flex-col", !footer && "pb-[max(env(safe-area-inset-bottom),1rem)]", className)}>{children}</main>
+      <main className={cx("flex flex-1 flex-col", !footer && "pb-[max(env(safe-area-inset-bottom),var(--spacing-4))]", className)}>{children}</main>
       {footer}
     </div>
   );

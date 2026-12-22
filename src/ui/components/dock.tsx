@@ -10,7 +10,7 @@ export function Dock({ tabs, className, children }: { tabs?: boolean; className?
   return (
     <div
       className={cx(
-        "sticky z-10 -mx-6 flex shrink-0 flex-col gap-[11px] bg-linear-to-t from-bg from-80% to-transparent px-6 pt-2 has-[p]:bg-bg",
+        "sticky z-10 -mx-6 flex shrink-0 flex-col gap-d11 bg-linear-to-t from-bg from-80% to-transparent px-6 pt-2 has-[p]:bg-bg",
         tabs ? "bottom-(--tabbar)" : "bottom-0 pb-[env(safe-area-inset-bottom)]",
         className,
       )}

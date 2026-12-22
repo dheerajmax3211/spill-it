@@ -59,31 +59,31 @@ export function GroupSettingsScreen({
       <form ref={formRef} onSubmit={submit} noValidate className="flex flex-1 flex-col px-6 pt-3">
         <h1 className="sr-only">Group settings</h1>
         <Field label="Group name" value={name} maxLength={LIMITS.groupNameMax} onChange={(e) => onName(e.target.value)} error={nameError} />
-        <fieldset className="mt-5">
-          <legend className="mb-1.5 text-13 font-bold text-muted">Reveal time</legend>
-          <div className="grid grid-cols-6 gap-1.5 max-[359px]:grid-cols-3">
+        <fieldset className="mt-d20">
+          <legend className="mb-d6 text-13 font-bold text-muted">Reveal time</legend>
+          <div className="grid grid-cols-6 gap-d6 max-[359px]:grid-cols-3">
             {HOURS.map((hour) => (
               <label key={hour} className="relative flex h-11 cursor-pointer">
-                <input type="radio" name="reveal" checked={revealHour === hour} onChange={() => onHour(hour)} className="peer absolute inset-0 cursor-pointer appearance-none rounded-[14px]" />
-                <span className="pointer-events-none relative flex flex-1 items-center justify-center whitespace-nowrap rounded-[14px] border-[1.5px] border-line bg-surface text-13 font-bold peer-checked:border-accent peer-checked:bg-accent peer-checked:text-onAccent">
+                <input type="radio" name="reveal" checked={revealHour === hour} onChange={() => onHour(hour)} className="peer absolute inset-0 cursor-pointer appearance-none rounded-segment" />
+                <span className="pointer-events-none relative flex flex-1 items-center justify-center whitespace-nowrap rounded-segment border-hair border-line bg-surface text-13 font-bold peer-checked:border-accent peer-checked:bg-accent peer-checked:text-onAccent">
                   {revealTime(hour)}
                 </span>
               </label>
             ))}
           </div>
-          <p className="mt-1.5 text-13 font-semibold text-muted">A new time starts from the next round.</p>
+          <p className="mt-d6 text-13 font-semibold text-muted">A new time starts from the next round.</p>
         </fieldset>
-        <h2 className="mb-1.5 mt-5 font-body text-13 font-bold text-muted">Members</h2>
+        <h2 className="mb-d6 mt-d20 font-body text-13 font-bold text-muted">Members</h2>
         {members.length === 0 && <p className="text-14 font-semibold text-muted">Just you so far.</p>}
-        <ul className="flex flex-col gap-2.5">
+        <ul className="flex flex-col gap-d10">
           {members.map((member) => (
-            <li key={member.id} className="flex min-h-16 flex-wrap items-center gap-x-3 rounded-[20px] border-[1.5px] border-line bg-surface py-1.5 pl-3 pr-1.5">
+            <li key={member.id} className="flex min-h-16 flex-wrap items-center gap-x-3 rounded-row border-hair border-line bg-surface py-d6 pl-3 pr-d6">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-raised">
                 <Character colour={member.colour} accessory={member.accessory} size={37} />
               </span>
               <span className="max-w-[calc(100%-56px)] flex-1 text-16 font-bold [overflow-wrap:break-word]">{member.name}</span>
               <span className="ml-auto flex items-center gap-3">
-              <button type="button" onClick={() => onSeatLink(member)} disabled={seatBusyId === member.id} aria-label={`Seat link for ${member.name}`} className="hit flex min-h-[30px] min-w-[86px] shrink-0 items-center justify-center rounded-full bg-raised px-3 text-13 font-bold">
+              <button type="button" onClick={() => onSeatLink(member)} disabled={seatBusyId === member.id} aria-label={`Seat link for ${member.name}`} className="hit flex min-h-pill min-w-[86px] shrink-0 items-center justify-center rounded-full bg-raised px-3 text-13 font-bold">
                 {seatBusyId === member.id ? "Making…" : "Seat link"}
               </button>
               <button type="button" onClick={() => onRemove(member)} aria-label={`Remove ${member.name}`} className="min-h-11 shrink-0 px-2 text-13 font-bold text-record">
@@ -93,14 +93,14 @@ export function GroupSettingsScreen({
             </li>
           ))}
         </ul>
-        <div className="mt-[34px]">
+        <div className="mt-d34">
           <Button kind="secondary" onClick={onNewLink}>
             Make a new group link
           </Button>
         </div>
         <p className="mt-2 text-center text-13 font-semibold text-muted">The old link stops working.</p>
         {/* Always in reach, however long the member list is. */}
-        <Dock className="mt-auto pb-[18px] pt-10 short:pb-2">
+        <Dock className="mt-auto pt-d40 short:pb-2">
           {error && <Notice>{error}</Notice>}
           <Button data-main type="submit" busy={busy} busyLabel="Saving…">
             Save
@@ -117,7 +117,7 @@ export function SeatLinkSheet({ open, member, copied, onShare, onCopy, onClose }
   return (
     <BottomSheet open={open} onClose={onClose} title={`${member.name}’s seat link`}>
       <p className="text-14 font-semibold text-muted">It works once, for 24 hours. Send it only to {member.name}: whoever opens it takes the seat.</p>
-      <div className="mt-5 flex flex-col gap-[11px]">
+      <div className="mt-d20 flex flex-col gap-d11">
         <Button kind="good" onClick={onShare}>
           Send to {member.name}
         </Button>
@@ -137,7 +137,7 @@ export function NewLinkSheet({ open, removed, copied, onShare, onCopy, onClose }
   return (
     <BottomSheet open={open} onClose={onClose} title={removed ? `${removed} is out` : "New link ready"}>
       <p className="text-14 font-semibold text-muted">The old link stopped working. Send your group the new one and pin it.</p>
-      <div className="mt-5 flex flex-col gap-[11px]">
+      <div className="mt-d20 flex flex-col gap-d11">
         <Button kind="good" onClick={onShare}>
           Share the new link
         </Button>
@@ -185,7 +185,7 @@ export function GroupSwitcherSheet({
         </p>
       )}
       {error && <Notice>{error}</Notice>}
-      <ul className="flex flex-col gap-2.5">
+      <ul className="flex flex-col gap-d10">
         {groups.map((group) => {
           const mood: Mood = group.youAreUp ? "shock" : group.spotlight ? "smug" : "sleep";
           const look = group.spotlight ?? { colour: "accent" as const, accessory: "tuft" as const };
@@ -196,7 +196,7 @@ export function GroupSwitcherSheet({
                 type="button"
                 onClick={() => onPick(group)}
                 aria-current={current || undefined}
-                className={`flex min-h-[72px] w-full items-center gap-3 rounded-[20px] border-[1.5px] bg-raised px-3 py-2 text-left ${current ? "border-accent" : "border-transparent"}`}
+                className={`flex min-h-[72px] w-full items-center gap-3 rounded-row border-hair bg-raised px-3 py-2 text-left ${current ? "border-accent" : "border-transparent"}`}
               >
                 <Character colour={look.colour} accessory={look.accessory} mood={mood} size={52} alive={false} />
                 <span className="min-w-0">
@@ -211,7 +211,7 @@ export function GroupSwitcherSheet({
       <ButtonLink href="/new" className="mt-8">
         Start a new group
       </ButtonLink>
-      <TextButton tone="muted" className="mb-4 mt-5 w-full text-16" onClick={onClose}>
+      <TextButton tone="muted" className="mb-4 mt-d20 w-full text-16" onClick={onClose}>
         Cancel
       </TextButton>
     </BottomSheet>

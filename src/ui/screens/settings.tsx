@@ -22,7 +22,7 @@ function Row({ title, detail, href, onClick }: { title: string; detail: string; 
       </span>
     </>
   );
-  const box = "flex min-h-[66px] w-full items-center gap-3 rounded-[20px] border-[1.5px] border-line bg-surface px-5 py-2 text-left";
+  const box = "flex min-h-row w-full items-center gap-3 rounded-row border-hair border-line bg-surface px-d20 py-2 text-left";
   return (
     <li>
       {href ? (
@@ -56,8 +56,8 @@ export function SettingsScreen({ data, backHref, onLeave, onDelete }: { data: Se
       <BackBar href={backHref} title="Settings" />
       <div className="flex flex-1 flex-col px-6 text-center">
         <Stage look={data.look} mood="smile" size={96} top={56} half={105} />
-        <h1 className="mt-1.5 text-26">{data.name}</h1>
-        <ul className="mt-5 flex flex-col gap-2.5">
+        <h1 className="mt-d6 text-26">{data.name}</h1>
+        <ul className="mt-d20 flex flex-col gap-d10">
           <Row title="My character" detail="Colour and accessory" href={`/me/character?from=${encodeURIComponent(me)}`} />
           <Row title="Birthday" detail={data.birthday ?? "Not added"} href={`/me/birthday?next=${encodeURIComponent(me)}`} />
           <Row title="Save my account" detail={data.email ?? "Add an email so you keep your seat"} href={`/me/account${here}`} />
@@ -65,7 +65,7 @@ export function SettingsScreen({ data, backHref, onLeave, onDelete }: { data: Se
           {data.group?.isHost && <Row title="Group settings" detail="You’re the host" href={`/groups/${data.group.id}/settings`} />}
           {data.group && <Row title={`Leave ${data.group.name}`} detail="Your past answers stay" onClick={onLeave} />}
         </ul>
-        <div className="mt-auto pt-[38px]">
+        <div className="mt-auto pt-d38">
           <Button kind="danger" onClick={onDelete}>
             Delete my account
           </Button>
@@ -95,11 +95,11 @@ export function CharacterScreen({ look, busy, error, onBack, onChange, onSave }:
   return (
     <Screen>
       <BackBar onBack={onBack} title="My character" />
-      <div className="flex flex-1 flex-col px-6 pt-5">
+      <div className="flex flex-1 flex-col px-6 pt-d20">
         <h1 className="text-28">Pick your look</h1>
-        <CharacterPicker className="mt-[21px]" value={look} onChange={onChange} />
+        <CharacterPicker className="mt-d21" value={look} onChange={onChange} />
         <p className="mt-6 text-center text-14 font-bold text-muted">Your face changes with the game</p>
-        <ul className="mt-[15px] grid grid-cols-4">
+        <ul className="mt-d15 grid grid-cols-4">
           {FACES.map(([mood, label]) => (
             <li key={mood} className="flex flex-col items-center">
               <Character colour={look.colour} accessory={look.accessory} mood={mood} size={58} />
@@ -107,7 +107,7 @@ export function CharacterScreen({ look, busy, error, onBack, onChange, onSave }:
             </li>
           ))}
         </ul>
-        <Dock className="mt-auto pb-[49px] pt-6 short:pb-3 short:pt-3">
+        <Dock className="mt-auto pt-6 short:pb-3 short:pt-3">
           {error && <Notice>{error}</Notice>}
           <Button data-main onClick={onSave} busy={busy} busyLabel="Saving…">
             Save

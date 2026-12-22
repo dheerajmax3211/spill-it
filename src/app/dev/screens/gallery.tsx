@@ -34,10 +34,10 @@ const pick: PickProps = { question: salary, choice: 1, typing: false, text: "", 
 function Behind({ title }: { title: string }) {
   return (
     <Screen>
-      <div className="px-6 pt-[76px]">
+      <div className="px-6 pt-d76">
         <h1 className="text-28">{title}</h1>
-        <div className="mt-[34px] h-[90px] rounded-[20px] border-[1.5px] border-line bg-surface" />
-        <div className="mt-[18px] h-[90px] rounded-[20px] border-[1.5px] border-line bg-surface" />
+        <div className="mt-d34 h-tall rounded-row border-hair border-line bg-surface" />
+        <div className="mt-d18 h-tall rounded-row border-hair border-line bg-surface" />
       </div>
     </Screen>
   );
@@ -289,6 +289,9 @@ const groupChrome = { header: <BackBar href="/" />, footer: <TabBar groupId="g1"
 
 const SCREENS: Record<ScreenId, () => ReactNode> = {
   "01-landing": () => <LandingScreen />,
+  // When the app cannot tell whether this browser has a seat.
+  "01-landing--offline": () => <OfflineScreen onRetry={no} />,
+  "01-landing--error": () => <ErrorScreen message="Something went wrong. Try again." onRetry={no} />,
   "02-create-group": () => <CreateGroupScreen values={{ name: "Dheeraj", groupName: "College idiots", look: dheeraj, adult: true }} errors={{}} onChange={no} onSubmit={no} />,
   "02-create-group--errors": () => (
     <CreateGroupScreen
@@ -396,6 +399,8 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   "26-save-account--has-seat": () => account("email", "That email already has a seat. Send the code again to switch to it. The seat here has no email, so you could lose it."),
   "26-save-account--wrong-code": () => account("code", "That code is wrong or has expired. Send yourself a new one."),
   "26-save-account--done": () => account("done"),
+  "26-save-account--offline": () => <OfflineScreen onRetry={no} />,
+  "26-save-account--error": () => <ErrorScreen message="Something went wrong. Try again." onRetry={no} />,
   "27-my-recordings": () => <RecordingsScreen items={recordings} backHref="/dev/screens/22-settings" demoProgress={0.35} onDelete={no} />,
   "27-my-recordings--empty": () => <RecordingsScreen items={[]} backHref="/dev/screens/22-settings" onDelete={no} />,
   "28-confirm-sheet": () => confirm("Delete your account?", "Your name, birthday and recordings are removed. This can’t be undone.", "Delete", "Keep my account", "DELETE"),

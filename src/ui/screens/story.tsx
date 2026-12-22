@@ -19,7 +19,7 @@ export interface StoryEntry {
 }
 
 function Body({ item, talking, onTalking, onStale, demoProgress }: { item: StoryItem; talking: boolean; onTalking: (playing: boolean) => void; onStale?: () => void; demoProgress?: number }) {
-  const quiet = "rounded-card border-[1.5px] border-line bg-surface px-4 py-4 text-14 font-bold text-muted";
+  const quiet = "rounded-card border-hair border-line bg-surface px-4 py-4 text-14 font-bold text-muted";
   const picked = item.answer === null ? "" : (item.question.options[item.answer] ?? "");
   if (item.outcome === "skipped") return <p className={quiet}>{item.spotlight.name} never showed up.</p>;
   if (item.hidden) return <p className={quiet}>You reported this clip, so it&rsquo;s hidden from you.</p>;
@@ -82,23 +82,23 @@ export function StoryScreen({
 }) {
   return (
     <GroupFrame frame={frame} tab="story">
-      <div className="flex flex-1 flex-col px-6 pt-[18px]">
+      <div className="flex flex-1 flex-col px-6 pt-d18">
         <h1 className="text-28">The group&rsquo;s story</h1>
-        <p className="mt-3.5 text-14 font-bold text-muted">
+        <p className="mt-d14 text-14 font-bold text-muted">
           {entries.length === 0 ? "Nothing here yet" : `${totalClips} voice ${totalClips === 1 ? "note" : "notes"}${since ? ` since ${since}` : ""}`}
         </p>
         {entries.length === 0 ? (
           <div className="flex flex-1 flex-col justify-center py-8 text-center">
             <Stage look={{ colour: "info", accessory: "curls" }} mood="sleep" size={130} top={230} />
-            <p className="mx-auto mt-9 max-w-[300px] text-15 font-semibold text-muted">Answers land here after each reveal. The first one is still warming up.</p>
+            <p className="mx-auto mt-d36 max-w-lead text-15 font-semibold text-muted">Answers land here after each reveal. The first one is still warming up.</p>
           </div>
         ) : (
-          <ol className="relative mt-[18px]">
+          <ol className="relative mt-d18">
             <li aria-hidden="true" className="absolute bottom-0 left-[20.5px] top-1.5 w-[3px] rounded-full bg-line" />
             {entries.map(({ item, when, hasMenu }, i) => {
               const talking = talkingId === item.roundId;
               return (
-                <li key={item.roundId} className="relative flex gap-3 pb-[60px]">
+                <li key={item.roundId} className="relative flex gap-3 pb-d60">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-raised">
                     <Character
                       colour={item.spotlight.colour}
@@ -110,13 +110,13 @@ export function StoryScreen({
                     />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-2 pt-0.5">
+                    <div className="flex items-start justify-between gap-2 pt-d2">
                       <div className="min-w-0">
                         <p className="text-13 font-bold text-accent">
                           {item.spotlight.name}, {when}
-                          {item.reported && <span className="ml-2 rounded-full bg-record px-2 py-0.5 text-12 text-onAccent">Reported</span>}
+                          {item.reported && <span className="ml-2 rounded-full bg-record px-2 py-d2 text-12 text-onAccent">Reported</span>}
                         </p>
-                        <h2 className="mt-0.5 text-17">{item.question.them}</h2>
+                        <h2 className="mt-d2 text-17">{item.question.them}</h2>
                       </div>
                       {hasMenu && (
                         <button
@@ -130,7 +130,7 @@ export function StoryScreen({
                         </button>
                       )}
                     </div>
-                    <div className="mt-[19px]">
+                    <div className="mt-d19">
                       <Body item={item} talking={talking} onTalking={(playing) => onTalking(item.roundId, playing)} onStale={onStale} demoProgress={demoProgress} />
                     </div>
                   </div>
@@ -203,10 +203,10 @@ export function ClipMenuSheet({
           <span className="block text-13 font-semibold text-muted">{question}</span>
         </p>
       </div>
-      <ul className="mt-5 flex flex-col gap-2.5">
+      <ul className="mt-d20 flex flex-col gap-d10">
         {actions.map((action) => (
           <li key={action.id}>
-            <button type="button" disabled={busy} onClick={() => onAction(action.id)} className="min-h-[60px] w-full rounded-button bg-raised px-5 py-2 text-left">
+            <button type="button" disabled={busy} onClick={() => onAction(action.id)} className="min-h-choice w-full rounded-button bg-raised px-d20 py-2 text-left">
               <span className={`block text-16 font-bold ${action.id === "report" ? "text-text" : "text-record"}`}>{action.title}</span>
               <span className="block text-12 font-semibold text-muted">{action.detail}</span>
             </button>

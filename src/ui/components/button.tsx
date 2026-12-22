@@ -6,17 +6,17 @@ export type ButtonKind = "primary" | "secondary" | "good" | "danger";
 
 const KIND: Record<ButtonKind, string> = {
   primary: "bg-accent text-onAccent [--edge:var(--color-accentDeep)]",
-  secondary: "bg-surface text-text border-[1.5px] border-line [--edge:var(--color-edge)]",
+  secondary: "bg-surface text-text border-hair border-line [--edge:var(--color-edge)]",
   good: "bg-good text-onAccent [--edge:var(--color-goodDeep)]",
   danger: "bg-record text-onAccent [--edge:var(--color-recordDeep)]",
 };
 
 /** A solid 5px edge that the face presses down into. */
 export const PRESSABLE =
-  "shadow-[0_5px_0_var(--edge)] transition-[translate,box-shadow] duration-150 ease-out active:translate-y-[5px] active:shadow-[0_0_0_var(--edge)]";
+  "shadow-[0_var(--spacing-lip)_0_var(--edge)] transition-[translate,box-shadow] duration-150 ease-out active:translate-y-lip active:shadow-[0_0_0_var(--edge)]";
 
 const base =
-  "mb-[5px] flex min-h-[54px] w-full shrink-0 items-center justify-center rounded-button px-4 py-2 text-center font-display text-18 font-bold leading-tight [overflow-wrap:anywhere]";
+  "mb-lip flex min-h-control w-full shrink-0 items-center justify-center rounded-button px-4 py-2 text-center font-display text-18 font-bold leading-tight [overflow-wrap:anywhere]";
 
 export const buttonClass = (kind: ButtonKind = "primary", className?: string) => cx(base, KIND[kind], PRESSABLE, className);
 
@@ -36,7 +36,7 @@ export function Button({
       type={type}
       disabled={off}
       aria-busy={busy || undefined}
-      className={off ? cx(base, "border-[1.5px] border-line bg-raised text-muted", className) : buttonClass(kind, className)}
+      className={off ? cx(base, "border-hair border-line bg-raised text-muted", className) : buttonClass(kind, className)}
       {...props}
     >
       {busy ? (busyLabel ?? "One moment…") : children}

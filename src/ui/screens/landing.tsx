@@ -9,7 +9,7 @@ import { SpeechBubble } from "@/ui/components/stage";
 export function LandingScreen() {
   return (
     <Screen>
-      <header className="px-6 pt-6.5">
+      <header className="px-6 pt-d26">
         <Wordmark />
       </header>
       {/* Everything in the scene hangs from the centre and the floor, so it holds together at any width. */}
@@ -25,19 +25,19 @@ export function LandingScreen() {
           Watch me.
         </SpeechBubble>
       </div>
-      <h1 className="mt-[52px] px-4 text-center short:mt-5 text-[clamp(2rem,10.3vw,2.5rem)]">
+      <h1 className="mt-d52 px-4 text-center short:mt-d20 text-[clamp(2rem,10.3vw,2.5rem)]">
         Think you know
         <br />
         your friends?
       </h1>
-      <p className="mx-auto mt-6.5 max-w-[330px] px-4 text-center text-15 font-semibold text-muted short:mt-3">
+      <p className="mx-auto mt-d26 max-w-intro px-4 text-center text-15 font-semibold text-muted short:mt-3">
         One question a day. One friend on the spot. Guess before you hear them say it.
       </p>
-      <div className="mt-auto flex flex-col px-6 pb-[13px] pt-8 short:pb-3 short:pt-4">
+      <div className="mt-auto flex flex-col px-6 pb-d13 pt-8 short:pb-3 short:pt-4">
         <ButtonLink main href="/new">
           Start a group
         </ButtonLink>
-        <p className="mt-5 text-center text-14 font-bold text-muted short:mt-3">Got a link from a friend? Just open it.</p>
+        <p className="mt-d20 text-center text-14 font-bold text-muted short:mt-3">Got a link from a friend? Just open it.</p>
         <TextLink href="/me/account" tone="muted" className="mt-1 text-14 underline underline-offset-2">
           Already playing? Sign in
         </TextLink>

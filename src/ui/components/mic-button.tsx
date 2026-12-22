@@ -20,7 +20,7 @@ export function MicButton({ size = 96, live, disabled, onClick, label }: { size?
         style={{ width: size, height: size }}
       >
         {live ? (
-          <span className="block size-9 rounded-[8px] bg-onAccent" />
+          <span className="block size-9 rounded-check bg-onAccent" />
         ) : (
           <svg viewBox="0 0 44 72" width={size * 0.46} height={size * 0.75} aria-hidden="true">
             <rect x={11} y={3} width={22} height={38} rx={11} fill="currentColor" />

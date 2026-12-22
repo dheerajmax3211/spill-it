@@ -101,21 +101,21 @@ export function FirstAnswerScreen({ onBack, ...given }: PickProps & { onBack?: (
   return (
     <Screen>
       <StepsBar step={2} onBack={onBack} href={onBack ? undefined : "/"} />
-      <div ref={ref} className="flex flex-1 flex-col px-6 pt-5 short:pt-1">
+      <div ref={ref} className="flex flex-1 flex-col px-6 pt-d20 short:pt-1">
         <h1 className="text-center text-27 short:text-22">{props.question.you}</h1>
-        <div className="mt-7 short:mt-3">
-          <Options question={props.question} choice={props.choice} onPick={props.onPick} height={54} gap="gap-[7px]" />
+        <div className="mt-d28 short:mt-3">
+          <Options question={props.question} choice={props.choice} onPick={props.onPick} height={54} gap="gap-d7" />
         </div>
-        <p className="mx-auto mt-2 max-w-[322px] text-center text-14 font-bold text-muted short:mt-1 short:text-13">Now say why. Anyone with your group link can guess and hear this one.</p>
+        <p className="mx-auto mt-2 max-w-wave text-center text-14 font-bold text-muted short:mt-1 short:text-13">Now say why. Anyone with your group link can guess and hear this one.</p>
         {props.typing ? (
           <TypedAnswer {...props} />
         ) : (
           // Side by side on a short screen, so the button and what it does are both on it.
-          <div className="mt-7 flex flex-col items-center short:mt-2 short:flex-row short:justify-center short:gap-2">
+          <div className="mt-d28 flex flex-col items-center short:mt-2 short:flex-row short:justify-center short:gap-2">
             <div className="shrink-0 short:[zoom:0.7]">
               <MicButton size={96} disabled={props.choice === null} onClick={props.onMic} label="Record your answer" />
             </div>
-            <MicCaption error={props.error} hint={props.hint} className="mt-3.5 text-center text-15 font-bold short:mt-0 short:max-w-40 short:text-left">
+            <MicCaption error={props.error} hint={props.hint} className="mt-d14 text-center text-15 font-bold short:mt-0 short:max-w-40 short:text-left">
               Tap and talk, up to 20 seconds
             </MicCaption>
           </div>
@@ -136,13 +136,13 @@ export function SpotlightPickScreen({ frame, look, canSwap, swapping, onSwap, ..
     <GroupFrame frame={frame} tab="today">
       <div ref={ref} className="flex flex-1 flex-col px-6 pt-2 short:pt-0">
         <Stage look={look} mood="shock" size={112} top={66} half={140} />
-        <h1 className="mt-1.5 text-center text-34 text-accent short:mt-0 short:text-27">You&rsquo;re up!</h1>
-        <h2 className="mt-2.5 text-center text-19 short:mt-1 short:text-16">{props.question.you}</h2>
-        <div className="mt-[15px] short:mt-2">
-          <Options question={props.question} choice={props.choice} onPick={props.onPick} height={48} gap="gap-[5px]" />
+        <h1 className="mt-d6 text-center text-34 text-accent short:mt-0 short:text-27">You&rsquo;re up!</h1>
+        <h2 className="mt-d10 text-center text-19 short:mt-1 short:text-16">{props.question.you}</h2>
+        <div className="mt-d15 short:mt-2">
+          <Options question={props.question} choice={props.choice} onPick={props.onPick} height={48} gap="gap-d5" />
         </div>
         {canSwap && (
-          <TextButton className="-my-1.5 text-14" onClick={onSwap} disabled={swapping}>
+          <TextButton className="-my-d6 text-14" onClick={onSwap} disabled={swapping}>
             {swapping ? "Swapping…" : "Swap this question (1 left)"}
           </TextButton>
         )}
@@ -181,15 +181,15 @@ export function RecordingScreen({ look, elapsedMs, onStop, onBack }: { look: Loo
   return (
     <Screen>
       <BackBar onBack={onBack} right={`${formatDuration(Math.floor(elapsedMs / 1000) * 1000)} / ${formatDuration(LIMITS.maxAudioMs)}`} />
-      <div className="flex flex-1 flex-col px-6 pt-16 short:pt-4">
+      <div className="flex flex-1 flex-col px-6 pt-d64 short:pt-4">
         <Stage look={look} mood="laugh" size={170} top={120} />
-        <h1 className="mt-9 text-center text-36 short:mt-2 short:text-30">Spill it.</h1>
-        <div aria-hidden="true" className="mx-auto mt-[45px] flex h-20 w-full short:mt-4 short:h-20 max-w-[322px] items-center justify-between">
+        <h1 className="mt-d36 text-center text-36 short:mt-2 short:text-30">Spill it.</h1>
+        <div aria-hidden="true" className="mx-auto mt-d45 flex h-20 w-full short:mt-4 short:h-20 max-w-wave items-center justify-between">
           {Array.from({ length: 32 }, (_, i) => (
             <span key={i} className={`w-1.5 min-w-0 shrink rounded-full ${i < done ? "bg-record" : "bg-line"}`} style={{ height: LIVE_HEIGHTS[i % LIVE_HEIGHTS.length] }} />
           ))}
         </div>
-        <div className="mt-[38px] flex flex-col items-center short:mt-3">
+        <div className="mt-d38 flex flex-col items-center short:mt-3">
           <MicButton size={104} live onClick={onStop} label="Stop recording" />
           <p role="status" className="mt-6 text-center text-15 font-bold text-muted short:mt-2">
             Tap to stop
@@ -230,12 +230,12 @@ export function ReviewScreen({
   return (
     <Screen>
       <BackBar onBack={onBack} />
-      <div className="flex flex-1 flex-col px-6 pt-11 short:pt-2">
+      <div className="flex flex-1 flex-col px-6 pt-d44 short:pt-2">
         <Stage look={look} mood="wink" size={150} top={100} talking={talking} />
-        <h1 className="mt-[50px] text-center text-32 short:mt-4">Happy with that?</h1>
-        <VoicePlayer className="mt-9 short:mt-4" src={src} durationMs={durationMs} label="Your answer" name="your answer" onPlayingChange={onTalking} demoProgress={demoProgress} />
-        <p className="mx-auto mt-5 max-w-[310px] text-center text-15 font-semibold text-muted short:mt-3">Your friends hear this only after they&rsquo;ve guessed.</p>
-        <Dock className="mt-auto pb-[18px] pt-6 short:pb-2 short:pt-3">
+        <h1 className="mt-d50 text-center text-32 short:mt-4">Happy with that?</h1>
+        <VoicePlayer className="mt-d36 short:mt-4" src={src} durationMs={durationMs} label="Your answer" name="your answer" onPlayingChange={onTalking} demoProgress={demoProgress} />
+        <p className="mx-auto mt-d20 max-w-copy text-center text-15 font-semibold text-muted short:mt-3">Your friends hear this only after they&rsquo;ve guessed.</p>
+        <Dock className="mt-auto pt-6 short:pb-2 short:pt-3">
           {error && <Notice>{error}</Notice>}
           <Button data-main onClick={onUse} busy={busy} busyLabel="Sending it up…">
             {error ? "Try again" : "Use this one"}
@@ -272,16 +272,16 @@ export function MicBlockedScreen({
   return (
     <Screen>
       <BackBar onBack={onBack} />
-      <div className="flex flex-1 flex-col px-6 pt-11 text-center short:pt-2">
+      <div className="flex flex-1 flex-col px-6 pt-d44 text-center short:pt-2">
         <Stage look={look} mood="sad" size={150} top={100} />
-        <h1 className="mx-auto mt-9 max-w-[300px] text-30 short:mt-3 short:text-27">This app is covering my ears</h1>
-        <p className="mx-auto mt-5.5 max-w-[310px] text-15 font-semibold text-muted short:mt-2.5">
+        <h1 className="mx-auto mt-d36 max-w-lead text-30 short:mt-3 short:text-27">This app is covering my ears</h1>
+        <p className="mx-auto mt-d22 max-w-copy text-15 font-semibold text-muted short:mt-d10">
           {inApp
             ? "Chat apps sometimes block the mic in their built-in browser. Open in Safari or Chrome and it will work. Add your email first, or ask your host for a seat link, so it’s still you there."
             : "The microphone is switched off for this page. Allow it in your browser’s settings, then try again. Or just type."}
         </p>
-        {hasDraft && <p className="mt-16 text-14 font-bold text-good short:mt-3">Your draft is saved.</p>}
-        <Dock className="mt-auto pb-[38px] pt-6 short:pb-2 short:pt-3">
+        {hasDraft && <p className="mt-d64 text-14 font-bold text-good short:mt-3">Your draft is saved.</p>}
+        <Dock className="mt-auto pt-6 short:pb-2 short:pt-3">
           {inApp ? (
             <Button data-main onClick={onCopy}>{copied ? "Link copied. Paste it in your browser" : "Copy link, open in browser"}</Button>
           ) : (
@@ -324,9 +324,9 @@ export function PostQuestionScreen({
       <BackBar onBack={onBack} />
       <div className="flex flex-1 flex-col px-6 pt-6 text-center short:pt-1">
         <Stage look={look} mood="wink" size={130} top={80} half={150} />
-        <h1 className="mx-auto mt-[18px] max-w-[300px] text-30 short:mt-2 short:text-27">Saved. Now make them guess.</h1>
+        <h1 className="mx-auto mt-d18 max-w-lead text-30 short:mt-2 short:text-27">Saved. Now make them guess.</h1>
         <p className="mt-6 text-14 font-bold text-muted short:mt-2">This goes to your group:</p>
-        <div className="mx-3 mt-2.5 min-h-32 rounded-[20px] short:min-h-0 short:py-3 bg-paper px-4.5 py-4 text-left text-15 font-bold leading-[1.65] text-onAccent [overflow-wrap:anywhere]">
+        <div className="mx-3 mt-d10 min-h-32 rounded-row short:min-h-0 short:py-3 bg-paper px-d18 py-4 text-left text-15 font-bold leading-[1.65] text-onAccent [overflow-wrap:anywhere]">
           {message}
         </div>
         <Dock className="mt-auto pt-6 short:pt-3">
@@ -337,7 +337,7 @@ export function PostQuestionScreen({
             {copied ? "Copied" : "Copy message"}
           </Button>
         </Dock>
-        <p className="mt-4 pb-[44px] text-13 font-semibold text-muted short:mt-2 short:pb-3">Reveals when everyone has guessed, or at {revealAt}.</p>
+        <p className="mt-4 pb-d44 text-13 font-semibold text-muted short:mt-2 short:pb-3">Reveals when everyone has guessed, or at {revealAt}.</p>
         {children}
       </div>
     </Screen>

@@ -21,7 +21,7 @@ function Stepper({ label, value, text, count, className, textClass, onChange }: 
   // Above the big number: the font's tall glyph box would otherwise swallow taps on the arrows.
   const arrow = "relative z-10 flex h-11 w-full items-center justify-center text-muted";
   return (
-    <div className={`flex min-h-[124px] flex-col items-center justify-between rounded-[24px] border-[1.5px] border-line bg-surface py-0.5 ${className}`}>
+    <div className={`flex min-h-[124px] flex-col items-center justify-between rounded-panel border-hair border-line bg-surface py-d2 ${className}`}>
       <button type="button" aria-label={`Next ${label}`} className={arrow} onClick={() => onChange(wrap(value + 1, count))}>
         <ChevronUp />
       </button>
@@ -34,7 +34,7 @@ function Stepper({ label, value, text, count, className, textClass, onChange }: 
         aria-valuemax={count}
         aria-valuetext={text}
         onKeyDown={keys}
-        className={`-my-2 w-full rounded-[10px] text-center font-display font-extrabold leading-none ${textClass}`}
+        className={`-my-2 w-full rounded-tile text-center font-display font-extrabold leading-none ${textClass}`}
       >
         {text}
       </div>
@@ -79,19 +79,19 @@ export function BirthdayScreen({
           <BackBar onBack={onBack} />
         </div>
       )}
-      <div className="flex flex-1 flex-col px-6 pt-[96px] text-center short:pt-14">
+      <div className="flex flex-1 flex-col px-6 pt-d96 text-center short:pt-d56">
         <Stage look={look} mood="laugh" size={150} top={96} />
-        <h1 className="mx-auto mt-6.5 max-w-[280px] text-34 short:mt-2 short:text-27">When&rsquo;s your birthday?</h1>
-        <p className="mx-auto mt-5 max-w-[310px] text-15 font-semibold text-muted short:mt-2">So your friends can surprise you. Day and month only, no year.</p>
-        <div className="mt-[38px] flex justify-center gap-4 short:mt-3">
-          <Stepper label="day" value={day} text={String(day)} count={31} className="w-[116px] shrink-0" textClass="text-[3.25rem]" onChange={(v) => onChange(v, month)} />
+        <h1 className="mx-auto mt-d26 max-w-title text-34 short:mt-2 short:text-27">When&rsquo;s your birthday?</h1>
+        <p className="mx-auto mt-d20 max-w-copy text-15 font-semibold text-muted short:mt-2">So your friends can surprise you. Day and month only, no year.</p>
+        <div className="mt-d38 flex justify-center gap-4 short:mt-3">
+          <Stepper label="day" value={day} text={String(day)} count={31} className="w-[116px] shrink-0" textClass="text-52" onChange={(v) => onChange(v, month)} />
           <Stepper label="month" value={month} text={name} count={12} className="w-[178px] min-w-0" textClass="text-30" onChange={(v) => onChange(day, v)} />
         </div>
         <div className="mt-3 flex flex-col gap-2">
           {!ok && <Notice>{`${name} doesn’t have a ${day}${day === 31 ? "st" : "th"}.`}</Notice>}
           {error && <Notice>{error}</Notice>}
         </div>
-        <Dock className="mt-auto gap-0! pb-[56px] pt-4 short:pb-2">
+        <Dock className="mt-auto gap-0! pt-4 short:pb-2">
           <Button data-main onClick={onSave} disabled={!ok} busy={busy} busyLabel="Saving…">
             Save
           </Button>

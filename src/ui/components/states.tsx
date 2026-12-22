@@ -31,10 +31,10 @@ export function StateScreen({
       {header}
       <div className="flex flex-1 flex-col justify-center px-6 py-6 text-center" role={live}>
         <Stage look={look} mood={mood} size={130} top={170} />
-        <h1 className="mt-9 text-30">{title}</h1>
-        {children && <div className="mx-auto mt-3 max-w-[310px] text-15 font-semibold text-muted">{children}</div>}
+        <h1 className="mt-d36 text-30">{title}</h1>
+        {children && <div className="mx-auto mt-3 max-w-copy text-15 font-semibold text-muted">{children}</div>}
       </div>
-      {actions && <div className="flex flex-col gap-[11px] px-6 pb-7">{actions}</div>}
+      {actions && <div className="flex flex-col gap-d11 px-6 pb-d28">{actions}</div>}
     </Screen>
   );
 }

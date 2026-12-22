@@ -38,10 +38,86 @@
   --font-display: "Baloo 2", ui-rounded, system-ui, sans-serif;
   --font-body: "Nunito Sans", system-ui, sans-serif;
 
+  --radius-*: initial;
   --radius-option: 18px;
   --radius-button: 18px;
   --radius-card: 22px;
   --radius-hero: 32px;
+  --radius-fleck: 2px;
+  --radius-check: 8px;
+  --radius-tile: 10px;
+  --radius-segment: 14px;
+  --radius-field: 16px;
+  --radius-row: 20px;
+  --radius-panel: 24px;
+  --radius-sheet: 28px;
+
+  /* The design's spacing steps, under Tailwind's numbers (mt-4 is 16px). */
+  --spacing: 0.25rem;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-12: 3rem;
+  /* Drawn in the design, with no token: named by size in px (mt-d18). */
+  --spacing-d2: 0.125rem;
+  --spacing-d5: 0.3125rem;
+  --spacing-d6: 0.375rem;
+  --spacing-d7: 0.4375rem;
+  --spacing-d9: 0.5625rem;
+  --spacing-d10: 0.625rem;
+  --spacing-d11: 0.6875rem;
+  --spacing-d13: 0.8125rem;
+  --spacing-d14: 0.875rem;
+  --spacing-d15: 0.9375rem;
+  --spacing-d17: 1.0625rem;
+  --spacing-d18: 1.125rem;
+  --spacing-d19: 1.1875rem;
+  --spacing-d20: 1.25rem;
+  --spacing-d21: 1.3125rem;
+  --spacing-d22: 1.375rem;
+  --spacing-d26: 1.625rem;
+  --spacing-d27: 1.6875rem;
+  --spacing-d28: 1.75rem;
+  --spacing-d30: 1.875rem;
+  --spacing-d34: 2.125rem;
+  --spacing-d36: 2.25rem;
+  --spacing-d38: 2.375rem;
+  --spacing-d40: 2.5rem;
+  --spacing-d44: 2.75rem;
+  --spacing-d45: 2.8125rem;
+  --spacing-d46: 2.875rem;
+  --spacing-d49: 3.0625rem;
+  --spacing-d50: 3.125rem;
+  --spacing-d52: 3.25rem;
+  --spacing-d53: 3.3125rem;
+  --spacing-d56: 3.5rem;
+  --spacing-d58: 3.625rem;
+  --spacing-d60: 3.75rem;
+  --spacing-d64: 4rem;
+  --spacing-d76: 4.75rem;
+  --spacing-d96: 6rem;
+  /* The solid edge a button presses into. */
+  --spacing-lip: 5px;
+  /* Heights used by more than one element, and widths of running text. */
+  --spacing-row: 66px;
+  --spacing-bar: 78px;
+  --spacing-choice: 60px;
+  --spacing-row-short: 58px;
+  --spacing-control: 54px;
+  --spacing-pill: 30px;
+  --spacing-tall: 90px;
+  --spacing-art: 116px;
+  --spacing-check: 26px;
+  --container-copy: 310px;
+  --container-lead: 300px;
+  --container-intro: 330px;
+  --container-wave: 322px;
+  --container-prompt: 320px;
+  --container-title: 280px;
+  --container-headline: 260px;
 
   --text-12: 0.75rem;
   --text-13: 0.8125rem;
@@ -63,4 +139,15 @@
   --text-36: 2.25rem;
   --text-38: 2.375rem;
   --text-40: 2.5rem;
+  --text-52: 3.25rem;
+}
+
+/* The hairline round cards, rows and fields. */
+@utility border-hair {
+  border-style: var(--tw-border-style);
+  border-width: 1.5px;
+}
+@utility border-t-hair {
+  border-top-style: var(--tw-border-style);
+  border-top-width: 1.5px;
 }

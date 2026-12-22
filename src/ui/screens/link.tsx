@@ -16,7 +16,7 @@ import { TermsLine } from "./create-group";
 /** In-app browsers forget people, so suggest a real one before they join. */
 function InAppNotice({ copied, onCopy }: { copied?: boolean; onCopy: () => void }) {
   return (
-    <div role="note" className="rounded-card border-[1.5px] border-info bg-surface px-4 py-3 text-center">
+    <div role="note" className="rounded-card border-hair border-info bg-surface px-4 py-3 text-center">
       <p className="text-14 font-bold">Open in Safari or Chrome so we remember you.</p>
       <TextButton className="text-14" onClick={onCopy}>
         {copied ? "Link copied" : "Copy the link"}
@@ -75,26 +75,26 @@ export function LinkGuessScreen({
     <Screen>
       <LinkHeader groupName={groupName} />
       <div className="flex flex-1 flex-col px-6">
-        <div className="mt-[46px] short:mt-3">
+        <div className="mt-d46 short:mt-3">
           <Stage look={host} mood="smug" size={140} top={96} label={host.name}>
             <SpeechBubble className="absolute -top-5 left-[calc(50%+35px)] w-34 max-[359px]:left-[calc(50%+14px)] short:-top-2">Bet you can&rsquo;t</SpeechBubble>
           </Stage>
         </div>
-        <h1 className="mt-[26px] text-center text-26 short:mt-2 short:text-22">{question.them}</h1>
+        <h1 className="mt-d26 text-center text-26 short:mt-2 short:text-22">{question.them}</h1>
         {/* The link preview names today's question, which is for members: say why this one differs. */}
         {roundsRunning && (
-          <p className="mx-auto mt-3 max-w-[320px] text-center text-13 font-bold text-muted short:mt-1.5">
+          <p className="mx-auto mt-3 max-w-prompt text-center text-13 font-bold text-muted short:mt-d6">
             Daily questions are for the group. Warm up on {host.name}&rsquo;s, then join.
           </p>
         )}
-        <div role="group" aria-label="Your guess" className={`flex flex-col gap-[9px] short:mt-3 short:gap-1.5 ${roundsRunning ? "mt-5" : "mt-[38px]"}`}>
+        <div role="group" aria-label="Your guess" className={`flex flex-col gap-d9 short:mt-3 short:gap-d6 ${roundsRunning ? "mt-d20" : "mt-d38"}`}>
           {question.options.map((option, i) => (
             <OptionButton key={option} data-main={i === question.options.length - 1 || undefined} height={58} state={choice === i ? "picked" : "idle"} disabled={busy} onClick={() => onGuess(i)}>
               {option}
             </OptionButton>
           ))}
         </div>
-        <p className="mt-[22px] text-center text-14 font-bold text-muted short:mt-2" role={busy ? "status" : undefined}>
+        <p className="mt-d22 text-center text-14 font-bold text-muted short:mt-2" role={busy ? "status" : undefined}>
           {busy ? "Let’s see…" : "Tap your guess. No signup, no app."}
         </p>
         {error && (
@@ -181,7 +181,7 @@ export function LinkJoinScreen({
   return (
     <Screen>
       {right && <Confetti top={14} height={140} />}
-      <div className="flex flex-1 flex-col px-6 pt-[46px] short:pt-3">
+      <div className="flex flex-1 flex-col px-6 pt-d46 short:pt-3">
         <Stage look={host} mood={!reveal ? "smile" : right ? "laugh" : "sad"} size={120} top={46} talking={talking} label={host.name} />
         <h1 className={`mt-3 text-center text-38 ${!reveal ? "text-30" : right ? "text-good" : "text-record"}`}>
           {!reveal ? `${host.name} saved you a seat` : right ? "Nailed it!" : "Not quite"}
@@ -189,7 +189,7 @@ export function LinkJoinScreen({
         {reveal && question && (
           <>
             {!right && <p className="mt-1 text-center text-14 font-bold text-muted">You said: {question.options[reveal.picked]}</p>}
-            <ul className="mt-[19px] short:mt-2">
+            <ul className="mt-d19 short:mt-2">
               <OptionRow state="correct">
                 <span className="sr-only">{host.name} picked: </span>
                 {question.options[reveal.answer]}
@@ -197,7 +197,7 @@ export function LinkJoinScreen({
             </ul>
             {reveal.audio && (
               <VoicePlayer
-                className="mt-[13px]"
+                className="mt-d13"
                 src={reveal.audio.url}
                 durationMs={reveal.audio.durationMs}
                 label={`${host.name} explains`}
@@ -208,13 +208,13 @@ export function LinkJoinScreen({
               />
             )}
             {reveal.text && (
-              <p className="mt-[13px] rounded-card bg-paper px-4.5 py-4 text-16 font-bold text-onAccent">&ldquo;{reveal.text}&rdquo;</p>
+              <p className="mt-d13 rounded-card bg-paper px-d18 py-4 text-16 font-bold text-onAccent">&ldquo;{reveal.text}&rdquo;</p>
             )}
           </>
         )}
         <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col">
           <Field
-            className="mt-3.5"
+            className="mt-d14"
             label="Add your name to join in"
             value={values.name}
             onChange={(e) => onChange({ ...values, name: e.target.value })}
@@ -222,11 +222,11 @@ export function LinkJoinScreen({
             autoComplete="given-name"
             error={errors.name}
           />
-          <button type="button" onClick={onChangeLook} className="mt-3.5 flex min-h-[60px] items-center gap-3.5 rounded-button border-[1.5px] border-line bg-surface px-3 text-left">
+          <button type="button" onClick={onChangeLook} className="mt-d14 flex min-h-choice items-center gap-d14 rounded-button border-hair border-line bg-surface px-3 text-left">
             <Character colour={values.look.colour} accessory={values.look.accessory} mood="wink" size={48} />
             <span className="text-14 font-bold text-muted">This is you. Tap to change.</span>
           </button>
-          <div className="mt-[18px]">
+          <div className="mt-d18">
             <Checkbox checked={values.adult} onChange={(adult) => onChange({ ...values, adult })} error={errors.adult}>
               <TermsLine short />
             </Checkbox>
@@ -236,7 +236,7 @@ export function LinkJoinScreen({
               <Notice>{errors.form}</Notice>
             </div>
           )}
-          <Button type="submit" className="mt-[18px]" busy={busy} busyLabel="Pulling up a chair…">
+          <Button type="submit" className="mt-d18" busy={busy} busyLabel="Pulling up a chair…">
             Join {groupName}
           </Button>
         </form>
@@ -245,7 +245,7 @@ export function LinkJoinScreen({
             <InAppNotice copied={copied} onCopy={onCopy} />
           </div>
         )}
-        <div className="flex flex-col pb-4 pt-5">
+        <div className="flex flex-col pb-4 pt-d20">
           <TextLink href="/new">Start my own group</TextLink>
           {!reveal && <SeatHint />}
         </div>

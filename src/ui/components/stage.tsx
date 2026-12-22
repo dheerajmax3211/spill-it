@@ -42,7 +42,7 @@ export function Stage({
 
 export function SpeechBubble({ children, tail = "left", className }: { children: ReactNode; tail?: "left" | "right"; className?: string }) {
   return (
-    <p className={`rounded-button bg-paper px-3.5 py-3 text-center text-15 font-bold leading-snug text-onAccent ${className ?? ""}`}>
+    <p className={`rounded-button bg-paper px-d14 py-3 text-center text-15 font-bold leading-snug text-onAccent ${className ?? ""}`}>
       {children}
       <svg
         aria-hidden="true"
