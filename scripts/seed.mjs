@@ -15,7 +15,8 @@ if (!url) {
 }
 
 const questions = JSON.parse(readFileSync(`${root}supabase/seed/questions.json`, "utf8"));
-const sql = postgres(url, { max: 1, onnotice: () => {} });
+// No prepared statements, so a hosted project's pooler address works too.
+const sql = postgres(url, { max: 1, prepare: false, onnotice: () => {} });
 
 const DEMO_NAME = "Demo group";
 

@@ -76,6 +76,15 @@ describe("O15: email codes", () => {
     expect((await today(game, laptop)).me.id).toBe(player.playerId);
   });
 
+  it("says an address is taken, so the app can send a sign-in code instead", async () => {
+    await setNow(ist("2039-03-07T10:00:00"));
+    const [first, second] = [await groupOf(1), await groupOf(1)];
+    const email = address("taken");
+    await first.host.supabase.auth.updateUser({ email });
+    expect((await first.host.supabase.auth.verifyOtp({ email, token: (await mail(email)).code, type: "email_change" })).error).toBeNull();
+    expect((await second.host.supabase.auth.updateUser({ email })).error?.code).toBe("email_exists");
+  });
+
   it("does not create an account for an address nobody saved", async () => {
     const { error } = await new Browser().supabase.auth.signInWithOtp({ email: address("nobody"), options: { shouldCreateUser: false } });
     expect(error?.code).toBe("otp_disabled");
