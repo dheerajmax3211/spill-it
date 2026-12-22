@@ -58,4 +58,61 @@ Twenty entries is roughly 100 round trips. It took 66 ms for a few entries local
 
 ### Checked and sound
 
-Row locking and repeat settling; early, timed and skipped reveals; idle groups; streak and 60% arithmetic; the first round's date; spotlight leaving before and after opening; host handover; closed-round refusals; one swap; receipts; pre-reveal secrecy in the API views. Reveal and opening hours were checked for every timezone for a year (only 23:00 on Greenland's clock-change night is off, because that hour does not exist). A production build includes ffmpeg, ffprobe and the card fonts.
+Row locking and repeat settling; early, timed and skipped reveals; idle groups; streak and 60% arithmetic; the first round's date; spotlight leaving before and after opening; host handover; closed-round refusals; one swap; receipts; pre-reveal secrecy in the API views. Reveal and opening hours were checked for every timezone for a year (only 23:00 on Greenland's clock-change night is off, because that hour does not exist). The build's file traces include ffmpeg, ffprobe and the card fonts; my own trial build did not finish, as it stopped on a type error in a test file another agent was still writing.
+
+## 3. Screens and first-time flows
+
+All 28 screens and every state were compared with `design/screens` at 390, and looked at again at 320; a sample also at 768 (4 screens) and 1440 (8). I then played the game as new users on a 360x640 phone with long names, from landing to a skipped day, with my own server and test clock. Everything here was seen running unless marked "read".
+
+The match with the designs is very close, all states exist, no page scrolled sideways, and there were no page errors or 5xx responses. The problems are in real use, on real screen heights, and the gallery hides them.
+
+### High
+
+**S1. Every morning starts with yesterday's reveal, even for people who already saw it.** `src/client/containers/group-today.tsx:51, 90-100`
+`seen` is stored only when someone taps the continue button. The evening before, most people have no such button (the next round is not open), so they can never mark it seen. At 08:05 everyone who had watched the reveal got it again instead of today's question. "See today's" is the last button on the screen, at 711-765 px. The tab bar starts at 562 px on a 360x640 screen and 662 px on 360x740, so the button is completely hidden. A friend who taps "Guess what I picked" in WhatsApp lands on an old result with no sign of a new question. This is the daily habit the product depends on.
+*Fix:* once the next round is open, skip a reveal this browser has already shown (`animated.<group>` already records that) and go straight to today. For someone who has not seen it, put "See today's" above "Post the reveal".
+
+### Medium
+
+**S2. Main buttons are below the fold on ordinary phones, and the proof cannot show it.** `src/ui/screens/today.tsx`, `proof/screens/shoot.mjs:18`
+The 390 shots use 844 px, the iPhone's whole screen. Playwright's own iPhone 14 profile gives the page 664 px. "Lock it in" ends at 664 px with a one-line name, behind the tab bar at 360x640 and touching it at 360x740. With a long name even the fourth option is hidden. On 12 the microphone is hidden at 360x640; on 16 so are Post and the next person.
+*Fix:* on short screens shrink the character and its space (`max-height` query), or keep the main button fixed above the tab bar. Add 390x664 and 360x640 to the proof.
+
+**S3. The reveal can open scrolled past its best moment.** `src/client/containers/group-today.tsx` (`Guess.lock`)
+On a short phone you scroll down to reach "Lock it in". The page keeps that position (149 px in my run), so the character is cut off as the answer pops. With a long name and the birthday banner the heading and the right answer were off screen too.
+*Fix:* scroll to the top whenever the today screen changes state.
+
+**S4. The reveal never says what the question was.** `src/ui/screens/today.tsx` (`RevealScreen`), `src/ui/copy.ts` (`revealPost`)
+The screen reads "Priya's pick is in! Wait for the crowd to clear". The design's heading ("Priya calls home!") carried some of that meaning; the generic one does not. Anyone opening it at 9 pm, the next day, or just after joining cannot tell what was asked. The shared card does show the question, but the words sent with it do not, and phones that cannot share files send only the words.
+*Fix:* show `result.question.them` in small text under the heading, and put it in the message.
+
+**S5. A visitor who opens a daily post gets a different question.** `src/server/link-preview.ts:34`, screen 08
+The preview said "Bela is on the spot: On a road trip, what's Bela's post?" and the page then asked "What will Asha happily overpay for?". The rule is right (daily answers are for members), but it looks like a broken link, at the moment a new friend decides whether to join.
+*Fix:* one line on 08 when a round is running: "Bela's question is for the group. Warm up on Asha's, then join."
+
+**S6. Names break in the middle of words in group settings.** `src/ui/screens/group-settings.tsx:80`
+At 320 even short names split: "Pri/ya", "Ar/ju/n". At 360, "Priyadarshini" becomes "Priyada/rshini". It looks broken on a common Android width.
+*Fix:* put "Seat link" and "Remove" on a second row on narrow screens, or behind one menu button.
+
+**S7. The landing page has no way back in.** `src/ui/screens/landing.tsx:37`
+Someone who saved an email and changed phone sees only "Start a group". Sign-in exists at `/me/account`, and other screens link to it.
+*Fix:* add "Already playing? Sign in" under the button.
+
+### Low
+
+- **S8. Your own messages talk about you in the third person.** `src/client/containers/group-today.tsx` (`questionPost`, `teaserPost`), screens 06 and 13. "I've answered. Guess what I picked: ... How fast is Priya?" and a card reading "What does Dheeraj put off the longest? Guess, then hear me". The designs say "What do I buy first". Without a first-person form in the bank, neutral words would do: "Priya's up. Guess the pick: ...".
+- **S9. The gallery shows words the app never produces.** `/dev/screens`. "What do I buy first on salary day?", "Joined, guessed right" and the quotes on 18 are samples. Use real copy, one long name and one long question, so the proof tests the real thing.
+- **S10. A skipped day still says "today" later.** `src/ui/screens/today.tsx` (`DaySkippedScreen`). Opening the app days after the skip reads "No points today". Say "No points for that one".
+- **S11. Between the reveal and 08:00 nothing says when the next question opens.** Screen 16 at 07:30 says "Today: Chirag is on the spot" with no button. Add "Opens at 8 am".
+- **S12. Reveal time needs a Save far below it.** Screen 24. The choice highlights at once, but Save sits under the whole member list, and leaving the page loses it. With 20 members it is a long way down. Read.
+- **S13. The seat screen does not name anyone.** Screen "seat". See H2.
+- **S14. Leaving says "unless you delete them first".** Screen 28. Not possible for typed answers; see M2. The privacy page only promises it for recordings.
+- **S15. Straight and curly apostrophes are mixed.** 16 heading, 19 backdrop, several notices, and some questions.
+
+### Before launch, already known
+
+Privacy and Terms still show "Draft. Needs legal review before launch."
+
+### What works well
+
+Guessing before any signup, the seat link sheet's warning, saying plainly that anyone with the link can hear the first answer, clear error and offline states that keep what was typed, and a consistent, funny voice. The character changes make the state clear without reading.
