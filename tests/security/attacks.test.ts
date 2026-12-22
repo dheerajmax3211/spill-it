@@ -279,7 +279,7 @@ describe("found in the third round", () => {
 });
 
 describe("found in the fourth round", () => {
-  it.fails("S19: a guess on its way while the seat is claimed is not shown to the claimer", async () => {
+  it("S19: a guess on its way while the seat is claimed is not shown to the claimer", async () => {
     const game = await groupOf(4);
     const { current, others } = await round(game);
     const guesser = others.find((p) => p !== game.host)!;

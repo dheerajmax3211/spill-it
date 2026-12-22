@@ -64,7 +64,7 @@ describe("S8: one upload, one conversion", () => {
     vi.resetModules();
     vi.doMock("@/server/audio", () => ({ ...audio, convertRecording: spy }));
     const { completeUpload } = await import("@/server/media");
-    const owner = { id: host.playerId, displayName: "Priya", colour: "accent", accessory: "tuft", birthDay: null, birthMonth: null, since: new Date(0) } as const;
+    const owner = { id: host.playerId, displayName: "Priya", colour: "accent", accessory: "tuft", birthDay: null, birthMonth: null, authUserId: "", since: new Date(0) } as const;
     const results = await Promise.all(Array.from({ length: 5 }, () => completeUpload(owner, id)));
     vi.doUnmock("@/server/audio");
     expect(spy).toHaveBeenCalledTimes(1);

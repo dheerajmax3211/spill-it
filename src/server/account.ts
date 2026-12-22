@@ -8,7 +8,7 @@ import { track } from "./events";
 import { deleteMedia } from "./media-store";
 import { anonymise, removeMember } from "./membership";
 import { groupById } from "./model";
-import { playerFor, type Player, type Session } from "./session";
+import { playerFor, requireStillSignedIn, type Player, type Session } from "./session";
 import { changeGroup } from "./settle";
 import { clips } from "./storage";
 import { admin } from "./supabase";
@@ -86,7 +86,7 @@ export async function deleteAccount(player: Player): Promise<Ok> {
   const root: Holder = { id: player.id, name: true, birthday: true, taken: null };
   const holders = [root];
   // Once they are out of every group, no claim can copy them again.
-  await leaveEveryGroup(player.id);
+  await leaveEveryGroup(player.id, player);
   for (const from of holders) {
     const copies = await db()<
       { id: string; copiedGroup: string | null; createdAt: Date; nameCopied: boolean; birthdayCopied: boolean }[]
@@ -151,12 +151,15 @@ async function takeBack({ id, name, birthday, taken }: Holder): Promise<void> {
   }
 }
 
-async function leaveEveryGroup(playerId: string): Promise<void> {
+async function leaveEveryGroup(playerId: string, asking?: Player): Promise<void> {
   const groups = await db()<{ groupId: string }[]>`
     select group_id from memberships where player_id = ${playerId} and left_at is null`;
   for (const { groupId } of groups) {
     // Hands over hosting, skips their round and settles, one group at a time.
-    await changeGroup(groupId, (tx, group) => removeMember(tx, group, playerId));
+    await changeGroup(groupId, async (tx, group) => {
+      if (asking) await requireStillSignedIn(tx, asking);
+      await removeMember(tx, group, playerId);
+    });
   }
 }
 
@@ -224,6 +227,9 @@ export async function leaveGroup(player: Player, groupId: string): Promise<Ok> {
   const [member] = await sql`
     select 1 from memberships where group_id = ${groupId} and player_id = ${player.id} and left_at is null`;
   if (!member || !(await groupById(sql, groupId))) throw new ApiError("NOT_FOUND");
-  await changeGroup(groupId, (tx, group) => removeMember(tx, group, player.id));
+  await changeGroup(groupId, async (tx, group) => {
+    await requireStillSignedIn(tx, player);
+    await removeMember(tx, group, player.id);
+  });
   return { ok: true };
 }

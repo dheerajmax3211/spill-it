@@ -242,3 +242,52 @@ describe("an author who has left", () => {
     expect((await spotlight.del(`/api/rounds/${game.teaserId}/clip`)).status).toBe(404);
   });
 });
+
+describe("S19: a request still waiting when its seat is claimed is refused", () => {
+  /**
+   * Holds the claim open with the group locked (it waits to remove the old login row), then sends
+   * the member's own request, which passes the login check and queues for the group.
+   */
+  async function behindAClaim(game: Game, member: Browser, request: () => Promise<{ status: number }>) {
+    const claimer = await Browser.signedIn();
+    const path = await seatPath(game, member.playerId);
+    const login = await member.authUserId();
+    const calls = await other.begin(async (tx) => {
+      await tx`select 1 from identities where auth_user_id = ${login} for update`;
+      const claim = claimer.post(path);
+      await blocked("delete from identities");
+      const late = request();
+      await blocked("from groups where id");
+      return { claim, late };
+    });
+    ok(await calls.claim);
+    return { claimer, status: (await calls.late).status };
+  }
+
+  /** Waits until a query like this is waiting for a lock: the order is then fixed, however slow the server. */
+  async function blocked(query: string): Promise<void> {
+    for (let i = 0; i < 300; i++) {
+      const found = await sql`
+        select 1 from pg_stat_activity where wait_event_type = 'Lock' and query ilike ${`%${query}%`}`;
+      if (found.length > 0) return;
+      await sleep(100);
+    }
+    throw new Error(`Nothing is waiting on: ${query}`);
+  }
+
+  it("for an answer, and for leaving the group", async () => {
+    await setNow(ist("2044-04-18T10:00:00"));
+    const game = await groupOf(4);
+    const { current, spotlight } = await round(game);
+    const answered = await behindAClaim(game, spotlight, () =>
+      spotlight.post(`/api/rounds/${current.roundId}/answer`, { questionId: current.question.id, choice: 1, text: "mine" }),
+    );
+    expect(answered.status).toBe(401);
+    expect((await today(game, answered.claimer)).current).toMatchObject({ spotlightAnswered: false, myAnswer: null });
+
+    const leaver = game.players[3]!;
+    const left = await behindAClaim(game, leaver, () => leaver.post(`/api/groups/${game.groupId}/leave`));
+    expect(left.status).toBe(401);
+    expect((await today(game, left.claimer)).members).toHaveLength(4);
+  });
+});

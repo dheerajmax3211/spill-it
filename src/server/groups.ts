@@ -55,7 +55,7 @@ async function upsertPlayer(tx: Sql, session: Session, profile: Profile): Promis
   }
   const [user] = await tx`select 1 from auth.users where id = ${session.authUserId}`;
   if (!user) throw new ApiError("UNAUTHENTICATED");
-  const [player] = await tx<Omit<Player, "since">[]>`
+  const [player] = await tx<Omit<Player, "since" | "authUserId">[]>`
     insert into players (display_name, colour, accessory, adult_confirmed_at, created_at)
     values (${profile.name}, ${profile.colour}, ${profile.accessory}, ${now()}, ${now()})
     returning id, display_name, colour, accessory, birth_day, birth_month`;
@@ -63,7 +63,7 @@ async function upsertPlayer(tx: Sql, session: Session, profile: Profile): Promis
   await tx`
     insert into identities (auth_user_id, player_id, created_at) values (${session.authUserId}, ${player!.id}, ${since})
     on conflict (auth_user_id) do update set player_id = excluded.player_id, created_at = excluded.created_at`;
-  return { ...player!, since };
+  return { ...player!, since, authUserId: session.authUserId };
 }
 
 export async function createGroup(session: Session, input: CreateGroupBody): Promise<CreateGroupResult> {

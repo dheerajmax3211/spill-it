@@ -6,7 +6,7 @@ import { ApiError } from "./errors";
 import { env } from "./env";
 import { removeMember } from "./membership";
 import { isMember, requireHost, requireMember, type Group } from "./model";
-import type { Player } from "./session";
+import { requireStillSignedIn, type Player } from "./session";
 import { changeGroup } from "./settle";
 import { newToken, sha256 } from "./tokens";
 
@@ -16,6 +16,7 @@ const SEAT_LINK_HOURS = 24;
 async function asHost<T>(player: Player, groupId: string, work: (tx: Sql, group: Group) => Promise<T>): Promise<T> {
   await requireMember(db(), groupId, player.id);
   return changeGroup(groupId, async (tx) => {
+    await requireStillSignedIn(tx, player);
     const group = await requireMember(tx, groupId, player.id);
     requireHost(group, player.id);
     return work(tx, group);

@@ -7,7 +7,7 @@ import { track } from "./events";
 import { deleteMedia } from "./media-store";
 import { answerOf, isMember, questionById, questionView, requireHost, roundById, type Group, type Round } from "./model";
 import { pickQuestion } from "./questions";
-import type { Player } from "./session";
+import { requireStillSignedIn, type Player } from "./session";
 import { changeGroup } from "./settle";
 import { plain } from "./validation";
 
@@ -22,6 +22,7 @@ export async function changeRound<T>(
 ): Promise<T> {
   const found = await memberRound(db(), player, roundId);
   return changeGroup(found.groupId, async (tx, group) => {
+    await requireStillSignedIn(tx, player);
     const round = await memberRound(tx, player, roundId);
     return work(tx, group, round);
   });
@@ -157,6 +158,7 @@ export async function removeClip(player: Player, roundId: string): Promise<{ ok:
   // The author may do this after leaving too: their past answers stay "unless they delete them".
   if (found.spotlightId !== player.id) await memberRound(db(), player, roundId);
   return changeGroup(found.groupId, async (tx, group) => {
+    await requireStillSignedIn(tx, player);
     const round = (await roundById(tx, roundId))!;
     if (round.spotlightId !== player.id) {
       await memberRound(tx, player, roundId);

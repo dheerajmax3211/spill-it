@@ -13,6 +13,8 @@ export interface Player {
   accessory: import("@/contract/api").Accessory;
   birthDay: number | null;
   birthMonth: number | null;
+  /** The login this request came with. */
+  authUserId: string;
   /** When this browser's login was attached to the player (see views: the unrevealed answer). */
   since: Date;
 }
@@ -46,10 +48,19 @@ export async function getSession(): Promise<Session | null> {
 
 export async function playerFor(sql: Sql, authUserId: string): Promise<Player | null> {
   const [row] = await sql<Player[]>`
-    select p.id, p.display_name, p.colour, p.accessory, p.birth_day, p.birth_month, i.created_at as since
+    select p.id, p.display_name, p.colour, p.accessory, p.birth_day, p.birth_month, i.auth_user_id, i.created_at as since
     from identities i join players p on p.id = i.player_id
     where i.auth_user_id = ${authUserId} and p.deleted_at is null`;
   return row ?? null;
+}
+
+/**
+ * Call once a group's lock is held, before writing for this player. The login was checked when the
+ * request arrived; a seat claim that held the lock first may have moved it since (S19).
+ */
+export async function requireStillSignedIn(tx: Sql, player: Player): Promise<void> {
+  const held = await tx`select 1 from identities where auth_user_id = ${player.authUserId} and player_id = ${player.id}`;
+  if (held.length === 0) throw new ApiError("UNAUTHENTICATED");
 }
 
 export async function getViewer(): Promise<{ session: Session | null; player: Player | null }> {
