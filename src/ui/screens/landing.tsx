@@ -1,7 +1,7 @@
 import { Character } from "@/ui/characters/character";
 import { Beam } from "@/ui/components/beam";
 import { Wordmark } from "@/ui/components/bars";
-import { ButtonLink } from "@/ui/components/button";
+import { ButtonLink, TextLink } from "@/ui/components/button";
 import { Screen } from "@/ui/components/screen";
 import { SpeechBubble } from "@/ui/components/stage";
 
@@ -25,17 +25,22 @@ export function LandingScreen() {
           Watch me.
         </SpeechBubble>
       </div>
-      <h1 className="mt-[52px] px-4 text-center text-[clamp(2rem,10.3vw,2.5rem)]">
+      <h1 className="mt-[52px] px-4 text-center short:mt-5 text-[clamp(2rem,10.3vw,2.5rem)]">
         Think you know
         <br />
         your friends?
       </h1>
-      <p className="mx-auto mt-6.5 max-w-[330px] px-4 text-center text-15 font-semibold text-muted">
+      <p className="mx-auto mt-6.5 max-w-[330px] px-4 text-center text-15 font-semibold text-muted short:mt-3">
         One question a day. One friend on the spot. Guess before you hear them say it.
       </p>
-      <div className="mt-auto flex flex-col px-6 pb-[42px] pt-8">
-        <ButtonLink href="/new">Start a group</ButtonLink>
-        <p className="mt-5 text-center text-14 font-bold text-muted">Got a link from a friend? Just open it.</p>
+      <div className="mt-auto flex flex-col px-6 pb-[13px] pt-8 short:pb-3 short:pt-4">
+        <ButtonLink main href="/new">
+          Start a group
+        </ButtonLink>
+        <p className="mt-5 text-center text-14 font-bold text-muted short:mt-3">Got a link from a friend? Just open it.</p>
+        <TextLink href="/me/account" tone="muted" className="mt-1 text-14 underline underline-offset-2">
+          Already playing? Sign in
+        </TextLink>
       </div>
     </Screen>
   );

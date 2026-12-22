@@ -2,6 +2,7 @@ import type { Look, PlayerRef } from "@/contract/api";
 import { Character } from "@/ui/characters/character";
 import { StepsBar, TopBar } from "@/ui/components/bars";
 import { Button } from "@/ui/components/button";
+import { Dock } from "@/ui/components/dock";
 import { Screen } from "@/ui/components/screen";
 import { Beam } from "@/ui/components/beam";
 import { Notice } from "@/ui/components/states";
@@ -53,19 +54,20 @@ export function InviteScreen({
         <Beam floor={378} half={120} topHalf={24} strength={0.66} />
       </div>
       <StepsBar step={3} onBack={onBack} />
-      <div className="flex flex-1 flex-col px-6 pt-5 text-center">
+      <div className="flex flex-1 flex-col px-6 pt-5 text-center short:pt-1">
         <h1 className="text-30">Now make them sweat</h1>
-        <div className="mt-7">
+        {/* The card keeps its drawing and just gets smaller on a short screen. */}
+        <div className="mt-7 short:mt-2 short:[zoom:0.76]">
           <ShareCard look={look} question={question} groupName={groupName} />
         </div>
-        <div className="mt-[30px] flex flex-col gap-[11px]">
-          <Button kind="good" onClick={onShare}>
+        <Dock className="mt-[30px] short:mt-1">
+          <Button data-main kind="good" onClick={onShare}>
             Share to WhatsApp
           </Button>
           <Button kind="secondary" onClick={onCopy}>
             {copied ? "Link copied" : "Copy link"}
           </Button>
-        </div>
+        </Dock>
         <ul aria-label="Seats" className="mt-3 flex justify-center gap-2">
           {Array.from({ length: Math.max(3, members.length) }, (_, i) => {
             const member = members[i];
@@ -77,7 +79,7 @@ export function InviteScreen({
           })}
         </ul>
         <button type="button" onClick={onContinue} className="hit mt-3 self-center text-14 font-bold">
-          {missing > 0 ? `${missing} more ${missing === 1 ? "friend" : "friends"} and the game starts` : "Everyone's here. Go to today"}
+          {missing > 0 ? `${missing} more ${missing === 1 ? "friend" : "friends"} and the game starts` : "Everyone’s here. Go to today"}
         </button>
         <p className="mt-2 pb-5 text-13 font-semibold text-muted">Pin the link in your group. Everyone plays from it.</p>
         {copied && <Notice tone="good">Paste it in your WhatsApp group.</Notice>}
@@ -119,9 +121,9 @@ export function WaitingRoomScreen({
   return (
     <Screen>
       <TopBar group={groupName} streak={streak} settingsHref={settingsHref} onSwitch={onSwitch} />
-      <div className="flex flex-1 flex-col px-6 pt-6.5">
-        <h1 className="max-w-[260px] text-32">{missing === 1 ? "1 more and the show starts" : `${missing} more and the show starts`}</h1>
-        <div className="relative mt-[53px] h-[116px] shrink-0">
+      <div className="flex flex-1 flex-col px-6 pt-6.5 short:pt-3">
+        <h1 className="max-w-[260px] text-32 short:text-27">{missing === 1 ? "1 more and the show starts" : `${missing} more and the show starts`}</h1>
+        <div className="relative mt-[53px] h-[116px] shrink-0 short:mt-3 short:[zoom:0.75]">
           {lit && (
             <div className="absolute left-[calc(50%-125px)] top-0 size-[110px]">
               <Beam floor={206 + 104} half={110} />
@@ -130,9 +132,9 @@ export function WaitingRoomScreen({
           )}
           {beside && <Character colour={beside.colour} accessory={beside.accessory} mood="wink" size={96} className="absolute left-[calc(50%+20px)] top-4" />}
         </div>
-        <ul className="mt-9.5 flex flex-col gap-3">
+        <ul className="mt-9.5 flex flex-col gap-3 short:mt-3 short:gap-2">
           {seats.map(({ player, status }) => (
-            <li key={player.id} className="flex min-h-[66px] items-center gap-3.5 rounded-[20px] border-[1.5px] border-line bg-surface px-3.5 py-2">
+            <li key={player.id} className="flex min-h-[66px] items-center gap-3.5 short:min-h-[58px] rounded-[20px] border-[1.5px] border-line bg-surface px-3.5 py-2">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-raised">
                 <Character colour={player.colour} accessory={player.accessory} size={37} />
               </span>
@@ -143,7 +145,7 @@ export function WaitingRoomScreen({
             </li>
           ))}
           {Array.from({ length: Math.max(0, 3 - seats.length) }, (_, i) => (
-            <li key={i} className="flex min-h-[66px] items-center gap-3.5 rounded-[20px] border-[1.5px] border-line px-3.5 py-2">
+            <li key={i} className="flex min-h-[66px] items-center gap-3.5 short:min-h-[58px] rounded-[20px] border-[1.5px] border-line px-3.5 py-2">
               <span className="size-11 shrink-0 rounded-full bg-raised" />
               <span>
                 <span className="block text-17 font-bold text-muted">Invite a friend</span>
@@ -152,15 +154,19 @@ export function WaitingRoomScreen({
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-center text-14 font-bold text-muted">
+        <p className="mt-6 text-center text-14 font-bold text-muted short:mt-3">
           {teaserPending ? "Your first answer is missing. Friends who open the link have nothing to guess yet." : "The moment they join, the first round opens."}
         </p>
-        <div className="mt-auto flex flex-col gap-[11px] pb-[48px] pt-6">
-          {teaserPending && <Button onClick={onRecord}>Record your first answer</Button>}
-          <Button kind="good" onClick={onNudge}>
+        <Dock className="mt-auto pb-[48px] pt-6 short:pb-3 short:pt-2">
+          {teaserPending && (
+            <Button data-main onClick={onRecord}>
+              Record your first answer
+            </Button>
+          )}
+          <Button data-main={teaserPending ? undefined : true} kind="good" onClick={onNudge}>
             Nudge on WhatsApp
           </Button>
-        </div>
+        </Dock>
       </div>
     </Screen>
   );

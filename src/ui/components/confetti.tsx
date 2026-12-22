@@ -24,9 +24,9 @@ const PIECES = Array.from({ length: 34 }, (_, i) => {
 /** Only for a correct guess and the reveal. */
 export function Confetti({ top, height, delayMs = 0 }: { top: number; height: number; delayMs?: number }) {
   return (
-    <div aria-hidden="true" data-testid="confetti" className="pointer-events-none absolute inset-x-0 -z-[5]" style={{ top, height }}>
+    <div aria-hidden="true" data-testid="confetti" className="pointer-events-none absolute inset-x-0 -z-[5]" style={{ top: `calc(${top}px * var(--stage-scale, 1))`, height: `calc(${height}px * var(--stage-scale, 1))` }}>
       {PIECES.map((p, i) => (
-        <span key={i} className="absolute block" style={{ left: `${p.left}%`, top: Math.round(p.top * height), rotate: `${p.rotate}deg` }}>
+        <span key={i} className="absolute block" style={{ left: `${p.left}%`, top: `${(p.top * 100).toFixed(1)}%`, rotate: `${p.rotate}deg` }}>
           <span
             className="confetti-piece block rounded-[2px]"
             style={{ width: p.width, height: p.height, background: `var(--color-${p.colour})`, animationDelay: `${delayMs + p.delay}ms` }}

@@ -3,6 +3,7 @@ import type { BirthdayEntry } from "@/contract/api";
 import { Character } from "@/ui/characters/character";
 import { BackBar } from "@/ui/components/bars";
 import { Button } from "@/ui/components/button";
+import { Dock } from "@/ui/components/dock";
 import { GroupFrame, type Frame } from "@/ui/components/group-frame";
 import { Screen } from "@/ui/components/screen";
 import { Stage } from "@/ui/components/stage";
@@ -54,7 +55,7 @@ export function BirthdaysScreen({
                     </div>
                     <p className="text-14 font-semibold text-muted">{birthdayDate(entry.day, entry.month)}</p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <a href={reminderHref(entry.player.id)} download onClick={() => onReminded?.(entry.player.id)} className={`${pill} min-w-[104px] bg-raised`} aria-label={`Remind me about ${entry.player.name}'s birthday`}>
+                      <a href={reminderHref(entry.player.id)} download onClick={() => onReminded?.(entry.player.id)} className={`${pill} min-w-[104px] bg-raised`} aria-label={`Remind me about ${entry.player.name}’s birthday`}>
                         Remind me
                       </a>
                       {entry.canGift && (
@@ -71,7 +72,7 @@ export function BirthdaysScreen({
         )}
         <p className="mt-5 text-center text-13 font-semibold text-muted">Nothing planned for you is ever shown to you.</p>
         <Link href={editHref} className="mb-6 mt-5 flex min-h-[66px] shrink-0 items-center justify-between gap-3 rounded-[20px] border-[1.5px] border-line px-5 py-2">
-          <span className="text-15 font-bold">{mine ? `Yours: ${birthdayDate(mine.day, mine.month)}` : "You haven't added yours"}</span>
+          <span className="text-15 font-bold">{mine ? `Yours: ${birthdayDate(mine.day, mine.month)}` : "You haven’t added yours"}</span>
           <span className="text-15 font-bold text-accent">{mine ? "Change" : "Add"}</span>
         </Link>
       </div>
@@ -79,11 +80,11 @@ export function BirthdaysScreen({
   );
 }
 
-const STEPS = ["You message us", "We collect your friends' voice notes", "You get the gift to send"];
+const STEPS = ["You message us", "We collect your friends’ voice notes", "You get the gift to send"];
 
 function GiftBox() {
   return (
-    <svg viewBox="0 0 66 56" width={66} height={56} aria-hidden="true" className="absolute left-[calc(50%+72px)] top-[66px]">
+    <svg viewBox="0 0 66 56" width={66} height={56} aria-hidden="true" className="absolute left-[calc(50%+72px)] top-[66px] short:top-[18px]">
       <rect x={4} y={10} width={58} height={46} rx={8} fill="var(--color-accent)" />
       <rect x={28} y={10} width={11} height={46} fill="var(--color-record)" />
       <rect x={0} y={0} width={66} height={14} rx={5} fill="var(--color-accent)" />
@@ -97,18 +98,18 @@ export function GiftRequestScreen({ friend, busy, error, onBack, onMessage }: { 
   return (
     <Screen>
       <BackBar onBack={onBack} title="Birthdays" />
-      <div className="flex flex-1 flex-col px-6 pt-[18px] text-center">
-        <div className="relative h-[116px] shrink-0">
+      <div className="flex flex-1 flex-col px-6 pt-[18px] text-center short:pt-1">
+        <div className="relative h-[116px] shrink-0 short:h-[78px]">
           <Stage look={friend} mood="shock" size={116} top={74} half={150} className="left-[-35px]" />
           <GiftBox />
         </div>
-        <h1 className="mx-auto mt-[18px] max-w-[260px] text-32">Make {friend.name} something</h1>
-        <p className="mx-auto mt-5 max-w-[318px] text-15 font-semibold text-muted">Friends&rsquo; voices, stitched into one gift. We put it together by hand.</p>
-        <div className="mt-5.5 rounded-[24px] border-[1.5px] border-line bg-surface px-4 pb-4 pt-2.5">
+        <h1 className="mx-auto mt-[18px] max-w-[260px] text-32 short:mt-2 short:text-27">Make {friend.name} something</h1>
+        <p className="mx-auto mt-5 max-w-[318px] text-15 font-semibold text-muted short:mt-2">Friends&rsquo; voices, stitched into one gift. We put it together by hand.</p>
+        <div className="mt-5.5 short:mt-3 rounded-[24px] border-[1.5px] border-line bg-surface px-4 pb-4 pt-2.5">
           <p className="font-display text-38 font-extrabold leading-tight text-accent">₹299</p>
           <p className="mt-2.5 text-13 font-semibold text-muted">Paid by UPI. Nothing is charged in this app.</p>
         </div>
-        <ol className="mt-5.5 flex flex-col gap-4 text-left">
+        <ol className="mt-5.5 flex flex-col gap-4 text-left short:mt-3 short:gap-2">
           {STEPS.map((step, i) => (
             <li key={step} className="flex items-center gap-3.5">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-raised font-display text-15 font-extrabold text-accent">{i + 1}</span>
@@ -116,13 +117,13 @@ export function GiftRequestScreen({ friend, busy, error, onBack, onMessage }: { 
             </li>
           ))}
         </ol>
-        <div className="mt-auto flex flex-col gap-3 pt-8">
+        <Dock className="mt-auto pt-8 short:pt-3">
           {error && <Notice>{error}</Notice>}
-          <Button kind="good" onClick={onMessage} busy={busy} busyLabel="Opening WhatsApp…">
+          <Button data-main kind="good" onClick={onMessage} busy={busy} busyLabel="Opening WhatsApp…">
             Message us on WhatsApp
           </Button>
-        </div>
-        <p className="mt-4 pb-[60px] text-13 font-bold text-muted">{friend.name} never sees this.</p>
+        </Dock>
+        <p className="mt-4 pb-[60px] text-13 font-bold text-muted short:mt-2 short:pb-3">{friend.name} never sees this.</p>
       </div>
     </Screen>
   );

@@ -34,7 +34,7 @@ export function PrivacyScreen() {
       <h2>Your choices</h2>
       <ul>
         <li>Delete any of your recordings at any time. The group&rsquo;s story then shows &ldquo;Removed&rdquo;.</li>
-        <li>Leaving a group keeps your past answers unless you delete them.</li>
+        <li>Leaving a group keeps your past answers. You can delete your own first; the host can remove any answer.</li>
         <li>Deleting your account removes your name, birthday and recordings. Your past guesses become anonymous.</li>
         <li>Report a clip to hide it from yourself at once and flag it to the host, who can remove it for everyone.</li>
       </ul>

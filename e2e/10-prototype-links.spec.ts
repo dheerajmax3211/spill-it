@@ -1,0 +1,267 @@
+import { answer, button, dialog, entries, fillCreate, groupOf, heading, lockIn, open, openAndJoin, options, recordTake, row, startGroup, tab, type Group } from "./support/play";
+import { expect, test, type Person } from "./support/world";
+
+// U9: every tap link on the page "Version 1" of design/spotlight.figcraft, by journey.
+//
+// Four links point back in time and cannot be followed once the server has the data; the app goes
+// to the nearest place that still exists, and that is what is checked:
+//   03 Back → 02     the group exists already, so Back is its waiting room (07)
+//   05 Back → 04     Back drops the take and returns to the question (03)
+//   06 Back → 05     the answer is saved, so Back is the waiting room (07)
+//   13 Back → 12     the pick is final, so Back is 15
+// 25's rows → 14 and 12 are proved by the R22 test in 03-rules.spec.ts, 20 → 21 → 20 by 07-birthdays.spec.ts.
+// 16 "Post the reveal" → 18 loses to REQUIREMENTS W3, which keeps the reveal up to say who posted.
+
+test("U9 row 1: start a group, and mic blocked", async ({ world }) => {
+  await world.at(0, "10:00");
+  const priya = await world.person("Priya", { mic: false });
+  const { page } = priya;
+  await page.goto("/");
+  await page.getByRole("link", { name: "Start a group" }).click(); // 01 → 02
+  await expect(heading(priya, "Who's your crew?")).toBeVisible();
+  await page.getByRole("link", { name: "Back" }).click(); // 02 → 01
+  await expect(heading(priya, /Think you know/)).toBeVisible();
+  await page.getByRole("link", { name: "Start a group" }).click();
+  await fillCreate(priya, "College idiots");
+  await button(priya, "Continue").click(); // 02 → 03
+  await expect(button(priya, "Record your answer")).toBeVisible();
+  await options(priya).nth(0).click();
+
+  await button(priya, "Record your answer").click(); // → 11, as the mic is blocked
+  await expect(heading(priya, "This app is covering my ears")).toBeVisible();
+  await button(priya, "Back").click(); // 11 → 03
+  await expect(options(priya)).toHaveCount(4);
+  await button(priya, "Record your answer").click();
+  await button(priya, "Type my answer instead").click(); // 11 → (typing) → 06
+  await expect(page.getByLabel("Say why")).toBeVisible();
+  await button(priya, "Use the mic instead").click();
+
+  await priya.context.grantPermissions(["microphone", "clipboard-read", "clipboard-write"]);
+  await button(priya, "Record your answer").click(); // 03 → 04
+  await expect(heading(priya, "Spill it.")).toBeVisible();
+  await button(priya, "Back").click(); // 04 → 03
+  await expect(options(priya)).toHaveCount(4);
+  await recordTake(priya); // 03 → 04 → 05
+  await button(priya, "Record again").click(); // 05 → 04
+  await expect(heading(priya, "Spill it.")).toBeVisible();
+  await page.waitForTimeout(1300);
+  await button(priya, "Stop recording").click(); // 04 → 05
+  await expect(heading(priya, "Happy with that?")).toBeVisible();
+  await button(priya, "Back").click(); // 05 → 03
+  await expect(options(priya)).toHaveCount(4);
+  await recordTake(priya);
+  await button(priya, "Use this one").click(); // 05 → 06
+  await expect(heading(priya, "Now make them sweat")).toBeVisible({ timeout: 30_000 });
+  await button(priya, "Back").click(); // 06 → 07
+  await expect(heading(priya, "2 more and the show starts")).toBeVisible();
+  await button(priya, /switch group/).click(); // 07 → 25
+  await expect(dialog(priya)).toContainText("Your groups");
+  await dialog(priya).getByRole("link", { name: "Start a new group" }).click(); // 25 → 02
+  await expect(heading(priya, "Who's your crew?")).toBeVisible();
+  await page.goBack();
+  await page.getByRole("link", { name: "Settings" }).click(); // 07 → 22
+  await expect(button(priya, "Delete my account")).toBeVisible();
+});
+
+test("U9 row 1: after sharing or copying the link, the waiting room is next", async ({ world }) => {
+  await world.at(0, "10:00");
+  const priya = await world.person("Priya");
+  await startGroup(priya, "College idiots");
+  await expect(heading(priya, "2 more and the show starts"), "06 Share to WhatsApp → 07").toBeVisible();
+});
+
+test("U9 row 2: open a friend's link", async ({ world }) => {
+  await world.at(0, "10:00");
+  const priya = await world.person("Priya");
+  const group = await startGroup(priya, "College idiots");
+  const arjun = await world.person("Arjun");
+  const { page } = arjun;
+  await page.goto(group.link);
+  await options(arjun).nth(0).click(); // 08 → 09
+  await expect(page.getByLabel("Add your name to join in")).toBeVisible();
+  await button(arjun, "This is you. Tap to change.").click(); // 09 → 23
+  await expect(heading(arjun, "Pick your look")).toBeVisible();
+  await button(arjun, "Back").click();
+  await expect(page.getByLabel("Add your name to join in")).toBeVisible();
+  await page.getByRole("link", { name: "Start my own group" }).click(); // 09 → 02
+  await expect(heading(arjun, "Who's your crew?")).toBeVisible();
+  await page.goBack();
+  await page.getByLabel("Add your name to join in").fill("Arjun");
+  await page.getByRole("checkbox").check();
+  await button(arjun, "Join College idiots").click(); // 09 → 10
+  await expect(heading(arjun, "When's your birthday?")).toBeVisible();
+  await button(arjun, "Save").click(); // 10 → 07
+  await expect(heading(arjun, "1 more and the show starts")).toBeVisible();
+});
+
+/** The tab bar, the switcher and the settings button, which 12, 14–18 and 20 all have. */
+async function frame(who: Person, group: Group, from: string): Promise<void> {
+  const here = who.page.url();
+  for (const [name, title, path] of [["Story", "The group's story", "/story"], ["Birthdays", "Birthdays", "/birthdays"], ["Today", null, ""]] as const) {
+    await who.page.goto(here);
+    await tab(who, name).click();
+    await expect(who.page, `${from} ${name} tab`).toHaveURL(new RegExp(`/groups/${group.id}${path}$`));
+    if (title) await expect(heading(who, title)).toBeVisible();
+  }
+  await who.page.goto(here);
+  await button(who, /switch group/).click();
+  await expect(dialog(who), `${from} group switcher`).toContainText("Your groups");
+  await dialog(who).getByRole("button", { name: "Cancel" }).click();
+  await expect(who.page).toHaveURL(here);
+  await who.page.getByRole("link", { name: "Settings" }).click();
+  await expect(button(who, "Delete my account"), `${from} settings`).toBeVisible();
+  await who.page.getByRole("link", { name: "Back" }).click(); // 22 → today
+  await expect(who.page).toHaveURL(new RegExp(`/groups/${group.id}$`));
+  await who.page.goto(here);
+}
+
+test("U9 rows 3 and 4: a day, the story and birthdays", async ({ world }) => {
+  test.setTimeout(300_000);
+  await world.at(0, "10:00");
+  const people = [];
+  for (const name of ["Priya", "Arjun", "Riya"]) people.push(await world.person(name));
+  const [priya, arjun, riya] = people as [Person, Person, Person];
+  const group = await groupOf(people, "College idiots");
+  await riya.page.goto(`/me/birthday?next=/groups/${group.id}`);
+  for (const [label, steps] of [["day", world.dayMonth(6).day - 1], ["month", world.dayMonth(6).month - 1]] as const) for (let i = 0; i < steps; i++) await button(riya, `Next ${label}`).click();
+  await button(riya, "Save").click();
+  await riya.page.waitForURL(`**/groups/${group.id}`);
+
+  await open(arjun, group);
+  await expect(heading(arjun, "You're up!")).toBeVisible();
+  await frame(arjun, group, "12");
+  await open(priya, group);
+  await frame(priya, group, "14");
+  await answer(arjun, { choice: 1, say: "voice" }); // 12 → 04 → 05 → 13
+  await expect(heading(arjun, "Saved. Now make them guess.")).toBeVisible({ timeout: 30_000 });
+  await button(arjun, "Back").click(); // 13 → 15
+  await expect(heading(arjun, "Waiting on 2 of them")).toBeVisible();
+  await lockIn(priya, 1); // 14 → 15
+  await expect(heading(priya, "Waiting on Riya")).toBeVisible();
+  await frame(priya, group, "15");
+  await priya.page.getByRole("link", { name: /Riya.s birthday/ }).click(); // 15 → 20
+  await expect(heading(priya, "Birthdays")).toBeVisible();
+  await frame(priya, group, "20");
+  await priya.page.getByRole("link", { name: /You haven.t added yours/ }).click(); // 20 → 10
+  await expect(heading(priya, "When's your birthday?")).toBeVisible();
+  await button(priya, "Back").click();
+  await expect(heading(priya, "Birthdays")).toBeVisible();
+
+  await lockIn(riya, 1); // last guess → 16
+  await expect(heading(riya, "Too easy, Arjun!")).toBeVisible();
+  await frame(riya, group, "16");
+  await tab(riya, "Story").click();
+  await frame(riya, group, "18");
+  await entries(riya).nth(0).getByRole("button", { name: /^Options for/ }).click(); // 18 → 19
+  await dialog(riya).getByRole("button", { name: "Cancel" }).click(); // 19 → 18
+  await expect(dialog(riya)).toHaveCount(0);
+  await entries(riya).nth(0).getByRole("button", { name: /^Options for/ }).click();
+  await dialog(riya).getByRole("button", { name: /Report this clip/ }).click(); // 19 → 18
+  await expect(dialog(riya)).toHaveCount(0);
+  await expect(heading(riya, "The group's story")).toBeVisible();
+  await open(priya, group);
+  await tab(priya, "Story").click();
+  await entries(priya).nth(0).getByRole("button", { name: /^Options for/ }).click();
+  await dialog(priya).getByRole("button", { name: /Remove for everyone/ }).click(); // 19 → 28
+  await expect(dialog(priya)).toContainText("Remove for everyone?");
+  await dialog(priya).getByRole("button", { name: "Keep it" }).click();
+  await open(arjun, group);
+  await tab(arjun, "Story").click();
+  await entries(arjun).nth(0).getByRole("button", { name: /^Options for/ }).click();
+  await dialog(arjun).getByRole("button", { name: /Delete my recording/ }).click(); // 19 → 28
+  await expect(dialog(arjun)).toContainText("Delete this recording?");
+
+  await world.at(1, "21:00");
+  await open(priya, group);
+  await expect(heading(priya, "Riya never showed up")).toBeVisible();
+  await frame(priya, group, "17");
+  await priya.page.getByRole("link", { name: "Open your story" }).click(); // 17 → 18
+  await expect(heading(priya, "The group's story")).toBeVisible();
+});
+
+for (const [label, tap] of [["Post to your group", "Post to your group"], ["Copy message", "Copy message"]] as const) {
+  test(`U9 row 3: 13 "${label}" → 15`, async ({ world }) => {
+    await world.at(0, "10:00");
+    const people = [];
+    for (const name of ["Priya", "Arjun", "Riya"]) people.push(await world.person(name));
+    const arjun = people[1]!;
+    const group = await groupOf(people, "College idiots");
+    await open(arjun, group);
+    await answer(arjun, { choice: 1, say: "text", text: "Yes" });
+    await button(arjun, tap).click();
+    await expect(heading(arjun, "Waiting on 2 of them")).toBeVisible();
+  });
+}
+
+test('U9 row 3: 17 "Tease" → 18', async ({ world }) => {
+  await world.at(0, "10:00");
+  const people = [];
+  for (const name of ["Priya", "Arjun", "Riya"]) people.push(await world.person(name));
+  const group = await groupOf(people, "College idiots");
+  await world.at(0, "21:00");
+  await open(people[0]!, group);
+  await button(people[0]!, "Tease Arjun").click();
+  await expect(heading(people[0]!, "The group's story")).toBeVisible();
+});
+
+test("U9 row 5: account and group", async ({ world }) => {
+  await world.at(0, "10:00");
+  const priya = await world.person("Priya");
+  const sam = await world.person("Sam");
+  const group = await startGroup(priya, "College idiots", { choice: 0, say: "voice" });
+  await openAndJoin(sam, group);
+  await open(priya, group);
+  await priya.page.getByRole("link", { name: "Settings" }).click();
+  const settings = button(priya, "Delete my account");
+  const back = () => priya.page.getByRole("link", { name: "Back" }).or(button(priya, "Back")).click();
+  for (const [title, there] of [
+    ["My character", heading(priya, "Pick your look")],
+    ["Birthday", heading(priya, "When's your birthday?")],
+    ["Save my account", heading(priya, "Keep your seat")],
+    ["My recordings", heading(priya, "Your voice notes")],
+  ] as const) {
+    await row(priya, title).click();
+    await expect(there, `22 ${title}`).toBeVisible();
+    await back();
+    await expect(settings, `${title} back → 22`).toBeVisible();
+  }
+  await row(priya, "My character").click();
+  await button(priya, "Save").click(); // 23 → 22
+  await expect(settings).toBeVisible();
+  await row(priya, "My recordings").click();
+  await button(priya, /^Delete recording/).click(); // 27 → 28
+  await expect(dialog(priya)).toContainText("Delete this recording?");
+  await button(priya, "Keep it").click();
+  await back();
+  await row(priya, "Leave College idiots").click(); // 22 → 28
+  await expect(dialog(priya)).toContainText("Leave College idiots?");
+  await button(priya, "Stay").click();
+  await row(priya, "Group settings").click(); // 22 → 24
+  await button(priya, "Remove Sam").click(); // 24 → 28
+  await expect(dialog(priya)).toContainText("Remove Sam?");
+  await button(priya, "Keep them").click();
+  await button(priya, "Make a new group link").click(); // 24 → 28
+  await expect(dialog(priya)).toContainText("Make a new group link?");
+  await button(priya, "Keep the old link").click();
+  await priya.page.goto(`/me?group=${group.id}`);
+  await settings.click(); // 22 → 28
+  await button(priya, "Keep my account").click(); // 28 → 22
+  await expect(dialog(priya)).toHaveCount(0);
+  await settings.click();
+  await dialog(priya).getByLabel("Type DELETE to confirm").fill("DELETE");
+  await dialog(priya).getByRole("button", { name: "Delete", exact: true }).click(); // 28 → 01
+  await expect(heading(priya, /Think you know/)).toBeVisible();
+});
+
+for (const how of ["Back", "Save"] as const) {
+  test(`U9 row 5: 24 "${how}" → 22`, async ({ world }) => {
+    await world.at(0, "10:00");
+    const priya = await world.person("Priya");
+    const group = await startGroup(priya, "College idiots");
+    await priya.page.goto(`/me?group=${group.id}`);
+    await row(priya, "Group settings").click();
+    await expect(button(priya, "Make a new group link")).toBeVisible();
+    await priya.page.getByRole(how === "Back" ? "link" : "button", { name: how, exact: true }).click();
+    await expect(button(priya, "Delete my account")).toBeVisible();
+  });
+}

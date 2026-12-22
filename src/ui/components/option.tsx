@@ -28,7 +28,7 @@ export function OptionButton({
       aria-pressed={state === "picked"}
       disabled={disabled}
       className={cx(base, STATE[state], disabled ? resting : PRESSABLE, className)}
-      style={{ minHeight: height }}
+      style={{ minHeight: `max(44px, calc(${height}px - var(--option-trim, 0px)))` }}
       {...props}
     >
       {children}
@@ -39,7 +39,7 @@ export function OptionButton({
 /** An option that only shows a result, with the guessers sitting on it. */
 export function OptionRow({ state, height = 60, className, children, aside }: { state: OptionState; height?: number; className?: string; children: ReactNode; aside?: ReactNode }) {
   return (
-    <li className={cx(base, STATE[state], resting, aside ? "pr-2.5" : "", className)} style={{ minHeight: height }}>
+    <li className={cx(base, STATE[state], resting, aside ? "pr-2.5" : "", className)} style={{ minHeight: `calc(${height}px - var(--option-trim, 0px))` }}>
       <span className="min-w-0">{children}</span>
       {aside}
     </li>

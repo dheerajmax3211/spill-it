@@ -11,7 +11,7 @@ import { FirstAnswerScreen, MicBlockedScreen, PostQuestionScreen, RecordingScree
 import { BirthdayScreen } from "@/ui/screens/birthday";
 import { BirthdaysScreen, GiftRequestScreen } from "@/ui/screens/birthdays";
 import { CreateGroupScreen } from "@/ui/screens/create-group";
-import { GroupSettingsScreen, GroupSwitcherSheet, SeatLinkSheet } from "@/ui/screens/group-settings";
+import { GroupSettingsScreen, GroupSwitcherSheet, NewLinkSheet, SeatLinkSheet } from "@/ui/screens/group-settings";
 import { InviteScreen, WaitingRoomScreen } from "@/ui/screens/invite";
 import { LandingScreen } from "@/ui/screens/landing";
 import { PrivacyScreen, TermsScreen } from "@/ui/screens/legal";
@@ -19,8 +19,10 @@ import { LinkClosedScreen, LinkGuessScreen, LinkJoinScreen } from "@/ui/screens/
 import { CharacterScreen, SettingsScreen, type SettingsData } from "@/ui/screens/settings";
 import { clipActions, ClipMenuSheet, StoryScreen } from "@/ui/screens/story";
 import { DaySkippedScreen, RevealScreen, TodayGuessScreen, TodayWaitingScreen } from "@/ui/screens/today";
+import type { SeatPreview } from "@/contract/api";
+import { questionPost } from "@/ui/copy";
 import type { ScreenId } from "./ids";
-import { arjun, birthdays, clip, dheeraj, groups, members, priya, recordings, reveal, riya, salary, salaryForVisitor, sam, story, storyStates, sunday } from "./sample";
+import { arjun, birthdays, clip, dheeraj, groups, longName, longQuestion, members, priya, recordings, reveal, riya, salary, salaryForVisitor, sam, story, storyStates, sunday } from "./sample";
 
 const no = () => {};
 
@@ -49,7 +51,7 @@ const withSheet = (title: string, sheet: ReactNode) => (
 );
 
 const invite = (copied?: boolean) => (
-  <InviteScreen look={dheeraj} question="What do I buy first on salary day?" groupName="College idiots" members={[dheeraj]} copied={copied} onBack={no} onShare={no} onCopy={no} onContinue={no} />
+  <InviteScreen look={dheeraj} question={salary.them} groupName="College idiots" members={[dheeraj]} copied={copied} onBack={no} onShare={no} onCopy={no} onContinue={no} />
 );
 
 const waitingRoom = (count: 1 | 2, teaserPending?: boolean) => (
@@ -60,7 +62,7 @@ const waitingRoom = (count: 1 | 2, teaserPending?: boolean) => (
     onSwitch={no}
     seats={[
       { player: dheeraj, status: teaserPending ? "Host, not answered yet" : "Host, answered" },
-      { player: priya, status: "Joined, guessed right" },
+      { player: priya, status: "Joined" },
     ].slice(0, count)}
     teaserPending={teaserPending}
     onNudge={no}
@@ -68,7 +70,9 @@ const waitingRoom = (count: 1 | 2, teaserPending?: boolean) => (
   />
 );
 
-const linkGuess = (inApp?: boolean) => <LinkGuessScreen groupName="College idiots" host={dheeraj} question={salaryForVisitor} inApp={inApp} onGuess={no} onCopy={no} />;
+const linkGuess = (inApp?: boolean, roundsRunning = true) => (
+  <LinkGuessScreen groupName="College idiots" host={dheeraj} question={salaryForVisitor} inApp={inApp} roundsRunning={roundsRunning} onGuess={no} onCopy={no} />
+);
 
 const join = (kind: "right" | "wrong" | "typed" | "errors" | "none") => (
   <LinkJoinScreen
@@ -137,7 +141,7 @@ const waiting = (kind: "one" | "spotlight" | "several" | "mine") => (
   />
 );
 
-const revealScreen = (kind: "base" | "nobody" | "all" | "typed" | "posted" | "removed") => {
+const revealScreen = (kind: "base" | "nobody" | "all" | "typed" | "posted" | "removed" | "next-open" | "long") => {
   const guesses =
     kind === "nobody"
       ? reveal.guesses.map((g) => (g.correct ? { ...g, choice: 3, correct: false } : g))
@@ -149,6 +153,7 @@ const revealScreen = (kind: "base" | "nobody" | "all" | "typed" | "posted" | "re
       frame={frame(13)}
       result={{
         ...reveal,
+        ...(kind === "long" ? { spotlight: longName, question: longQuestion } : {}),
         guesses,
         audio: kind === "typed" || kind === "removed" ? null : reveal.audio,
         text: kind === "typed" ? "Amma picks up on one ring. Every single time. I checked." : null,
@@ -157,8 +162,10 @@ const revealScreen = (kind: "base" | "nobody" | "all" | "typed" | "posted" | "re
       }}
       isSpotlight={false}
       meId={dheeraj.id}
-      next={{ player: arjun, isYou: false, when: "Tomorrow" }}
+      next={{ player: arjun, isYou: false, when: kind === "next-open" ? "Today" : "Tomorrow", opens: kind === "next-open" ? null : "8 am" }}
       demoProgress={0.35}
+      onContinue={kind === "next-open" ? no : undefined}
+      continueLabel="See today’s"
       onPost={no}
     />
   );
@@ -178,9 +185,9 @@ const storyScreen = (kind: "base" | "empty" | "more") => (
   />
 );
 
-const clipMenu = (who: { mine: boolean; isHost: boolean } | "all") =>
+const clipMenu = (who: { mine: boolean; isHost: boolean; typed?: boolean } | "all") =>
   withSheet(
-    "The group's story",
+    "The group’s story",
     <ClipMenuSheet
       open
       look={priya}
@@ -216,13 +223,13 @@ const settingsData: SettingsData = {
   group: { id: "g1", name: "College idiots", isHost: true },
 };
 
-const groupSettings = (seat?: boolean) => (
+const groupSettings = (seat?: boolean, extra?: "long" | "new-link") => (
   <>
     <GroupSettingsScreen
       backHref="/dev/screens/22-settings"
       name="College idiots"
       revealHour={21}
-      members={members}
+      members={extra === "long" ? [{ ...longName, isHost: false, joinedAt: "2026-08-01T00:00:00Z" }, ...members] : members}
       onName={no}
       onHour={no}
       onSeatLink={no}
@@ -231,6 +238,7 @@ const groupSettings = (seat?: boolean) => (
       onSave={no}
     />
     {seat && <SeatLinkSheet open member={members[0]!} onShare={no} onCopy={no} onClose={no} />}
+    {extra === "new-link" && <NewLinkSheet open removed="Sam" onShare={no} onCopy={no} onClose={no} />}
   </>
 );
 
@@ -268,6 +276,8 @@ const confirm = (title: string, body: string, confirmLabel: string, keepLabel: s
     />,
   );
 
+const seatOf = (more: Partial<SeatPreview> = {}): SeatPreview => ({ name: "Priya", groupName: "College idiots", replaces: null, canClaim: true, ...more });
+
 const groupChrome = { header: <BackBar href="/" />, footer: <TabBar groupId="g1" active="today" /> };
 
 const SCREENS: Record<ScreenId, () => ReactNode> = {
@@ -296,6 +306,7 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   "07-waiting-room--teaser-missing": () => waitingRoom(1, true),
   "08-link-guess": () => linkGuess(),
   "08-link-guess--in-app": () => linkGuess(true),
+  "08-link-guess--new-group": () => linkGuess(false, false),
   "08-link-replaced": () => <LinkClosedScreen reason="replaced" />,
   "08-link-group-full": () => <LinkClosedScreen reason="full" groupName="College idiots" />,
   "09-link-reveal-join": () => join("right"),
@@ -312,12 +323,15 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   "12-today-spotlight--swap-used": () => spotlightPick({ canSwap: false, choice: 2 }),
   "12-today-spotlight--typed": () => spotlightPick({ typing: true, choice: 1, text: "" }),
   "13-post-question": () => (
-    <PostQuestionScreen look={dheeraj} question="What do I buy first on salary day?" shortLink={"…/g/8fK2qX"} revealAt="9 pm" onBack={no} onPost={no} onCopy={no} />
+    <PostQuestionScreen look={dheeraj} message={questionPost(salary.them, "…/g/8fK2qX")} revealAt="9 pm" onBack={no} onPost={no} onCopy={no} />
   ),
   "14-today-guess": () => guess({}),
   "14-today-guess--nothing-picked": () => guess({ choice: null }),
   "14-today-guess--not-open": () => guess({ choice: null, opensAt: "tomorrow at 8 am" }),
   "14-today-guess--banner": () => guess({ banner: true }),
+  "14-today-guess--long": () => (
+    <TodayGuessScreen frame={{ ...frame(), groupName: "Hostel block C, third floor" }} spotlight={longName} question={longQuestion} choice={1} guessed={[arjun, riya]} answered revealAt="9 pm" onPick={no} onLock={no} onPoke={no} />
+  ),
   "15-today-waiting": () => waiting("one"),
   "15-today-waiting--on-spotlight": () => waiting("spotlight"),
   "15-today-waiting--several": () => waiting("several"),
@@ -328,8 +342,13 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   "16-today-reveal--typed": () => revealScreen("typed"),
   "16-today-reveal--posted": () => revealScreen("posted"),
   "16-today-reveal--removed": () => revealScreen("removed"),
+  "16-today-reveal--next-open": () => revealScreen("next-open"),
+  "16-today-reveal--long": () => revealScreen("long"),
   "17-day-skipped": () => (
     <DaySkippedScreen frame={frame(13)} spotlight={priya} isSpotlight={false} streak={13} next={{ player: arjun, isYou: false, when: "Tomorrow" }} onTease={no} />
+  ),
+  "17-day-skipped--left": () => (
+    <DaySkippedScreen frame={frame(13)} spotlight={sam} isSpotlight={false} departed streak={13} next={{ player: arjun, isYou: false, when: "Tomorrow" }} onTease={no} />
   ),
   "18-story": () => storyScreen("base"),
   "18-story--empty": () => storyScreen("empty"),
@@ -337,6 +356,7 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   "19-clip-menu": () => clipMenu("all"),
   "19-clip-menu--member": () => clipMenu({ mine: false, isHost: false }),
   "19-clip-menu--own": () => clipMenu({ mine: true, isHost: false }),
+  "19-clip-menu--own-typed": () => clipMenu({ mine: true, isHost: false, typed: true }),
   "20-birthdays": () => birthdaysScreen("base"),
   "20-birthdays--gift-off": () => birthdaysScreen("off"),
   "20-birthdays--none": () => birthdaysScreen("none"),
@@ -353,19 +373,24 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   "23-edit-character": () => <CharacterScreen look={dheeraj} onBack={no} onChange={no} onSave={no} />,
   "24-group-settings": () => groupSettings(),
   "24-group-settings--seat-link": () => groupSettings(true),
-  "25-group-switcher": () => withSheet("Priya's on the spot", <GroupSwitcherSheet open groups={groups} currentId="g1" onPick={no} onClose={no} />),
+  "24-group-settings--long": () => groupSettings(false, "long"),
+  "24-group-settings--new-link": () => groupSettings(false, "new-link"),
+  "25-group-switcher": () => withSheet("Priya’s on the spot", <GroupSwitcherSheet open groups={groups} currentId="g1" onPick={no} onClose={no} />),
   "26-save-account": () => account("email"),
   "26-save-account--code": () => account("code"),
+  "26-save-account--has-seat": () => account("email", "That email already has a seat. Send the code again to switch to it. The seat here has no email, so you could lose it."),
   "26-save-account--wrong-code": () => account("code", "That code is wrong or has expired. Send yourself a new one."),
   "26-save-account--done": () => account("done"),
   "27-my-recordings": () => <RecordingsScreen items={recordings} backHref="/dev/screens/22-settings" demoProgress={0.35} onDelete={no} />,
   "27-my-recordings--empty": () => <RecordingsScreen items={[]} backHref="/dev/screens/22-settings" onDelete={no} />,
-  "28-confirm-sheet": () => confirm("Delete your account?", "Your name, birthday and recordings are removed. This can't be undone.", "Delete", "Keep my account", "DELETE"),
-  "28-confirm-sheet--leave": () => confirm("Leave College idiots?", "Your past answers stay in the group's story unless you delete them first.", "Leave group", "Stay"),
-  "28-confirm-sheet--remove-member": () => confirm("Remove Sam?", "Sam loses their seat and can't see the group any more. Past answers stay.", "Remove Sam", "Keep Sam"),
+  "28-confirm-sheet": () => confirm("Delete your account?", "Your name, birthday and recordings are removed. This can’t be undone.", "Delete", "Keep my account", "DELETE"),
+  "28-confirm-sheet--leave": () => confirm("Leave College idiots?", "Your past answers stay in the group’s story. You can delete your own from there first.", "Leave group", "Stay"),
+  "28-confirm-sheet--remove-member": () => confirm("Remove Sam?", "Sam loses their seat, and the group link changes, so you’ll send everyone the new one. Their past answers stay in the story.", "Remove Sam", "Keep Sam"),
   "28-confirm-sheet--new-link": () => confirm("Make a new link?", "The old link stops working. You'll need to share and pin the new one.", "Make new link", "Keep this one"),
-  "28-confirm-sheet--delete-recording": () => confirm("Delete this recording?", "It disappears from the group's story for everyone. This can't be undone.", "Delete recording", "Keep it"),
-  "seat--ready": () => <SeatScreen state="ready" onClaim={no} />,
+  "28-confirm-sheet--delete-recording": () => confirm("Delete this recording?", "It disappears from the group’s story for everyone. This can’t be undone.", "Delete recording", "Keep it"),
+  "seat--ready": () => <SeatScreen state="ready" seat={seatOf()} onClaim={no} />,
+  "seat--replaces": () => <SeatScreen state="ready" seat={seatOf({ replaces: "Priya S" })} onClaim={no} />,
+  "seat--refused": () => <SeatScreen state="ready" seat={seatOf({ canClaim: false })} onClaim={no} />,
   "seat--invalid": () => <SeatScreen state="invalid" onClaim={no} />,
   "state--loading": () => <LoadingScreen {...groupChrome} />,
   "state--offline": () => <OfflineScreen onRetry={no} {...groupChrome} />,

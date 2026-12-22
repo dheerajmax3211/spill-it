@@ -94,7 +94,7 @@ function SettingsFor({ player, group }: { player: Me; group: GroupSummary | null
           open
           look={player}
           title={`Leave ${group.name}?`}
-          body="Your past answers stay in the story unless you delete them first."
+          body="Your past answers stay in the group’s story. You can delete your own from there first."
           confirmLabel="Leave"
           keepLabel="Stay"
           busy={busy}
@@ -108,7 +108,7 @@ function SettingsFor({ player, group }: { player: Me; group: GroupSummary | null
           open
           look={player}
           title="Delete your account?"
-          body="Your name, birthday and recordings are removed. This can't be undone."
+          body="Your name, birthday and recordings are removed. This can’t be undone."
           confirmLabel="Delete"
           keepLabel="Keep my account"
           typeWord="DELETE"
@@ -238,7 +238,7 @@ export function MyRecordings({ groupId }: { groupId: string | null }) {
               open
               look={me.data.player}
               title="Delete this recording?"
-              body="It disappears from the story for everyone. This can't be undone."
+              body="It disappears from the story for everyone. This can’t be undone."
               confirmLabel="Delete it"
               keepLabel="Keep it"
               busy={busy}
@@ -270,7 +270,7 @@ export function SaveAccount({ groupId }: { groupId: string | null }) {
 
   async function send() {
     const address = email.trim().toLowerCase();
-    if (!EMAIL.test(address)) return setError("That doesn't look like an email address.");
+    if (!EMAIL.test(address)) return setError("That doesn’t look like an email address.");
     setBusy(true);
     setError(null);
     try {

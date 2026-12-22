@@ -6,7 +6,7 @@ import { useId } from "react";
  * The spotlight: a soft cone from the top of the screen and a pool on the floor.
  * `floor` is how far below the top of the screen the pool sits. The parent is the lit subject.
  */
-export function Beam({ floor, half, topHalf = 26, strength = 0.3, className }: { floor: number; half: number; topHalf?: number; strength?: number; className?: string }) {
+export function Beam({ floor, half, topHalf = 26, strength = 0.3, lost = 0, className }: { floor: number; half: number; topHalf?: number; strength?: number; lost?: number; className?: string }) {
   const id = useId();
   const width = half * 2 + 24;
   const height = floor + 20 + 30;
@@ -20,7 +20,9 @@ export function Beam({ floor, half, topHalf = 26, strength = 0.3, className }: {
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      style={{ left: `calc(50% - ${centre}px)`, bottom: -30 }}
+      preserveAspectRatio="none"
+      // `lost` is the subject's full height: what short screens take off it comes off the cone too.
+      style={{ left: `calc(50% - ${centre}px)`, bottom: -30, height: `calc(${height}px - ${lost}px * (1 - var(--stage-scale, 1)))` }}
     >
       <defs>
         <linearGradient id={`${id}-cone`} x1="0" y1="0" x2="0" y2="1">

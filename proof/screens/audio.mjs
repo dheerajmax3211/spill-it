@@ -141,7 +141,7 @@ await step("A5: a failed upload keeps the recording, survives a reload and then 
   await record(page, 1800);
   await page.route("**/storage/v1/object/upload/**", (route) => route.abort("internetdisconnected"));
   await press(page, "Use this one");
-  await soon(page.getByText("The upload didn't get through. Your recording is safe here.")).toBeVisible();
+  await soon(page.getByText("The upload didn’t get through. Your recording is safe here.")).toBeVisible();
   await page.screenshot({ path: `${out}05-upload-failed.png` });
   await page.reload();
   await heading(page, "Happy with that?");

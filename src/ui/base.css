@@ -67,3 +67,29 @@
     transform: translate(-50%, -50%);
   }
 }
+
+/*
+ * Real phones give a page far less than the 844px the screens were drawn at (640 to 700).
+ * On those, characters and option rows get smaller and margins close up (`short:`), so the
+ * thing to tap stays on screen. Nothing changes at the drawn size.
+ */
+@custom-variant short (@media (max-height: 760px));
+
+:root {
+  /* The tab bar's height, for anything pinned above it. */
+  --tabbar: max(78px, calc(68px + env(safe-area-inset-bottom)));
+  --stage-scale: 1;
+  --option-trim: 0px;
+}
+@media (max-height: 760px) {
+  :root {
+    --stage-scale: 0.74;
+    --option-trim: 5px;
+  }
+}
+@media (max-height: 700px) {
+  :root {
+    --stage-scale: 0.6;
+    --option-trim: 8px;
+  }
+}

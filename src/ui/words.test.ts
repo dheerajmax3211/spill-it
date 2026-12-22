@@ -1,18 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { isInAppBrowser } from "@/client/in-app";
 import { safePath } from "@/client/paths";
-import { listNames, nudge, revealPost, skippedPost } from "./copy";
+import { listNames, nudge, questionPost, revealPost, skippedPost, teaserPost } from "./copy";
 import { clockIn, dayIn, nextDay, opensPhrase, pastDay, validBirthday } from "./format";
 
 const link = "https://x.test/g/abc?d=2026-01-02";
 
 describe("messages that leave the app", () => {
   it("names who got it and who is next", () => {
-    const base = { spotlight: "Priya", picked: "Call home", guesses: 3, next: { name: "Arjun", when: "Tomorrow" }, link };
-    expect(revealPost({ ...base, right: ["Arjun", "Riya"] })).toBe(`Priya picked Call home. Arjun and Riya got it. Tomorrow: Arjun is on the spot. ${link}`);
+    const base = { question: "Who does Priya call first?", spotlight: "Priya", picked: "Call home", guesses: 3, next: { name: "Arjun", when: "Tomorrow" }, link };
+    expect(revealPost({ ...base, right: ["Arjun", "Riya"] })).toBe(`Who does Priya call first? Priya picked Call home. Arjun and Riya got it. Tomorrow: Arjun is on the spot. ${link}`);
     expect(revealPost({ ...base, right: [] })).toContain("Nobody got it.");
     expect(revealPost({ ...base, right: ["a", "b", "c"] })).toContain("Everybody got it.");
-    expect(revealPost({ ...base, picked: "Why?", right: [], next: null })).toBe(`Priya picked Why? Nobody got it. ${link}`);
+    expect(revealPost({ ...base, picked: "Why?", right: [], next: null })).toBe(`Who does Priya call first? Priya picked Why? Nobody got it. ${link}`);
+  });
+
+  it("does not speak as \"I\" about a question that names the sender", () => {
+    expect(questionPost("How fast is Priya?", link)).toBe(`Guess the pick: How fast is Priya? ${link}`);
+    expect(teaserPost("How fast is Priya?", link)).not.toMatch(/\b(I|me)\b/);
   });
 
   it("never mentions birthdays or gifts", () => {

@@ -4,6 +4,7 @@ import { LIMITS, type Look } from "@/contract/api";
 import { StepsBar } from "@/ui/components/bars";
 import { Button } from "@/ui/components/button";
 import { CharacterPicker } from "@/ui/components/character-picker";
+import { Dock } from "@/ui/components/dock";
 import { Checkbox, Field } from "@/ui/components/field";
 import { Screen } from "@/ui/components/screen";
 import { Notice } from "@/ui/components/states";
@@ -28,7 +29,7 @@ export function checkCreateGroup(values: CreateGroupValues): CreateGroupErrors {
 
 export const TermsLine = ({ short }: { short?: boolean }) => (
   <>
-    {short ? "I'm 18+ and accept the " : "I'm 18 or older and accept the "}
+    {short ? "I’m 18+ and accept the " : "I’m 18 or older and accept the "}
     <Link href="/terms" target="_blank" className="underline underline-offset-2">
       terms
     </Link>
@@ -92,12 +93,12 @@ export function CreateGroupScreen({
             <TermsLine />
           </Checkbox>
         </div>
-        <div className="mt-auto flex flex-col gap-3 pb-3 pt-6">
+        <Dock className="mt-auto pb-3 pt-6 short:pt-3">
           {errors.form && <Notice>{errors.form}</Notice>}
-          <Button type="submit" busy={busy} busyLabel="Setting the stage…">
+          <Button data-main type="submit" busy={busy} busyLabel="Setting the stage…">
             Continue
           </Button>
-        </div>
+        </Dock>
       </form>
     </Screen>
   );

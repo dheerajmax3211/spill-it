@@ -1,13 +1,14 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { Member, NewLinkResult, Ok, PatchGroupBody, SeatLinkResult, TodayView } from "@/contract/api";
+import type { Member, NewLinkResult, Ok, PatchGroupBody, RemoveMemberResult, SeatLinkResult, TodayView } from "@/contract/api";
 import { api, toApiError } from "@/client/api";
 import { copyText, shareText } from "@/client/share";
 import { ConfirmSheet } from "@/ui/components/confirm-sheet";
 import { NotFoundScreen } from "@/ui/components/states";
-import { seatMessage } from "@/ui/copy";
-import { GroupSettingsScreen, SeatLinkSheet } from "@/ui/screens/group-settings";
+import { groupLink, newLinkMessage, seatMessage } from "@/ui/copy";
+import { GroupSettingsScreen, NewLinkSheet, SeatLinkSheet } from "@/ui/screens/group-settings";
 import { Gate } from "./gate";
 import { NOT_YOUR_GROUP, useToday } from "./group";
 
@@ -29,11 +30,12 @@ export function GroupSettings({ groupId }: { groupId: string }) {
 type Ask = { kind: "remove"; member: Member } | { kind: "link" };
 
 function Controls({ view, reload }: { view: TodayView; reload: () => Promise<void> }) {
+  const router = useRouter();
   const { group, members, me } = view;
+  const settings = `/me?group=${group.id}`;
   const [name, setName] = useState(group.name);
   const [hour, setHour] = useState(group.revealHour);
   const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [seatBusy, setSeatBusy] = useState<string | null>(null);
   const [seat, setSeat] = useState<{ member: Member; url: string } | null>(null);
@@ -41,6 +43,8 @@ function Controls({ view, reload }: { view: TodayView; reload: () => Promise<voi
   const [ask, setAsk] = useState<Ask | null>(null);
   const [asking, setAsking] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
+  /** The link just made, waiting to be sent to the group. */
+  const [fresh, setFresh] = useState<{ url: string; removed: string | null } | null>(null);
 
   async function save() {
     if (!name.trim()) return;
@@ -49,12 +53,11 @@ function Controls({ view, reload }: { view: TodayView; reload: () => Promise<voi
     try {
       const body: PatchGroupBody = { name: name.trim(), revealHour: hour };
       await api<Ok>(`/api/groups/${group.id}`, { method: "PATCH", body });
-      await reload();
-      setSaved(true);
+      router.push(settings);
     } catch (cause) {
       setError(toApiError(cause).message);
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   async function seatLink(member: Member) {
@@ -74,10 +77,14 @@ function Controls({ view, reload }: { view: TodayView; reload: () => Promise<voi
     setAsking(true);
     setAskError(null);
     try {
-      if (what.kind === "remove") await api<Ok>(`/api/groups/${group.id}/members/${what.member.id}`, { method: "DELETE" });
-      else await api<NewLinkResult>(`/api/groups/${group.id}/new-link`, { method: "POST" });
+      const { token } =
+        what.kind === "remove"
+          ? await api<RemoveMemberResult>(`/api/groups/${group.id}/members/${what.member.id}`, { method: "DELETE" })
+          : await api<NewLinkResult>(`/api/groups/${group.id}/new-link`, { method: "POST" });
       await reload();
       setAsk(null);
+      setCopied(false);
+      setFresh({ url: groupLink(location.origin, token), removed: what.kind === "remove" ? what.member.name : null });
     } catch (cause) {
       setAskError(toApiError(cause).message);
     }
@@ -92,23 +99,16 @@ function Controls({ view, reload }: { view: TodayView; reload: () => Promise<voi
   return (
     <>
       <GroupSettingsScreen
-        backHref={`/groups/${group.id}`}
+        backHref={settings}
         name={name}
         revealHour={hour}
         members={members.filter((m) => !m.isHost)}
         busy={busy}
-        saved={saved}
         nameError={name.trim() ? null : "Your group needs a name."}
         error={error}
         seatBusyId={seatBusy}
-        onName={(next) => {
-          setName(next);
-          setSaved(false);
-        }}
-        onHour={(next) => {
-          setHour(next);
-          setSaved(false);
-        }}
+        onName={setName}
+        onHour={setHour}
         onSeatLink={(member) => void seatLink(member)}
         onRemove={(member) => open({ kind: "remove", member })}
         onNewLink={() => open({ kind: "link" })}
@@ -126,6 +126,18 @@ function Controls({ view, reload }: { view: TodayView; reload: () => Promise<voi
         }}
         onClose={() => setSeat(null)}
       />
+      <NewLinkSheet
+        open={fresh !== null}
+        removed={fresh?.removed}
+        copied={copied}
+        onShare={() => {
+          if (fresh) void shareText(newLinkMessage(group.name, fresh.url));
+        }}
+        onCopy={() => {
+          if (fresh) void copyText(fresh.url).then(setCopied);
+        }}
+        onClose={() => setFresh(null)}
+      />
       {ask && (
         <ConfirmSheet
           open
@@ -133,7 +145,7 @@ function Controls({ view, reload }: { view: TodayView; reload: () => Promise<voi
           title={ask.kind === "remove" ? `Remove ${ask.member.name}?` : "Make a new group link?"}
           body={
             ask.kind === "remove"
-              ? "They lose their seat in this group. Their past answers stay in the story."
+              ? "They lose their seat, and the group link changes, so you’ll send everyone the new one. Their past answers stay in the story."
               : "The old link stops working at once. Send your group the new one."
           }
           confirmLabel={ask.kind === "remove" ? "Remove" : "Make a new link"}

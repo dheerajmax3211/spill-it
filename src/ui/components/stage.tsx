@@ -3,6 +3,9 @@ import type { Look, Mood } from "@/contract/api";
 import { Character } from "@/ui/characters/character";
 import { Beam } from "./beam";
 
+/** Smaller on short screens; see base.css. */
+const scaled = (size: number) => `calc(${size}px * var(--stage-scale, 1))`;
+
 /**
  * A friend standing in the beam. One per screen. `top` is how far the character sits below
  * the top of the screen, so the cone can start there.
@@ -29,9 +32,9 @@ export function Stage({
   children?: ReactNode;
 }) {
   return (
-    <div className={`relative mx-auto shrink-0 ${className ?? ""}`} style={{ width: size, height: size }}>
-      <Beam floor={top + size - 6} half={half ?? Math.round(size * 0.95)} />
-      <Character colour={look.colour} accessory={look.accessory} mood={mood} size={size} talking={talking} label={label} />
+    <div className={`relative mx-auto shrink-0 ${className ?? ""}`} style={{ width: scaled(size), height: scaled(size) }}>
+      <Beam floor={top + size - 6} half={half ?? Math.round(size * 0.95)} lost={size} />
+      <Character colour={look.colour} accessory={look.accessory} mood={mood} size={size} talking={talking} label={label} className="size-full" />
       {children}
     </div>
   );

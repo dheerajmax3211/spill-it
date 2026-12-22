@@ -103,7 +103,8 @@ async function join(page, token, name) {
   await heading(page, /birthday/);
 }
 
-await clock({ reset: true, resetLimits: true });
+// Limits live in the shared database, so clearing them is opt-in: RESET_LIMITS=1.
+await clock({ reset: true, ...(process.env.RESET_LIMITS ? { resetLimits: true } : {}) });
 
 const A = await phone("A");
 const B = await phone("B", { share: false });
@@ -219,7 +220,7 @@ await step("spotlight records and posts the question", B, async () => {
   await press(B, "Use this one");
   await heading(B, "Saved. Now make them guess.");
   await press(B, "Post to your group");
-  expect(decodeURIComponent((await shared(B)).url)).toContain("I've answered. Guess what I picked:");
+  expect(decodeURIComponent((await shared(B)).url)).toContain("Guess the pick: ");
   await shot(B, "13-post-question");
   await press(B, "Back");
   await heading(B, /Waiting on/);
@@ -232,7 +233,7 @@ await step("first guess: waiting on the last friend, and a poke", A, async () =>
   await heading(A, "Waiting on Chirag");
   await shot(A, "15-today-waiting");
   await press(A, "Poke Chirag on WhatsApp");
-  expect((await shared(A)).text).toContain("Chirag, we're waiting on you. Guess what Bela picked:");
+  expect((await shared(A)).text).toContain("Chirag, we’re waiting on you. Guess what Bela picked:");
 });
 
 await step("last guess reveals at once; the card is shared and the post recorded", C, async () => {
@@ -276,12 +277,22 @@ await step("last guess reveals at once; the card is shared and the post recorded
   expect(sent.text).toContain("Asha got it.");
   expect(sent.text).toContain("Chirag is on the spot.");
   expect(sent.files[0]?.[1]).toBe("image/png");
+  // The question is on the reveal and in the words that go with the card.
+  const asked = await C.locator("h1 + p").textContent();
+  expect(asked).toContain("Bela");
+  expect(sent.text).toContain(`${asked} Bela picked `);
   await soon(C.getByText(/posted it/)).toBeVisible();
   await shot(C, "16-today-reveal");
 });
 
+await step("that evening the spotlight watches the reveal, with nothing to go on to yet", B, async () => {
+  await B.goto(group);
+  await soon(B.getByRole("button", { name: "Post the reveal to your group" })).toBeVisible();
+  await soon(B.getByText("Opens at 8 am")).toBeVisible();
+});
+
 await step("next spotlight can go on from the reveal", C, async () => {
-  await press(C, "You're up. Go");
+  await press(C, "You’re up. Go");
   await heading(C, "You’re up!");
 });
 
@@ -296,6 +307,12 @@ await step("day 2: the spotlight types an answer", C, async () => {
   await C.getByLabel("Say why").fill("Because the bed was right there.");
   await press(C, "Save");
   await heading(C, "Saved. Now make them guess.");
+});
+
+await step("next morning, a reveal already watched does not stand in front of today", B, async () => {
+  await B.reload();
+  await heading(B, "Chirag’s on the spot");
+  await expect(B.getByRole("button", { name: "Post the reveal to your group" })).toHaveCount(0);
 });
 
 await step("WebKit visitor hears the first answer and joins mid-round", D, async () => {
@@ -314,7 +331,9 @@ await step("WebKit visitor hears the first answer and joins mid-round", D, async
 
 await step("day 2: one guess, then the clock reveals it", A, async () => {
   await A.goto(group);
-  await press(A, "See today's");
+  // Their tab refreshed the evening before, so usually the reveal is already seen and skipped.
+  const onward = A.getByRole("button", { name: "See today’s" });
+  if (await onward.waitFor({ timeout: 3_000 }).then(() => true, () => false)) await onward.click();
   await pick(A, /What did Chirag pick/, 0);
   await press(A, "Lock it in");
   await heading(A, /Waiting on/);
@@ -363,6 +382,25 @@ await step("story: delete my own recording", B, async () => {
   await soon(B.getByText(/Removed/).first()).toBeVisible();
 });
 
+await step("story: delete my own typed answer", A, async () => {
+  await clock({ now: at(3, "09:00") });
+  await A.goto(group);
+  await heading(A, "You’re up!");
+  await press(A, "Type it instead");
+  await pick(A, "Pick one", 0);
+  await A.getByLabel("Say why").fill("Typed, then taken back.");
+  await press(A, "Save");
+  await heading(A, "Saved. Now make them guess.");
+  await clock({ now: at(3, "21:05") });
+  await A.goto(`${group}/story`);
+  await soon(A.getByText("Typed, then taken back.")).toBeVisible();
+  await A.getByRole("listitem").filter({ hasText: "Typed, then taken back." }).getByRole("button", { name: /Options/ }).click();
+  await press(A, /Delete my answer/);
+  await press(A, "Delete it");
+  await soon(A.getByRole("dialog")).toHaveCount(0);
+  await soon(A.getByText("Typed, then taken back.")).toHaveCount(0);
+});
+
 await step("birthdays: reminder file and gift request", A, async () => {
   await A.goto(`${group}/birthdays`);
   await soon(A.getByRole("heading", { name: "Bela" })).toBeVisible();
@@ -406,10 +444,9 @@ await step("group settings: rename, reveal time, and a seat link", A, async () =
   await A.goto(`${group}/settings`);
   await A.getByLabel("Group name").fill("Flow test two");
   await A.getByRole("radio", { name: "10 pm" }).or(A.getByRole("button", { name: "10 pm" })).click();
-  const saved = A.waitForResponse((r) => r.request().method() === "PATCH" && r.ok());
   await press(A, "Save");
-  await saved;
-  await A.reload();
+  await A.waitForURL(`**/me?group=${groupId}`);
+  await A.getByRole("link", { name: /Group settings/ }).click();
   await soon(A.getByLabel("Group name")).toHaveValue("Flow test two");
   await A.getByRole("listitem").filter({ hasText: "Bela" }).getByRole("button", { name: /Seat link/ }).click();
   await press(A, "Copy seat link");
@@ -418,17 +455,22 @@ await step("group settings: rename, reveal time, and a seat link", A, async () =
   await press(A, "Done");
 });
 
+await step("a seat link opened by someone with a seat of their own is refused", A, async () => {
+  await A.goto(seatUrl);
+  await heading(A, "This is Bela’s seat");
+  await expect(A.getByRole("button", { name: /Yes/ })).toHaveCount(0);
+});
+
 const E = await phone("E");
-await step("seat link moves the seat to a new phone, once", E, async () => {
+await step("seat link names the person, then moves the seat to a new phone, once", E, async () => {
   await E.goto(seatUrl);
+  await heading(E, "Are you Bela?");
   await shot(E, "seat");
-  await press(E, "Take my seat");
+  await press(E, "Yes, I’m Bela");
   await E.waitForURL(`**${group}`);
   const F = await phone("F");
   await F.goto(seatUrl);
-  await press(F, "Take my seat");
-  await soon(F.getByRole("button", { name: "Take my seat" })).toHaveCount(0);
-  await soon(F.getByRole("link", { name: "Back to the start" })).toBeVisible();
+  await heading(F, "That seat link is spent");
 });
 
 const email = `bela.${Date.now()}@example.test`;
@@ -481,24 +523,49 @@ await step("offline: a save says so and keeps the form", A, async () => {
   await A.getByLabel("Group name").fill("Offline name");
   await A.context().setOffline(true);
   await press(A, "Save");
-  await soon(A.getByText(/You're offline/)).toBeVisible();
+  await soon(A.getByText(/You’re offline/)).toBeVisible();
   await expect(A.getByLabel("Group name")).toHaveValue("Offline name");
   await A.context().setOffline(false);
 });
 
-await step("host removes a member and replaces the group link", A, async () => {
+await step("removing a member hands the host a new link; so does asking for one", A, async () => {
   await A.goto(`${group}/settings`);
   await A.getByRole("listitem").filter({ hasText: "Devi" }).getByRole("button", { name: /Remove/ }).click();
   await press(A, /^Remove$/);
+  await soon(A.getByRole("dialog", { name: "Devi is out" })).toBeVisible();
   await soon(A.getByRole("listitem").filter({ hasText: "Devi" })).toHaveCount(0);
+  await press(A, "Copy new link");
+  const afterRemoval = await A.evaluate(() => navigator.clipboard.readText());
+  expect(afterRemoval).toMatch(/\/g\/[\w-]+$/);
+  expect(afterRemoval).not.toContain(token);
+  await press(A, "Share the new link");
+  expect((await shared(A)).text).toContain(`has a new link. Play from this one now: ${afterRemoval}`);
+  await press(A, "Done");
   await press(A, "Make a new group link");
   await press(A, "Make a new link");
+  await soon(A.getByRole("dialog", { name: "New link ready" })).toBeVisible();
+  await press(A, "Done");
   await soon(A.getByRole("dialog")).toHaveCount(0);
   const H = await phone("H");
   await H.goto(`/g/${token}`);
   await heading(H, "This link stopped working");
   await D.goto(group);
   await heading(D, "Not your stage");
+});
+
+await step("removing whoever is next leaves a skipped turn that reads sensibly", A, async () => {
+  await A.goto(group);
+  const frame = await A.evaluate((id) => fetch(`/api/groups/${id}/today`).then((r) => r.json()), groupId);
+  const next = frame.current?.spotlight;
+  if (!next || next.id === frame.me.id || frame.current.isOpen) return console.log("      (skipped: no unopened turn of someone else's to remove)");
+  await A.goto(`${group}/settings`);
+  await A.getByRole("listitem").filter({ hasText: next.name }).getByRole("button", { name: /Remove/ }).click();
+  await press(A, /^Remove$/);
+  await press(A, "Done");
+  await A.goto(group);
+  await heading(A, `${next.name} left the group`);
+  await expect(A.getByRole("button", { name: `Tease ${next.name}` })).toHaveCount(0);
+  await shot(A, "17-left-the-group");
 });
 
 await step("leave a group", C, async () => {
@@ -516,7 +583,7 @@ await step("delete account needs DELETE typed, then signs out", C, async () => {
   await C.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await soon(C.getByRole("link", { name: "Start a group" })).toBeVisible();
   await C.goto("/me");
-  await heading(C, "We don't know you here");
+  await heading(C, "We don’t know you here");
 });
 
 await clock({ reset: true });

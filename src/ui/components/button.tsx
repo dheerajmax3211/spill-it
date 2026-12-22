@@ -44,9 +44,10 @@ export function Button({
   );
 }
 
-export function ButtonLink({ href, kind = "primary", className, children }: { href: string; kind?: ButtonKind; className?: string; children: ReactNode }) {
+/** `main` marks the screen's main action, which the screenshot checks expect to be in view. */
+export function ButtonLink({ href, kind = "primary", className, main, children }: { href: string; kind?: ButtonKind; className?: string; main?: boolean; children: ReactNode }) {
   return (
-    <Link href={href} className={buttonClass(kind, className)}>
+    <Link href={href} data-main={main || undefined} className={buttonClass(kind, className)}>
       {children}
     </Link>
   );

@@ -13,7 +13,7 @@ declare global {
 }
 
 const SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-const failed = () => new ApiError("SERVER", "Couldn't check that you're human. Try again.");
+const failed = () => new ApiError("SERVER", "Couldn’t check that you’re human. Try again.");
 
 function loadScript(): Promise<Turnstile> {
   if (window.turnstile) return Promise.resolve(window.turnstile);

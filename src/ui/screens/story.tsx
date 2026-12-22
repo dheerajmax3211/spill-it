@@ -35,7 +35,7 @@ function Body({ item, talking, onTalking, onStale, demoProgress }: { item: Story
         src={item.audio.url}
         durationMs={item.audio.durationMs}
         label={picked}
-        name={`${item.spotlight.name}'s answer`}
+        name={`${item.spotlight.name}’s answer`}
         onPlayingChange={onTalking}
         onStale={onStale}
         demoProgress={talking ? undefined : demoProgress}
@@ -122,7 +122,7 @@ export function StoryScreen({
                         <button
                           type="button"
                           onClick={() => onMenu(item)}
-                          aria-label={`Options for ${item.spotlight.name}'s answer, ${when}`}
+                          aria-label={`Options for ${item.spotlight.name}’s answer, ${when}`}
                           aria-haspopup="dialog"
                           className="hit flex h-[22px] w-8 shrink-0 items-center justify-center rounded-full bg-surface text-muted"
                         >
@@ -153,16 +153,17 @@ export function StoryScreen({
 }
 
 export interface ClipAction {
-  id: "report" | "delete" | "remove";
+  id: "report" | "delete" | "delete-typed" | "remove";
   title: string;
   detail: string;
 }
 
-export function clipActions({ mine, isHost, hasClip, reportable }: { mine: boolean; isHost: boolean; hasClip: boolean; reportable: boolean }): ClipAction[] {
+export function clipActions({ mine, isHost, hasClip, reportable, typed }: { mine: boolean; isHost: boolean; hasClip: boolean; reportable: boolean; typed?: boolean }): ClipAction[] {
   const actions: ClipAction[] = [];
   if (!mine && reportable) actions.push({ id: "report", title: "Report this clip", detail: "Hidden for you at once" });
-  if (mine && hasClip) actions.push({ id: "delete", title: "Delete my recording", detail: "It disappears from the story" });
-  if (isHost && !mine && hasClip) actions.push({ id: "remove", title: "Remove for everyone", detail: "Because you're the host" });
+  if (mine && hasClip)
+    actions.push(typed ? { id: "delete-typed", title: "Delete my answer", detail: "It disappears from the story" } : { id: "delete", title: "Delete my recording", detail: "It disappears from the story" });
+  if (isHost && !mine && hasClip) actions.push({ id: "remove", title: "Remove for everyone", detail: "Because you’re the host" });
   return actions;
 }
 

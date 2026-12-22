@@ -29,7 +29,7 @@ export async function api<T>(path: string, init: { method?: "GET" | "POST" | "PA
       credentials: "same-origin",
     });
   } catch {
-    throw new ApiError("OFFLINE", "You're offline. Check your connection and try again.");
+    throw new ApiError("OFFLINE", "You’re offline. Check your connection and try again.");
   }
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {

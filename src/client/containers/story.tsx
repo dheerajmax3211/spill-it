@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Ok, Recordings, Story, StoryItem, TodayView } from "@/contract/api";
+import type { Ok, Story, StoryItem, TodayView } from "@/contract/api";
 import { api, ApiError, toApiError } from "@/client/api";
 import { useResource } from "@/client/use-resource";
 import { TabBar } from "@/ui/components/bars";
@@ -35,15 +35,13 @@ function Loaded({ view }: { view: TodayView }) {
   );
 }
 
-/** The storage object behind a signed URL, without the expiring signature. */
-const objectOf = (url: string) => new URL(url, location.origin).pathname;
-
 const actionsFor = (item: StoryItem, isHost: boolean) =>
   clipActions({
     mine: item.mine,
     isHost,
-    // Your own: only a recording can be deleted. As host: anything still standing, reported ones too.
-    hasClip: item.mine ? item.audio !== null : item.outcome === "revealed" && !item.removed && (item.audio !== null || item.text !== null || item.hidden || item.reported),
+    // Your own: whatever still stands. As host: anything still standing, reported ones too.
+    typed: item.mine && item.text !== null,
+    hasClip: item.mine ? item.mediaId !== null || item.text !== null : item.outcome === "revealed" && !item.removed && (item.audio !== null || item.text !== null || item.hidden || item.reported),
     reportable: !item.hidden && !item.removed && (item.audio !== null || item.text !== null),
   });
 
@@ -54,7 +52,7 @@ function Entries({ view, frame, story, reload }: { view: TodayView; frame: Frame
   const [moreError, setMoreError] = useState<string | null>(null);
   const [talking, setTalking] = useState<string | null>(null);
   const [menu, setMenu] = useState<StoryItem | null>(null);
-  const [confirm, setConfirm] = useState<{ item: StoryItem; action: "delete" | "remove" } | null>(null);
+  const [confirm, setConfirm] = useState<{ item: StoryItem; action: Exclude<ClipAction["id"], "report"> } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,14 +85,10 @@ function Entries({ view, frame, story, reload }: { view: TodayView; frame: Frame
     setError(null);
     try {
       if (action === "report") await api<Ok>(`/api/rounds/${item.roundId}/report`, { method: "POST" });
-      else if (action === "remove") await api<Ok>(`/api/rounds/${item.roundId}/clip`, { method: "DELETE" });
-      else {
-        // The story does not name the recording, so find it among this player's own.
-        const mine = await api<Recordings>("/api/me/recordings");
-        const match = item.audio && mine.items.find((r) => objectOf(r.audio.url) === objectOf(item.audio!.url));
-        if (!match) throw new ApiError("NOT_FOUND", "That recording is already gone.");
-        await api<Ok>(`/api/media/${match.mediaId}`, { method: "DELETE" });
-      }
+      else if (action === "delete") {
+        if (!item.mediaId) throw new ApiError("NOT_FOUND", "That recording is already gone.");
+        await api<Ok>(`/api/media/${item.mediaId}`, { method: "DELETE" });
+      } else await api<Ok>(`/api/rounds/${item.roundId}/clip`, { method: "DELETE" });
       setMenu(null);
       setConfirm(null);
       await refresh();
@@ -148,13 +142,13 @@ function Entries({ view, frame, story, reload }: { view: TodayView; frame: Frame
         <ConfirmSheet
           open
           look={confirm.item.spotlight}
-          title={confirm.action === "delete" ? "Delete this recording?" : "Remove for everyone?"}
+          title={confirm.action === "delete" ? "Delete this recording?" : confirm.action === "delete-typed" ? "Delete your answer?" : "Remove for everyone?"}
           body={
-            confirm.action === "delete"
-              ? "It disappears from the story for everyone. This can't be undone."
-              : `${confirm.item.spotlight.name}'s answer is taken out of the story for the whole group. This can't be undone.`
+            confirm.action !== "remove"
+              ? "It disappears from the story for everyone. This can’t be undone."
+              : `${confirm.item.spotlight.name}’s answer is taken out of the story for the whole group. This can’t be undone.`
           }
-          confirmLabel={confirm.action === "delete" ? "Delete it" : "Remove it"}
+          confirmLabel={confirm.action === "remove" ? "Remove it" : "Delete it"}
           keepLabel="Keep it"
           busy={busy}
           error={error}

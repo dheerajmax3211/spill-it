@@ -45,7 +45,7 @@ export function LoadingScreen({ header, footer }: { header?: ReactNode; footer?:
 
 export function OfflineScreen({ onRetry, header, footer }: { onRetry: () => void; header?: ReactNode; footer?: ReactNode }) {
   return (
-    <StateScreen mood="sleep" title="You're offline" header={header} footer={footer} live="alert" actions={<Button onClick={onRetry}>Try again</Button>}>
+    <StateScreen mood="sleep" title="You’re offline" header={header} footer={footer} live="alert" actions={<Button onClick={onRetry}>Try again</Button>}>
       <p>We can&rsquo;t reach the show from here. Check your connection.</p>
     </StateScreen>
   );
@@ -59,7 +59,7 @@ export function ErrorScreen({ message, onRetry, header, footer }: { message: str
   );
 }
 
-export function NotFoundScreen({ title = "Nobody's on this stage", message = "That page doesn't exist." }: { title?: string; message?: string }) {
+export function NotFoundScreen({ title = "Nobody’s on this stage", message = "That page doesn’t exist." }: { title?: string; message?: string }) {
   return (
     <StateScreen mood="shock" title={title} actions={<ButtonLink href="/">Back to the start</ButtonLink>}>
       <p>{message}</p>
@@ -71,7 +71,7 @@ export function SignedOutScreen() {
   return (
     <StateScreen
       mood="think"
-      title="We don't know you here"
+      title="We don’t know you here"
       actions={
         <>
           <ButtonLink href="/me/account">Sign in with your email</ButtonLink>

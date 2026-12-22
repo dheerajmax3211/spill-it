@@ -14,16 +14,25 @@ export const members: Member[] = [priya, arjun, riya, sam].map((p) => ({ ...p, i
 export const salary: QuestionView = {
   id: "q1",
   you: "Your salary just landed. What do you buy first?",
-  them: "What does Dheeraj buy first on salary day?",
-  options: ["Food, obviously", "Something for the gadget shelf", "A trip booking", "Nothing. I save it."],
+  them: "Dheeraj’s salary just landed. What does Dheeraj buy first?",
+  options: ["Food, obviously", "Something for the gadget shelf", "A trip booking", "Nothing. Saving it."],
 };
-export const salaryForVisitor: QuestionView = { ...salary, options: ["Food, obviously", "Something for the gadget shelf", "A trip booking", "Nothing. Dheeraj saves it."] };
+export const salaryForVisitor = salary;
 
 export const sunday: QuestionView = {
   id: "q2",
-  you: "A free Sunday with no plans. You will...",
-  them: "A free Sunday with no plans. Priya will...",
-  options: ["Sleep till noon", "Call home", "Clean everything", "Go out alone"],
+  you: "You have a totally free Sunday. What really happens?",
+  them: "Priya has a totally free Sunday. What really happens?",
+  options: ["Sleep till noon", "A giant cleaning spree", "Out all day with people", "One show, all day, no shame"],
+};
+
+/** The longest name and one of the longest questions a group can have. */
+export const longName = who("p6", "Priyadarshini Venkatesan", "record", "bun");
+export const longQuestion: QuestionView = {
+  id: "q3",
+  you: "You're sharing your screen in a meeting. What's the biggest risk?",
+  them: "Priyadarshini Venkatesan starts sharing screen in a meeting. What's the biggest risk?",
+  options: ["A very telling tab", "A gossip notification pops up", "A chaotic desktop", "No risk, always prepped"],
 };
 
 export const clip = (ms: number) => ({ url: "/dev/no-audio.m4a", durationMs: ms });
@@ -62,21 +71,22 @@ const item = (id: string, spotlight: PlayerRef, them: string, picked: string, mo
   hidden: false,
   mine: false,
   reported: false,
+  mediaId: null,
   ...more,
 });
 
 export const story = [
-  { item: item("s1", priya, "A free Sunday with no plans", "\"Amma, one ring\""), when: "Yesterday", hasMenu: true },
-  { item: item("s2", arjun, "The lie you tell most", "\"Two minutes, da\""), when: "Sunday", hasMenu: true },
-  { item: item("s3", riya, "First thing with a crore", "\"I'd faint\""), when: "Saturday", hasMenu: true },
+  { item: item("s1", priya, "Priya has a totally free Sunday. What really happens?", "Out all day with people"), when: "Yesterday", hasMenu: true },
+  { item: item("s2", arjun, "How do Arjun’s phone calls usually end?", "Ten rounds of ‘haan, bye’"), when: "Sunday", hasMenu: true },
+  { item: item("s3", riya, "What will Riya happily overpay for?", "Concert tickets"), when: "Saturday", hasMenu: true },
 ];
 
 export const storyStates = [
-  { item: item("s4", sam, "The snack you would defend in court", "Banana chips", { reported: true }), when: "Friday", hasMenu: true },
-  { item: item("s5", priya, "Your worst haircut", "The bowl", { removed: true, audio: null }), when: "Thursday", hasMenu: false },
-  { item: item("s6", arjun, "Where you hide from calls", "The balcony", { audio: null, text: "Balcony. Door shut. Phone on silent. Do not tell my mother." }), when: "15 December", hasMenu: true },
-  { item: item("s7", riya, "What you fake knowing about", "Cricket", { outcome: "skipped", audio: null, answer: null }), when: "14 December", hasMenu: false },
-  { item: item("s8", sam, "The app you open first", "Maps", { hidden: true, audio: null }), when: "13 December", hasMenu: false },
+  { item: item("s4", sam, "What’s Sam’s movie hall snack?", "Nachos drowned in cheese", { reported: true }), when: "Friday", hasMenu: true },
+  { item: item("s5", priya, "Where does Priya hide the good snacks?", "A work drawer", { removed: true, audio: null }), when: "Thursday", hasMenu: false },
+  { item: item("s6", arjun, "Someone calls Arjun without texting first. What happens?", "Stare till it stops", { audio: null, text: "Balcony. Door shut. Phone on silent. Do not tell my mother." }), when: "15 December", hasMenu: true },
+  { item: item("s7", riya, "What will Riya happily overpay for?", "Good coffee", { outcome: "skipped", audio: null, answer: null }), when: "14 December", hasMenu: false },
+  { item: item("s8", sam, "A joke flies right over Sam’s head. What happens?", "Smile and nod", { hidden: true, audio: null }), when: "13 December", hasMenu: false },
 ];
 
 export const birthdays: BirthdayEntry[] = [
@@ -91,8 +101,8 @@ export const groups: GroupSummary[] = [
 ];
 
 export const recordings = [
-  ["What do I buy first on salary day?", 18_000],
-  ["The snack I'd defend in court", 12_000],
-  ["My worst haircut story", 20_000],
-  ["Where I hide from calls", 9_000],
+  ["Your salary just landed. What do you buy first?", 18_000],
+  ["What’s your movie hall snack?", 12_000],
+  ["How do your phone calls usually end?", 20_000],
+  ["Where do you hide the good snacks?", 9_000],
 ].map(([question, ms], i) => ({ mediaId: `m${i}`, groupName: "College idiots", question: question as string, audio: clip(ms as number) }));

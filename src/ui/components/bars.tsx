@@ -20,7 +20,7 @@ export function BackButton({ href, onClick, label = "Back" }: { href?: string; o
 
 export function BackBar({ href, onBack, title, right }: { href?: string; onBack?: () => void; title?: string; right?: string }) {
   return (
-    <header className="flex min-h-14 shrink-0 items-center gap-2.5 px-4 pt-4">
+    <header className="flex min-h-14 shrink-0 items-center gap-2.5 px-4 pt-4 short:min-h-12 short:pt-2">
       <BackButton href={href} onClick={onBack} />
       {title && <p className="min-w-0 flex-1 text-14 font-bold text-muted">{title}</p>}
       {right && <p className="ml-auto pr-2 text-14 font-bold tabular-nums text-accent">{right}</p>}
@@ -31,7 +31,7 @@ export function BackBar({ href, onBack, title, right }: { href?: string; onBack?
 /** The three-step progress line used while starting a group. */
 export function StepsBar({ step, href, onBack }: { step: 1 | 2 | 3; href?: string; onBack?: () => void }) {
   return (
-    <header className="flex min-h-14 shrink-0 items-center gap-4 px-4 pt-4">
+    <header className="flex min-h-14 shrink-0 items-center gap-4 px-4 pt-4 short:min-h-12 short:pt-2">
       <BackButton href={href} onClick={onBack} />
       <div role="img" aria-label={`Step ${step} of 3`} className="mr-2.5 flex flex-1 gap-2">
         {[1, 2, 3].map((i) => (
@@ -53,7 +53,7 @@ export function Wordmark({ size = 24 }: { size?: number }) {
 export function TopBar({ group, streak, settingsHref, onSwitch }: { group: string; streak: number; settingsHref: string; onSwitch: () => void }) {
   const pill = "flex min-h-10 items-center rounded-full border-[1.5px] border-line bg-surface";
   return (
-    <header className="flex shrink-0 items-center gap-2 pl-5 pr-2 pt-[18px]">
+    <header className="flex shrink-0 items-center gap-2 pl-5 pr-2 pt-[18px] short:pt-2">
       <button
         type="button"
         onClick={onSwitch}

@@ -9,7 +9,7 @@ import { useResource, type Resource } from "@/client/use-resource";
 import type { Frame } from "@/ui/components/group-frame";
 import { GroupSwitcherSheet } from "@/ui/screens/group-settings";
 
-export const NOT_YOUR_GROUP = { title: "Not your stage", message: "You're not in that group, or it doesn't exist." };
+export const NOT_YOUR_GROUP = { title: "Not your stage", message: "You’re not in that group, or it doesn’t exist." };
 
 export const useToday = (groupId: string): Resource<TodayView> =>
   useResource(`today:${groupId}`, () => api<TodayView>(`/api/groups/${groupId}/today`));

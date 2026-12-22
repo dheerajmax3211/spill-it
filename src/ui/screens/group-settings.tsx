@@ -3,6 +3,7 @@ import { LIMITS, type GroupSummary, type Member, type Mood } from "@/contract/ap
 import { Character } from "@/ui/characters/character";
 import { BackBar } from "@/ui/components/bars";
 import { Button, ButtonLink, TextButton } from "@/ui/components/button";
+import { Dock } from "@/ui/components/dock";
 import { Field } from "@/ui/components/field";
 import { Screen } from "@/ui/components/screen";
 import { BottomSheet } from "@/ui/components/sheet";
@@ -18,7 +19,6 @@ export function GroupSettingsScreen({
   revealHour,
   members,
   busy,
-  saved,
   nameError,
   error,
   seatBusyId,
@@ -35,7 +35,6 @@ export function GroupSettingsScreen({
   /** Everyone except the host. */
   members: Member[];
   busy?: boolean;
-  saved?: boolean;
   nameError?: string | null;
   error?: string | null;
   seatBusyId?: string | null;
@@ -68,22 +67,25 @@ export function GroupSettingsScreen({
               </label>
             ))}
           </div>
+          <p className="mt-1.5 text-13 font-semibold text-muted">A new time starts from the next round.</p>
         </fieldset>
         <h2 className="mb-1.5 mt-5 font-body text-13 font-bold text-muted">Members</h2>
         {members.length === 0 && <p className="text-14 font-semibold text-muted">Just you so far.</p>}
         <ul className="flex flex-col gap-2.5">
           {members.map((member) => (
-            <li key={member.id} className="flex min-h-16 items-center gap-3 rounded-[20px] border-[1.5px] border-line bg-surface py-1.5 pl-3 pr-1.5">
+            <li key={member.id} className="flex min-h-16 flex-wrap items-center gap-x-3 rounded-[20px] border-[1.5px] border-line bg-surface py-1.5 pl-3 pr-1.5">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-raised">
                 <Character colour={member.colour} accessory={member.accessory} size={37} />
               </span>
-              <span className="min-w-0 flex-1 text-16 font-bold [overflow-wrap:anywhere]">{member.name}</span>
+              <span className="max-w-[calc(100%-56px)] flex-1 text-16 font-bold [overflow-wrap:break-word]">{member.name}</span>
+              <span className="ml-auto flex items-center gap-3">
               <button type="button" onClick={() => onSeatLink(member)} disabled={seatBusyId === member.id} aria-label={`Seat link for ${member.name}`} className="hit flex min-h-[30px] min-w-[86px] shrink-0 items-center justify-center rounded-full bg-raised px-3 text-13 font-bold">
                 {seatBusyId === member.id ? "Making…" : "Seat link"}
               </button>
               <button type="button" onClick={() => onRemove(member)} aria-label={`Remove ${member.name}`} className="min-h-11 shrink-0 px-2 text-13 font-bold text-record">
                 Remove
               </button>
+              </span>
             </li>
           ))}
         </ul>
@@ -93,13 +95,13 @@ export function GroupSettingsScreen({
           </Button>
         </div>
         <p className="mt-2 text-center text-13 font-semibold text-muted">The old link stops working.</p>
-        <div className="mt-auto flex flex-col gap-3 pb-[18px] pt-10">
+        {/* Always in reach, however long the member list is. */}
+        <Dock className="mt-auto pb-[18px] pt-10 short:pb-2">
           {error && <Notice>{error}</Notice>}
-          {saved && <Notice tone="good">Saved. A new reveal time starts from the next round.</Notice>}
-          <Button type="submit" busy={busy} busyLabel="Saving…">
+          <Button data-main type="submit" busy={busy} busyLabel="Saving…">
             Save
           </Button>
-        </div>
+        </Dock>
       </form>
     </Screen>
   );
@@ -109,7 +111,7 @@ export function GroupSettingsScreen({
 export function SeatLinkSheet({ open, member, copied, onShare, onCopy, onClose }: { open: boolean; member: Member | null; copied?: boolean; onShare: () => void; onCopy: () => void; onClose: () => void }) {
   if (!member) return null;
   return (
-    <BottomSheet open={open} onClose={onClose} title={`${member.name}'s seat link`}>
+    <BottomSheet open={open} onClose={onClose} title={`${member.name}’s seat link`}>
       <p className="text-14 font-semibold text-muted">It works once, for 24 hours. Send it only to {member.name}: whoever opens it takes the seat.</p>
       <div className="mt-5 flex flex-col gap-[11px]">
         <Button kind="good" onClick={onShare}>
@@ -126,10 +128,30 @@ export function SeatLinkSheet({ open, member, copied, onShare, onCopy, onClose }
   );
 }
 
+/** After the link changes: the group needs the new one, or nobody can get back in from the chat. */
+export function NewLinkSheet({ open, removed, copied, onShare, onCopy, onClose }: { open: boolean; removed?: string | null; copied?: boolean; onShare: () => void; onCopy: () => void; onClose: () => void }) {
+  return (
+    <BottomSheet open={open} onClose={onClose} title={removed ? `${removed} is out` : "New link ready"}>
+      <p className="text-14 font-semibold text-muted">The old link stopped working. Send your group the new one and pin it.</p>
+      <div className="mt-5 flex flex-col gap-[11px]">
+        <Button kind="good" onClick={onShare}>
+          Share the new link
+        </Button>
+        <Button kind="secondary" onClick={onCopy}>
+          {copied ? "Link copied" : "Copy new link"}
+        </Button>
+        <TextButton tone="muted" onClick={onClose}>
+          Done
+        </TextButton>
+      </div>
+    </BottomSheet>
+  );
+}
+
 const summaryLine = (group: GroupSummary) => {
   const streak = `${group.streak}-day streak.`;
-  if (group.youAreUp) return `${streak} You're up.`;
-  if (group.spotlight) return `${streak} ${group.spotlight.name}'s on the spot.`;
+  if (group.youAreUp) return `${streak} You’re up.`;
+  if (group.spotlight) return `${streak} ${group.spotlight.name}’s on the spot.`;
   return group.memberCount < LIMITS.minMembers ? `Waiting for ${LIMITS.minMembers - group.memberCount} more.` : streak;
 };
 

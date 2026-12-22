@@ -12,6 +12,7 @@ export function MicButton({ size = 96, live, disabled, onClick, label }: { size?
       ))}
       <button
         type="button"
+        data-main
         onClick={onClick}
         aria-label={label}
         aria-disabled={disabled || undefined}

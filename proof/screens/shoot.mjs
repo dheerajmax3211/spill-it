@@ -1,6 +1,8 @@
 // Screenshots every gallery screen and state, checks layout and accessibility, and puts each
-// 390px shot beside its design PNG.
-//   node proof/screens/shoot.mjs [--only 01-landing,16-today-reveal] [--widths 390]
+// 390px shot beside its design PNG. The WxH sizes are what real phone browsers leave a page:
+// there the whole page is not captured, only what is on screen, and each screen's main action
+// ([data-main]) has to be in it, uncovered.
+//   node proof/screens/shoot.mjs [--only 01-landing,16-today-reveal] [--sizes 390,360x640]
 // Needs the dev server: NEXT_DIST_DIR=.next-ui pnpm exec next dev -p 3200
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "@playwright/test";
@@ -15,13 +17,22 @@ const arg = (name) => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1].split(",") : null;
 };
-const HEIGHTS = { 320: 640, 360: 740, 390: 844, 768: 1024, 1440: 900 };
-const widths = (arg("widths") ?? Object.keys(HEIGHTS)).map(Number);
+const SIZES = {
+  320: [320, 640],
+  360: [360, 740],
+  390: [390, 844],
+  768: [768, 1024],
+  1440: [1440, 900],
+  "360x640": [360, 640],
+  "375x667": [375, 667],
+  "390x664": [390, 664],
+};
+const sizes = arg("sizes") ?? Object.keys(SIZES);
 
 const browser = await chromium.launch();
-const open = async (width) => {
-  const context = await browser.newContext({ viewport: { width, height: HEIGHTS[width] }, reducedMotion: "reduce", deviceScaleFactor: 1 });
-  return context;
+const open = (size) => {
+  const [width, height] = SIZES[size];
+  return browser.newContext({ viewport: { width, height }, reducedMotion: "reduce", deviceScaleFactor: 1 });
 };
 
 const index = await (await open(390)).newPage();
@@ -49,9 +60,23 @@ const layoutProblems = () => {
   return [...new Set(problems)];
 };
 
+/** The main action must be on screen as the page opens, with nothing over it. */
+const hiddenActions = () => {
+  const root = document.querySelector("dialog[open]") ?? document.body;
+  const problems = [];
+  for (const el of root.querySelectorAll("[data-main]")) {
+    const rect = el.getBoundingClientRect();
+    const name = (el.getAttribute("aria-label") ?? el.textContent).trim().slice(0, 40);
+    const hit = (y) => el.contains(document.elementFromPoint(rect.left + rect.width / 2, y));
+    if (rect.top < 0 || rect.bottom > innerHeight) problems.push(`main action off screen: "${name}" ${Math.round(rect.top)}..${Math.round(rect.bottom)} of ${innerHeight}`);
+    else if (!hit(rect.top + 6) || !hit(rect.bottom - 6)) problems.push(`main action covered: "${name}"`);
+  }
+  return problems;
+};
+
 const report = {};
-for (const width of widths) {
-  const context = await open(width);
+for (const size of sizes) {
+  const context = await open(size);
   const page = await context.newPage();
   const errors = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -63,20 +88,21 @@ for (const width of widths) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(150);
     const problems = response.status() === 200 ? await page.evaluate(layoutProblems) : [`HTTP ${response.status()}`];
-    await page.screenshot({ path: join(here, `${id}--${width}.png`), fullPage: true });
+    if (response.status() === 200) problems.push(...(await page.evaluate(hiddenActions)));
+    await page.screenshot({ path: join(here, `${id}--${size}.png`), fullPage: !size.includes("x") });
     const entry = (report[id] ??= { layout: {}, console: [], axe: {} });
-    if (problems.length) entry.layout[width] = problems;
-    entry.console.push(...errors.map((e) => `${width}: ${e.slice(0, 300)}`));
-    if (width === 390 || width === 320) {
+    if (problems.length) entry.layout[size] = problems;
+    entry.console.push(...errors.map((e) => `${size}: ${e.slice(0, 300)}`));
+    if (size === "390" || size === "320" || size === "360x640") {
       const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).exclude("nextjs-portal").analyze();
-      entry.axe[width] = axe.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.slice(0, 3).map((n) => `${n.target.join(" ")} :: ${n.failureSummary?.split("\n")[1]?.trim()}`) }));
+      entry.axe[size] = axe.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.slice(0, 3).map((n) => `${n.target.join(" ")} :: ${n.failureSummary?.split("\n")[1]?.trim()}`) }));
     }
   }
   await context.close();
 }
 
 // Design on the left, app on the right.
-if (widths.includes(390)) {
+if (sizes.includes("390")) {
   const side = join(here, "side-by-side");
   mkdirSync(side, { recursive: true });
   const context = await browser.newContext({ viewport: { width: 804, height: 900 }, deviceScaleFactor: 1 });
@@ -111,4 +137,4 @@ for (const [id, entry] of Object.entries(report)) {
   }
   if (entry.console.length) console.log(`CONSOLE ${id}: ${[...new Set(entry.console)].join(" | ")}`);
 }
-console.log(`${ids.length} screens x ${widths.length} widths. layout problems: ${layout}; serious or critical axe violations: ${serious}`);
+console.log(`${ids.length} screens x ${sizes.length} sizes. layout problems: ${layout}; serious or critical axe violations: ${serious}`);

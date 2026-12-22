@@ -11,9 +11,9 @@ export async function uploadRecording(audio: Blob): Promise<string> {
   try {
     response = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": contentType }, body: audio });
   } catch {
-    throw new ApiError("OFFLINE", "The upload didn't get through. Your recording is safe here.");
+    throw new ApiError("OFFLINE", "The upload didn’t get through. Your recording is safe here.");
   }
-  if (!response.ok) throw new ApiError("SERVER", "The upload didn't get through. Your recording is safe here.", response.status);
+  if (!response.ok) throw new ApiError("SERVER", "The upload didn’t get through. Your recording is safe here.", response.status);
   await api<CompleteMediaResult>(`/api/media/${mediaId}/complete`, { method: "POST" });
   return mediaId;
 }

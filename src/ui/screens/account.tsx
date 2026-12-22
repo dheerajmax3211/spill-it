@@ -1,7 +1,8 @@
 import type { FormEvent } from "react";
-import type { Look, Recording } from "@/contract/api";
+import type { Look, Recording, SeatPreview } from "@/contract/api";
 import { BackBar } from "@/ui/components/bars";
 import { Button, ButtonLink, TextButton, TextLink } from "@/ui/components/button";
+import { Dock } from "@/ui/components/dock";
 import { Field } from "@/ui/components/field";
 import { Screen } from "@/ui/components/screen";
 import { Stage } from "@/ui/components/stage";
@@ -60,13 +61,13 @@ export function SaveAccountScreen({
   return (
     <Screen>
       <BackBar href={backHref} title="Save my account" />
-      <form onSubmit={submit} noValidate className="flex flex-1 flex-col px-6 pt-[34px] text-center">
+      <form onSubmit={submit} noValidate className="flex flex-1 flex-col px-6 pt-[34px] text-center short:pt-1">
         <Stage look={look} mood={error ? "sad" : "wink"} size={130} top={90} half={150} />
-        <h1 className="mt-[26px] text-30">{title}</h1>
-        <p className="mx-auto mt-5 max-w-[310px] text-15 font-semibold text-muted [overflow-wrap:anywhere]">{blurb}</p>
+        <h1 className="mt-[26px] text-30 short:mt-2">{title}</h1>
+        <p className="mx-auto mt-5 max-w-[310px] text-15 font-semibold text-muted [overflow-wrap:anywhere] short:mt-2">{blurb}</p>
         {step === "email" && (
           <Field
-            className="mt-[58px] text-left"
+            className="mt-[58px] text-left short:mt-4"
             label="Email"
             type="email"
             inputMode="email"
@@ -78,7 +79,7 @@ export function SaveAccountScreen({
         )}
         {step === "code" && (
           <Field
-            className="mt-[58px] text-left"
+            className="mt-[58px] text-left short:mt-4"
             label="6-digit code"
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -92,16 +93,18 @@ export function SaveAccountScreen({
             <Notice>{error}</Notice>
           </div>
         )}
-        <div className="mt-auto flex flex-col pt-8">
+        <Dock className="mt-auto pt-8 short:pt-3">
           {step === "done" ? (
-            <ButtonLink href={doneHref}>Back to the show</ButtonLink>
+            <ButtonLink main href={doneHref}>
+              Back to the show
+            </ButtonLink>
           ) : (
-            <Button type="submit" busy={busy} busyLabel={step === "email" ? "Sending…" : "Checking…"} disabled={step === "code" && code.length !== 6}>
+            <Button data-main type="submit" busy={busy} busyLabel={step === "email" ? "Sending…" : "Checking…"} disabled={step === "code" && code.length !== 6}>
               {step === "email" ? "Send me a code" : "Confirm code"}
             </Button>
           )}
-        </div>
-        <div className="flex min-h-[148px] flex-col items-center gap-1 pt-4">
+        </Dock>
+        <div className="flex min-h-[148px] short:min-h-0 short:pb-3 flex-col items-center gap-1 pt-4">
           {step === "email" && <p className="max-w-[310px] text-13 font-semibold text-muted">Saved one already? Use this box to sign in.</p>}
           {step === "code" && (
             <>
@@ -155,9 +158,9 @@ export function RecordingsScreen({ items, backHref, demoProgress, onDelete, onSt
 
 export type SeatState = "ready" | "claiming" | "invalid";
 
-/** A seat link from the host: one tap moves the seat into this browser. */
-export function SeatScreen({ state, error, onClaim }: { state: SeatState; error?: string | null; onClaim: () => void }) {
-  if (state === "invalid")
+/** A seat link from the host. It names whose seat it is before anything moves. */
+export function SeatScreen({ state, seat, error, onClaim }: { state: SeatState; seat?: SeatPreview | null; error?: string | null; onClaim: () => void }) {
+  if (state === "invalid" || !seat)
     return (
       <StateScreen
         mood="sad"
@@ -174,20 +177,34 @@ export function SeatScreen({ state, error, onClaim }: { state: SeatState; error?
         <p>Seat links work once, for 24 hours. Ask your host for a fresh one.</p>
       </StateScreen>
     );
+  if (!seat.canClaim)
+    return (
+      <StateScreen mood="shock" title={`This is ${seat.name}’s seat`} actions={<ButtonLink href="/">Back to the start</ButtonLink>}>
+        <p>
+          This browser already has its own Spotlight seat, so it can’t take {seat.name}’s. Send them the link, or open it on their phone.
+        </p>
+      </StateScreen>
+    );
   return (
     <StateScreen
       mood="wink"
-      title="Your seat is waiting"
+      title={`Are you ${seat.name}?`}
       actions={
         <>
           {error && <Notice>{error}</Notice>}
-          <Button onClick={onClaim} busy={state === "claiming"} busyLabel="Saving your seat…">
-            Take my seat
+          <Button data-main onClick={onClaim} busy={state === "claiming"} busyLabel="Saving your seat…">
+            Yes, I’m {seat.name}
           </Button>
+          <TextLink href="/" tone="muted">
+            No, that’s not me
+          </TextLink>
         </>
       }
     >
-      <p>This moves your seat, points and all, into this browser. It only works once.</p>
+      <p>
+        This is {seat.name}’s seat in {seat.groupName}. Taking it moves their place and points into this browser. It only works once.
+      </p>
+      {seat.replaces && <p className="mt-3 text-record">This browser is also in {seat.groupName} as {seat.replaces}. That second seat is removed.</p>}
     </StateScreen>
   );
 }

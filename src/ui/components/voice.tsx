@@ -95,7 +95,7 @@ export function VoicePlayer({
         <WaveBars count={30} progress={progress} />
         <div className="mt-0.5 flex items-start justify-between gap-2 text-12 font-bold text-muted">
           <span role="status" className="min-w-0 [overflow-wrap:anywhere]">
-            {failed ? "Couldn't play that. Tap to try again." : label}
+            {failed ? "Couldn’t play that. Tap to try again." : label}
           </span>
           <span className="shrink-0 tabular-nums">{formatDuration(playing ? position * 1000 : durationMs)}</span>
         </div>

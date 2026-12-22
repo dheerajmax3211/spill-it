@@ -4,6 +4,7 @@ import { Character } from "@/ui/characters/character";
 import { BackBar } from "@/ui/components/bars";
 import { Button, TextLink } from "@/ui/components/button";
 import { CharacterPicker } from "@/ui/components/character-picker";
+import { Dock } from "@/ui/components/dock";
 import { ChevronRight } from "@/ui/components/icons";
 import { Screen } from "@/ui/components/screen";
 import { Stage } from "@/ui/components/stage";
@@ -61,7 +62,7 @@ export function SettingsScreen({ data, backHref, onLeave, onDelete }: { data: Se
           <Row title="Birthday" detail={data.birthday ?? "Not added"} href={`/me/birthday?next=${encodeURIComponent(me)}`} />
           <Row title="Save my account" detail={data.email ?? "Add an email so you keep your seat"} href={`/me/account${here}`} />
           <Row title="My recordings" detail={`${data.recordingCount} voice ${data.recordingCount === 1 ? "note" : "notes"}`} href={`/me/recordings${here}`} />
-          {data.group?.isHost && <Row title="Group settings" detail="You're the host" href={`/groups/${data.group.id}/settings`} />}
+          {data.group?.isHost && <Row title="Group settings" detail="You’re the host" href={`/groups/${data.group.id}/settings`} />}
           {data.group && <Row title={`Leave ${data.group.name}`} detail="Your past answers stay" onClick={onLeave} />}
         </ul>
         <div className="mt-auto pt-[38px]">
@@ -106,12 +107,12 @@ export function CharacterScreen({ look, busy, error, onBack, onChange, onSave }:
             </li>
           ))}
         </ul>
-        <div className="mt-auto flex flex-col gap-3 pb-[49px] pt-6">
+        <Dock className="mt-auto pb-[49px] pt-6 short:pb-3 short:pt-3">
           {error && <Notice>{error}</Notice>}
-          <Button onClick={onSave} busy={busy} busyLabel="Saving…">
+          <Button data-main onClick={onSave} busy={busy} busyLabel="Saving…">
             Save
           </Button>
-        </div>
+        </Dock>
       </div>
     </Screen>
   );

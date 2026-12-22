@@ -2,6 +2,7 @@ import type { KeyboardEvent } from "react";
 import type { Look } from "@/contract/api";
 import { BackBar } from "@/ui/components/bars";
 import { Button, TextButton } from "@/ui/components/button";
+import { Dock } from "@/ui/components/dock";
 import { ChevronBig, ChevronUp } from "@/ui/components/icons";
 import { Screen } from "@/ui/components/screen";
 import { Stage } from "@/ui/components/stage";
@@ -78,20 +79,20 @@ export function BirthdayScreen({
           <BackBar onBack={onBack} />
         </div>
       )}
-      <div className="flex flex-1 flex-col px-6 pt-[96px] text-center">
+      <div className="flex flex-1 flex-col px-6 pt-[96px] text-center short:pt-14">
         <Stage look={look} mood="laugh" size={150} top={96} />
-        <h1 className="mx-auto mt-6.5 max-w-[280px] text-34">When&rsquo;s your birthday?</h1>
-        <p className="mx-auto mt-5 max-w-[310px] text-15 font-semibold text-muted">So your friends can surprise you. Day and month only, no year.</p>
-        <div className="mt-[38px] flex justify-center gap-4">
+        <h1 className="mx-auto mt-6.5 max-w-[280px] text-34 short:mt-2 short:text-27">When&rsquo;s your birthday?</h1>
+        <p className="mx-auto mt-5 max-w-[310px] text-15 font-semibold text-muted short:mt-2">So your friends can surprise you. Day and month only, no year.</p>
+        <div className="mt-[38px] flex justify-center gap-4 short:mt-3">
           <Stepper label="day" value={day} text={String(day)} count={31} className="w-[116px] shrink-0" textClass="text-[3.25rem]" onChange={(v) => onChange(v, month)} />
           <Stepper label="month" value={month} text={name} count={12} className="w-[178px] min-w-0" textClass="text-30" onChange={(v) => onChange(day, v)} />
         </div>
         <div className="mt-3 flex flex-col gap-2">
-          {!ok && <Notice>{`${name} doesn't have a ${day}${day === 31 ? "st" : "th"}.`}</Notice>}
+          {!ok && <Notice>{`${name} doesn’t have a ${day}${day === 31 ? "st" : "th"}.`}</Notice>}
           {error && <Notice>{error}</Notice>}
         </div>
-        <div className="mt-auto flex flex-col pb-[56px] pt-4">
-          <Button onClick={onSave} disabled={!ok} busy={busy} busyLabel="Saving…">
+        <Dock className="mt-auto gap-0! pb-[56px] pt-4 short:pb-2">
+          <Button data-main onClick={onSave} disabled={!ok} busy={busy} busyLabel="Saving…">
             Save
           </Button>
           {onSkip && (
@@ -104,7 +105,7 @@ export function BirthdayScreen({
               Remove my birthday
             </TextButton>
           )}
-        </div>
+        </Dock>
       </div>
     </Screen>
   );

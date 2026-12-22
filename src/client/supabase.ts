@@ -26,7 +26,7 @@ export async function hasSession(): Promise<boolean> {
   }
 }
 
-const offline = () => new ApiError("OFFLINE", "You're offline. Check your connection and try again.");
+const offline = () => new ApiError("OFFLINE", "You’re offline. Check your connection and try again.");
 
 function authError(error: { code?: string; status?: number; message: string; name?: string }): ApiError {
   if (error.name === "AuthRetryableFetchError" || error.status === 0) return offline();
@@ -34,8 +34,8 @@ function authError(error: { code?: string; status?: number; message: string; nam
     return new ApiError("RATE_LIMITED", "Too many tries for now. Give it a few minutes.");
   if (error.code === "otp_expired") return new ApiError("VALIDATION", "That code is wrong or has expired. Send yourself a new one.");
   if (error.code === "validation_failed" || error.code === "email_address_invalid")
-    return new ApiError("VALIDATION", "That doesn't look like an email address.");
-  return new ApiError("SERVER", "Couldn't do that just now. Try again.");
+    return new ApiError("VALIDATION", "That doesn’t look like an email address.");
+  return new ApiError("SERVER", "Couldn’t do that just now. Try again.");
 }
 
 /** Anonymous sign-in happens here, in the browser, and only when someone joins or creates. */

@@ -50,16 +50,22 @@ function Today({ view, setup, reload }: { view: TodayView; setup: Setup; reload:
   const { group, me, members, current, last } = view;
   const home = `/groups/${group.id}`;
   const [seen, setSeen] = useState(() => store.get(`seen.${group.id}`));
+  /** The reveal this browser had already played when this visit began. */
+  const [shownBefore] = useState(() => store.get(`animated.${group.id}`));
   /** The round whose question the spotlight is about to post. */
   const [postFor, setPostFor] = useState<string | null>(null);
 
   const today = dayIn(group.timezone);
   const nextIsMe = current?.spotlight.id === me.id;
   const canContinue = !current || current.isOpen || nextIsMe;
-  const showReveal = !!last && (last.roundId !== seen || !canContinue);
+  // A reveal already watched must not stand in front of a new question (the morning after).
+  const stale = !!current?.isOpen && last?.roundId === shownBefore;
+  const showReveal = !!last && !stale && (last.roundId !== seen || !canContinue);
   const banner: Banner | null = view.birthdayBanner ? { ...view.birthdayBanner, href: `${home}/birthdays` } : null;
   const link = (day = current?.day ?? today) => groupLink(location.origin, group.token, day);
-  const next: NextUp | null = current ? { player: current.spotlight, isYou: nextIsMe, when: nextDay(current.day, today) } : null;
+  const next: NextUp | null = current
+    ? { player: current.spotlight, isYou: nextIsMe, when: nextDay(current.day, today), opens: current.isOpen ? null : clockIn(group.timezone, current.opensAt) }
+    : null;
 
   useScrollTop(
     setup ??
@@ -124,7 +130,7 @@ function Today({ view, setup, reload }: { view: TodayView; setup: Setup; reload:
         next={next}
         link={link()}
         onContinue={onContinue}
-        continueLabel={nextIsMe ? "You're up. Go" : current ? "See today's" : "Carry on"}
+        continueLabel={nextIsMe ? "You’re up. Go" : current ? "See today’s" : "Carry on"}
         reload={reload}
       />,
     );
@@ -313,8 +319,7 @@ function PostQuestion({ view, revealAt, link, onBack }: { view: TodayView; revea
   return (
     <PostQuestionScreen
       look={view.me}
-      question={current.question.them}
-      shortLink={`${location.host}/g/${view.group.token}`}
+      message={questionPost(current.question.them, `${location.host}/g/${view.group.token}`)}
       revealAt={revealAt}
       posted={posted}
       copied={copied}
@@ -451,6 +456,7 @@ function Reveal({
         frame={frame}
         spotlight={result.spotlight}
         isSpotlight={result.spotlight.id === me.id}
+        departed={!view.members.some((m) => m.id === result.spotlight.id)}
         streak={group.streak}
         next={next}
         banner={banner}
@@ -476,6 +482,7 @@ function Reveal({
       onPost={() =>
         void post(
           revealPost({
+            question: result.question.them,
             spotlight: result.spotlight.name,
             picked: result.question.options[result.answer ?? 0] ?? "",
             right: result.guesses.filter((g) => g.correct).map((g) => g.player.name),

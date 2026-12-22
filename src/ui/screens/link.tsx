@@ -35,7 +35,7 @@ const SeatHint = () => (
 
 function LinkHeader({ groupName }: { groupName: string }) {
   return (
-    <header className="flex shrink-0 items-center justify-between gap-3 px-6 pt-6">
+    <header className="flex shrink-0 items-center justify-between gap-3 px-6 pt-6 short:pt-3">
       <Wordmark size={22} />
       <p className="min-w-0 text-right text-14 font-bold text-muted [overflow-wrap:anywhere]">{groupName}</p>
     </header>
@@ -52,6 +52,7 @@ export function LinkGuessScreen({
   error,
   inApp,
   copied,
+  roundsRunning,
   onGuess,
   onCopy,
 }: {
@@ -64,6 +65,8 @@ export function LinkGuessScreen({
   error?: string | null;
   inApp?: boolean;
   copied?: boolean;
+  /** The group is big enough to have daily questions, which visitors do not see. */
+  roundsRunning?: boolean;
   onGuess: (choice: number) => void;
   onCopy: () => void;
 }) {
@@ -71,21 +74,27 @@ export function LinkGuessScreen({
     <Screen>
       <LinkHeader groupName={groupName} />
       <div className="flex flex-1 flex-col px-6">
-        <div className="mt-[46px]">
+        <div className="mt-[46px] short:mt-3">
           <Stage look={host} mood="smug" size={140} top={96} label={host.name}>
-            <SpeechBubble className="absolute -top-5 left-[calc(50%+35px)] w-34 max-[359px]:left-[calc(50%+14px)]">Bet you can&rsquo;t</SpeechBubble>
+            <SpeechBubble className="absolute -top-5 left-[calc(50%+35px)] w-34 max-[359px]:left-[calc(50%+14px)] short:-top-2">Bet you can&rsquo;t</SpeechBubble>
           </Stage>
         </div>
-        <h1 className="mt-[26px] text-center text-26">{question.them}</h1>
-        <div role="group" aria-label="Your guess" className="mt-[38px] flex flex-col gap-[9px]">
+        <h1 className="mt-[26px] text-center text-26 short:mt-2 short:text-22">{question.them}</h1>
+        {/* The link preview names today's question, which is for members: say why this one differs. */}
+        {roundsRunning && (
+          <p className="mx-auto mt-3 max-w-[320px] text-center text-13 font-bold text-muted short:mt-1.5">
+            Daily questions are for the group. Warm up on {host.name}&rsquo;s, then join.
+          </p>
+        )}
+        <div role="group" aria-label="Your guess" className={`flex flex-col gap-[9px] short:mt-3 short:gap-1.5 ${roundsRunning ? "mt-5" : "mt-[38px]"}`}>
           {question.options.map((option, i) => (
-            <OptionButton key={option} height={58} state={choice === i ? "picked" : "idle"} disabled={busy} onClick={() => onGuess(i)}>
+            <OptionButton key={option} data-main={i === question.options.length - 1 || undefined} height={58} state={choice === i ? "picked" : "idle"} disabled={busy} onClick={() => onGuess(i)}>
               {option}
             </OptionButton>
           ))}
         </div>
-        <p className="mt-[22px] text-center text-14 font-bold text-muted" role={busy ? "status" : undefined}>
-          {busy ? "Let's see…" : "Tap your guess. No signup, no app."}
+        <p className="mt-[22px] text-center text-14 font-bold text-muted short:mt-2" role={busy ? "status" : undefined}>
+          {busy ? "Let’s see…" : "Tap your guess. No signup, no app."}
         </p>
         {error && (
           <div className="mt-2">
@@ -169,7 +178,7 @@ export function LinkJoinScreen({
   return (
     <Screen>
       {right && <Confetti top={14} height={140} />}
-      <div className="flex flex-1 flex-col px-6 pt-[46px]">
+      <div className="flex flex-1 flex-col px-6 pt-[46px] short:pt-3">
         <Stage look={host} mood={!reveal ? "smile" : right ? "laugh" : "sad"} size={120} top={46} talking={talking} label={host.name} />
         <h1 className={`mt-3 text-center text-38 ${!reveal ? "text-30" : right ? "text-good" : "text-record"}`}>
           {!reveal ? `${host.name} saved you a seat` : right ? "Nailed it!" : "Not quite"}
@@ -177,7 +186,7 @@ export function LinkJoinScreen({
         {reveal && question && (
           <>
             {!right && <p className="mt-1 text-center text-14 font-bold text-muted">You said: {question.options[reveal.picked]}</p>}
-            <ul className="mt-[19px]">
+            <ul className="mt-[19px] short:mt-2">
               <OptionRow state="correct">
                 <span className="sr-only">{host.name} picked: </span>
                 {question.options[reveal.answer]}

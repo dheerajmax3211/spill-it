@@ -1,0 +1,185 @@
+import { devices } from "@playwright/test";
+import { checkLayout } from "./support/layout";
+import { answer, button, dialog, guessTeaser, heading, lockIn, notNow, open, options, pickBirthday, row, seatLink, settingsOf, startGroup, tab, text } from "./support/play";
+import { expect, test } from "./support/world";
+
+const IN_APP = `${devices["Pixel 7"].userAgent.replace("Pixel 7)", "Pixel 7; wv)")} WhatsApp/2.26`;
+// The longest names the app accepts, without a single place to break them.
+const LONG = { host: "Venkatanarasimharajuvari", group: "Thiruvananthapurambiryanilovers!", guest: "Wolfeschlegelsteinhausen", third: "WWWWWWWWWWWWWWWWWWWWWWWW" };
+
+test("U8 1–11: starting and joining, with the longest names, at 320 to 1440", async ({ world }) => {
+  await world.at(0, "10:00");
+  const host = await world.person(LONG.host);
+  const { page } = host;
+  await page.goto("/");
+  await expect(heading(host, /Think you know/)).toBeVisible();
+  await checkLayout(host, "01-landing");
+  await page.goto("/new");
+  await button(host, "Continue").click();
+  await expect(text(host, "Your group needs a name.")).toBeVisible();
+  await checkLayout(host, "02-create-group--errors");
+  await page.getByLabel("Your name").fill(LONG.host);
+  await page.getByLabel("Group name").fill(LONG.group);
+  await page.getByRole("checkbox").check();
+  await checkLayout(host, "02-create-group");
+  await button(host, "Continue").click();
+  await expect(options(host)).toHaveCount(4);
+  await options(host).nth(1).click();
+  await checkLayout(host, "03-first-answer");
+  await button(host, "Type it instead").click();
+  await page.getByLabel("Say why").fill("W".repeat(200));
+  await checkLayout(host, "03-first-answer--typed");
+  await page.getByLabel("Say why").fill("");
+  await button(host, "Use the mic instead").click();
+  await button(host, "Record your answer").click();
+  await expect(heading(host, "Spill it.")).toBeVisible();
+  await checkLayout(host, "04-recording");
+  await page.waitForTimeout(1200);
+  await button(host, "Stop recording").click();
+  await expect(heading(host, "Happy with that?")).toBeVisible();
+  await checkLayout(host, "05-review-recording");
+  await button(host, "Use this one").click();
+  await expect(heading(host, "Now make them sweat")).toBeVisible({ timeout: 30_000 });
+  await checkLayout(host, "06-invite");
+  await button(host, "Copy link").click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  await button(host, /and the game starts/).click();
+  await expect(heading(host, "2 more and the show starts")).toBeVisible();
+  await checkLayout(host, "07-waiting-room--one-member");
+
+  const guest = await world.person(LONG.guest, { mic: false, context: { userAgent: IN_APP } });
+  await guest.page.goto(link);
+  await expect(options(guest)).toHaveCount(4);
+  await checkLayout(guest, "08-link-guess--in-app");
+  await guessTeaser(guest, 0);
+  await button(guest, /^Join/).click();
+  await checkLayout(guest, "09-link-reveal-join--wrong");
+  await button(guest, "This is you. Tap to change.").click();
+  await checkLayout(guest, "23-edit-character");
+  await button(guest, "Save").click();
+  await guest.page.getByLabel("Add your name to join in").fill(LONG.guest);
+  await guest.page.getByRole("checkbox").check();
+  await button(guest, /^Join/).click();
+  await expect(heading(guest, "When's your birthday?")).toBeVisible();
+  await pickBirthday(guest, 31, 9);
+  await checkLayout(guest, "10-birthday--invalid");
+  await button(guest, "Skip").click();
+  await expect(heading(guest, "1 more and the show starts")).toBeVisible();
+  await checkLayout(guest, "07-waiting-room");
+  // Her phone's browser blocks the microphone.
+  await guest.page.goto("/new");
+  await guest.page.getByLabel("Group name").fill("Second");
+  await guest.page.getByRole("checkbox").check();
+  await button(guest, "Continue").click();
+  await options(guest).nth(0).click();
+  await button(guest, "Record your answer").click();
+  await expect(heading(guest, "This app is covering my ears")).toBeVisible();
+  await checkLayout(guest, "11-mic-blocked");
+  for (const path of ["privacy", "terms"]) {
+    await page.goto(`/${path}`);
+    await expect(text(host, /needs legal review/i).first()).toBeVisible();
+    await checkLayout(host, path);
+  }
+  host.expectProblem(/status of 404/);
+  await page.goto("/g/no-such-link-at-all-000000");
+  await expect(heading(host, "This link stopped working")).toBeVisible();
+  await checkLayout(host, "08-link-replaced");
+  await page.goto("/nowhere");
+  await expect(heading(host, "Nobody's on this stage")).toBeVisible();
+  await checkLayout(host, "state--not-found");
+});
+
+test("U8 12–28: a day, the story and settings, with the longest names, at 320 to 1440", async ({ world }) => {
+  test.setTimeout(420_000);
+  await world.at(0, "10:00");
+  const host = await world.person(LONG.host);
+  const guest = await world.person(LONG.guest);
+  const third = await world.person(LONG.third);
+  const group = await startGroup(host, LONG.group, { choice: 1, say: "voice" });
+  for (const who of [guest, third]) {
+    await who.page.goto(group.link);
+    const right = await guessTeaser(who, 1);
+    expect(right).toBe(true);
+    if (who === guest) await checkLayout(guest, "09-link-reveal-join");
+    await who.page.getByLabel("Add your name to join in").fill(who.name);
+    await who.page.getByRole("checkbox").check();
+    await button(who, /^Join/).click();
+    await expect(heading(who, "When's your birthday?")).toBeVisible();
+    if (who === third) {
+      const soon = world.dayMonth(9);
+      await pickBirthday(who, soon.day, soon.month);
+      await button(who, "Save").click();
+    } else await button(who, "Skip").click();
+    await who.page.waitForURL(`**/groups/${group.id}`);
+  }
+
+  await open(host, group);
+  await expect(dialog(host)).toBeVisible();
+  await checkLayout(host, "26-host-email-prompt");
+  await notNow(host);
+  await expect(heading(host, /on the spot/)).toBeVisible();
+  await checkLayout(host, "14-today-guess--banner");
+  await open(guest, group);
+  await options(guest).nth(1).click();
+  await checkLayout(guest, "12-today-spotlight");
+  await button(guest, "Type it instead").click();
+  await checkLayout(guest, "12-today-spotlight--typed");
+  await button(guest, "Use the mic instead").click();
+  await answer(guest, { choice: 1, say: "voice" });
+  await expect(heading(guest, "Saved. Now make them guess.")).toBeVisible({ timeout: 30_000 });
+  await checkLayout(guest, "13-post-question");
+  await lockIn(host, 1);
+  await expect(heading(host, /^Waiting on/)).toBeVisible();
+  await checkLayout(host, "15-today-waiting");
+  await open(third, group);
+  await lockIn(third, 1);
+  await expect(heading(third, /^Too easy/)).toBeVisible();
+  await third.page.waitForTimeout(2500); // the reveal animation
+  await checkLayout(third, "16-today-reveal");
+
+  await world.at(1, "21:00");
+  await open(host, group);
+  await expect(heading(host, /never showed up/)).toBeVisible();
+  await checkLayout(host, "17-day-skipped");
+  await tab(host, "Story").click();
+  await expect(heading(host, "The group's story")).toBeVisible();
+  await checkLayout(host, "18-story");
+  await button(host, /^Options for Wolfe/).click();
+  await checkLayout(host, "19-clip-menu");
+  await dialog(host).getByRole("button", { name: /Remove for everyone/ }).click();
+  await checkLayout(host, "28-confirm-sheet--remove-clip");
+  await dialog(host).getByRole("button", { name: "Keep it" }).click();
+  await tab(host, "Birthdays").click();
+  await expect(heading(host, "Birthdays")).toBeVisible();
+  await checkLayout(host, "20-birthdays");
+  await button(host, /switch group/).click();
+  await expect(dialog(host).getByText(/day streak/)).toBeVisible();
+  await checkLayout(host, "25-group-switcher");
+  await button(host, "Cancel").click();
+
+  await settingsOf(host, group);
+  await checkLayout(host, "22-settings");
+  await button(host, "Delete my account").click();
+  await checkLayout(host, "28-confirm-sheet");
+  await button(host, "Keep my account").click();
+  await row(host, /^Leave/).click();
+  await checkLayout(host, "28-confirm-sheet--leave");
+  await button(host, "Stay").click();
+  await row(host, "My recordings").click();
+  await expect(button(host, /^Delete recording/)).toBeVisible();
+  await checkLayout(host, "27-my-recordings");
+  await host.page.goto(`/me/account?group=${group.id}`);
+  await expect(heading(host, "Keep your seat")).toBeVisible();
+  await checkLayout(host, "26-save-account");
+  await host.page.goto(`/groups/${group.id}/settings`);
+  await expect(button(host, "Make a new group link")).toBeVisible();
+  await checkLayout(host, "24-group-settings");
+  const seat = await seatLink(host, LONG.third);
+  await host.page.goto(seat);
+  await expect(heading(host, /^This is .* seat$/)).toBeVisible();
+  await checkLayout(host, "seat--not-yours");
+  const phone = await world.person("New phone");
+  await phone.page.goto(seat);
+  await expect(heading(phone, /^Are you /)).toBeVisible();
+  await checkLayout(phone, "seat--ready");
+});

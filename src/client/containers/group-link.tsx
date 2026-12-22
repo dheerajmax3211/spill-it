@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { JoinBody, JoinResult, LinkInfo, Look, Me, MeResult, TeaserReveal } from "@/contract/api";
+import { LIMITS, type JoinBody, type JoinResult, type LinkInfo, type Look, type Me, type MeResult, type TeaserReveal } from "@/contract/api";
 import { api, toApiError } from "@/client/api";
 import { track } from "@/client/events";
 import { isInAppBrowser } from "@/client/in-app";
@@ -203,6 +203,7 @@ function Visitor({
         error={guessError}
         inApp={inApp}
         copied={copied}
+        roundsRunning={info.memberCount >= LIMITS.minMembers}
         onGuess={(choice) => void guess(choice)}
         onCopy={copyLink}
       />
