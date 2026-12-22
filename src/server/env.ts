@@ -31,7 +31,8 @@ export const env = {
   get ownerWhatsapp() {
     return (process.env.OWNER_WHATSAPP ?? "").replace(/\D/g, "");
   },
-  get giftRequestsEnabled() {
-    return process.env.GIFT_REQUEST_ENABLED === "true";
+  /** The gift button shows only when switched on and there is someone to message (B6). */
+  get giftsAvailable() {
+    return process.env.GIFT_REQUEST_ENABLED === "true" && this.ownerWhatsapp !== "";
   },
 };

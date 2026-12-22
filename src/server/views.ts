@@ -248,11 +248,10 @@ export async function story(player: Player, groupId: string, cursor: string | nu
 export async function birthdays(player: Player, groupId: string): Promise<Birthdays> {
   const group = await readGroup(player, groupId);
   const current = await members(db(), groupId);
-  const giftsOn = env.giftRequestsEnabled && env.ownerWhatsapp !== "";
   return {
     items: upcoming(current, player.id, localDate(now(), group.timezone)).map((b) => ({
       ...b,
-      canGift: giftsOn && inBirthdayWindow(b.daysAway),
+      canGift: env.giftsAvailable && inBirthdayWindow(b.daysAway),
     })),
     mine:
       player.birthDay !== null && player.birthMonth !== null ? { day: player.birthDay, month: player.birthMonth } : null,

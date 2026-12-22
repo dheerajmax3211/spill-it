@@ -60,7 +60,7 @@ export async function reminder(player: Player, groupId: string, friendId: string
 
 /** Records the request and opens a chat with the owner. The app takes no payment (B7). */
 export async function requestGift(player: Player, groupId: string, forPlayerId: string): Promise<GiftRequestResult> {
-  if (!env.giftRequestsEnabled || env.ownerWhatsapp === "") throw new ApiError("NOT_FOUND");
+  if (!env.giftsAvailable) throw new ApiError("NOT_FOUND");
   const { group, friend: f } = await friend(player, groupId, forPlayerId);
   const today = localDate(now(), group.timezone);
   if (!inBirthdayWindow(daysUntilBirthday(today, f.birthDay, f.birthMonth))) {
