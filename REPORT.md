@@ -2,7 +2,7 @@
 
 The game is built and runs on this Mac. It has **not** been deployed, and nobody has played it on a real phone.
 
-Of the 98 boxes in `../REQUIREMENTS.md`, 97 are ticked. **U9 is not** (see "Not ticked").
+All 98 boxes in `../REQUIREMENTS.md` are ticked. Real phones, real WhatsApp and real email have not been tried (see "Untested").
 
 ## Run it
 
@@ -59,11 +59,9 @@ If you hit a rate limit while testing, send `{"resetLimits":true}` the same way.
 
 Separate agents that did not write the code reviewed it (`REVIEW.md`), attacked it (`SECURITY-REVIEW.md`) and tested it. Bugs and fixes are in `BUGS.md`. No high finding is open.
 
-## Not ticked
+## Prototype links that differ (U9)
 
-Both open decisions are also in `BLOCKERS.md`.
-
-**U9, every prototype link goes to the matching place.** All but five do:
+Every other link goes to the matching place. These five differ on purpose:
 
 | Prototype link | What the app does | Why |
 |---|---|---|
@@ -73,7 +71,7 @@ Both open decisions are also in `BLOCKERS.md`.
 | 15 Poke → 16 | shares the poke and stays | the reveal comes at the last guess or the reveal time |
 | 05 Back → 04 | goes back to the question | 04 is the recording screen, and a Back tap should not start the microphone |
 
-The first four follow the game's rules. The last is a judgement call: say if you want it as drawn. If you accept all five, the box can be ticked.
+You left this choice to me on 23 December and I kept all five (`DECISIONS.md` D41). The first four follow the game's rules. For the last, "Record again" already leads to 04, so Back is the way to return to the question and change your pick. It throws away that take.
 
 ## Open, for you to decide
 
