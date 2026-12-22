@@ -28,7 +28,7 @@ export function Beam({ floor, half, topHalf = 26, strength = 0.3, className }: {
           <stop offset="1" stopColor="var(--color-accent)" stopOpacity={0.03} />
         </linearGradient>
         <radialGradient id={`${id}-pool`}>
-          <stop offset="0" stopColor="var(--color-accent)" stopOpacity={0.14} />
+          <stop offset="0" stopColor="var(--color-accent)" stopOpacity={0.07} />
           <stop offset="1" stopColor="var(--color-accent)" stopOpacity={0} />
         </radialGradient>
       </defs>

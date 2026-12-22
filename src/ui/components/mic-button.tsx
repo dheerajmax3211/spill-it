@@ -15,7 +15,7 @@ export function MicButton({ size = 96, live, disabled, onClick, label }: { size?
         onClick={onClick}
         aria-label={label}
         aria-disabled={disabled || undefined}
-        className={cx("relative flex items-center justify-center rounded-full bg-record text-onAccent transition-transform duration-150 active:scale-95", disabled && "saturate-50")}
+        className="relative flex items-center justify-center rounded-full bg-record text-onAccent transition-transform duration-150 active:scale-95"
         style={{ width: size, height: size }}
       >
         {live ? (

@@ -1,13 +1,17 @@
 const COLOURS = ["accent", "record", "good", "info", "peach"] as const;
 
-// A fixed, seeded scatter so the server and the browser draw the same confetti.
+// A fixed scatter from integer maths, so the server and the browser draw exactly the same confetti.
+const seeded = (seed: number) => {
+  let t = (seed + 0x6d2b79f5) | 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
 const PIECES = Array.from({ length: 34 }, (_, i) => {
-  const r = (n: number) => {
-    const v = Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453;
-    return v - Math.floor(v);
-  };
+  const r = (n: number) => seeded(i * 7 + n);
   return {
-    left: 3 + r(1) * 92,
+    left: Math.round(3 + r(1) * 92),
     top: r(2),
     width: r(3) > 0.5 ? 9 : 6,
     height: r(4) > 0.5 ? 16 : 12,

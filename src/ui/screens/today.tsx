@@ -1,0 +1,442 @@
+import Link from "next/link";
+import type { Look, Mood, PlayerRef, QuestionView, RoundResult } from "@/contract/api";
+import { Character } from "@/ui/characters/character";
+import { Button, ButtonLink, TextButton } from "@/ui/components/button";
+import { Confetti } from "@/ui/components/confetti";
+import { GroupFrame, type Frame } from "@/ui/components/group-frame";
+import { ChevronRight } from "@/ui/components/icons";
+import { OptionButton, OptionRow } from "@/ui/components/option";
+import { Stage } from "@/ui/components/stage";
+import { Notice } from "@/ui/components/states";
+import { VoicePlayer } from "@/ui/components/voice";
+import { listNames } from "@/ui/copy";
+import { daysLeft } from "@/ui/format";
+
+export interface Banner {
+  player: PlayerRef;
+  daysAway: number;
+  href: string;
+}
+
+/** Only ever about a friend: the server never sends someone their own. */
+export function BirthdayBanner({ player, daysAway, href }: Banner) {
+  const when = daysAway === 0 ? "is today" : `is in ${daysLeft(daysAway)}`;
+  return (
+    <Link href={href} className="flex min-h-[76px] shrink-0 items-center gap-3 rounded-card border-[1.5px] border-info bg-surface px-3 py-2">
+      <Character colour={player.colour} accessory={player.accessory} size={52} alive={false} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-15 font-bold [overflow-wrap:anywhere]">
+          {player.name}&rsquo;s birthday {when}
+        </span>
+        <span className="mt-1.5 block text-12 font-semibold text-muted">{player.name} can&rsquo;t see this</span>
+      </span>
+      <span className="text-muted">
+        <ChevronRight />
+      </span>
+    </Link>
+  );
+}
+
+/** 14. Guess what they picked. */
+export function TodayGuessScreen({
+  frame,
+  spotlight,
+  question,
+  choice,
+  opensAt,
+  guessed,
+  answered,
+  revealAt,
+  busy,
+  error,
+  banner,
+  onPick,
+  onLock,
+  onPoke,
+}: {
+  frame: Frame;
+  spotlight: PlayerRef;
+  question: QuestionView;
+  choice: number | null;
+  /** Set while guessing has not opened yet, e.g. "tomorrow at 8 am". */
+  opensAt?: string | null;
+  guessed: PlayerRef[];
+  answered: boolean;
+  revealAt: string;
+  busy?: boolean;
+  error?: string | null;
+  banner?: Banner | null;
+  onPick: (choice: number) => void;
+  onLock: () => void;
+  onPoke: () => void;
+}) {
+  const who = guessed.length ? `${listNames(guessed.map((p) => p.name))} ${guessed.length === 1 ? "has" : "have"} guessed.` : "Nobody has guessed yet.";
+  return (
+    <GroupFrame frame={frame} tab="today">
+      <div className="flex flex-1 flex-col px-6 pt-6">
+        <Stage look={spotlight} mood="smug" size={128} top={82} half={150} />
+        <h1 className="mt-3.5 text-center text-28">{spotlight.name}&rsquo;s on the spot</h1>
+        <h2 className="mx-auto mt-[17px] max-w-[300px] text-center text-19 text-muted">{question.them}</h2>
+        <div role="group" aria-label={`What did ${spotlight.name} pick?`} className="mt-[27px] flex flex-col gap-[9px]">
+          {question.options.map((option, i) => (
+            <OptionButton key={option} height={52} state={choice === i ? "picked" : "idle"} disabled={Boolean(opensAt) || busy} onClick={() => onPick(i)}>
+              {option}
+            </OptionButton>
+          ))}
+        </div>
+        <div className="mt-[16px] flex flex-col gap-2">
+          {error && <Notice>{error}</Notice>}
+          <Button onClick={onLock} disabled={choice === null || Boolean(opensAt)} busy={busy} busyLabel="Locking it…">
+            {opensAt ? `Guessing opens ${opensAt}` : "Lock it in"}
+          </Button>
+        </div>
+        <div className="mt-[18px] flex items-center gap-3">
+          {guessed.length > 0 && (
+            <ul aria-hidden="true" className="flex shrink-0">
+              {guessed.slice(0, 3).map((p, i) => (
+                <li key={p.id} className={`flex size-[38px] items-center justify-center rounded-full bg-raised ${i ? "-ml-1.5" : ""}`}>
+                  <Character colour={p.colour} accessory={p.accessory} size={32} alive={false} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="min-w-0 text-13 font-semibold text-muted">
+            {who} Reveals when everyone&rsquo;s in, or at {revealAt}.
+          </p>
+        </div>
+        {!answered && !opensAt && (
+          <TextButton className="mt-1 text-14" onClick={onPoke}>
+            {spotlight.name} hasn&rsquo;t answered yet. Poke them
+          </TextButton>
+        )}
+        {banner && (
+          <div className="mt-4">
+            <BirthdayBanner {...banner} />
+          </div>
+        )}
+        <div className="h-4 shrink-0" />
+      </div>
+    </GroupFrame>
+  );
+}
+
+export interface Waiter {
+  player: PlayerRef;
+  done: boolean;
+  isYou: boolean;
+}
+
+const DONE_MOODS: Mood[] = ["smile", "smug", "laugh"];
+
+/** 15. Waiting for the others, or for the spotlight to answer. */
+export function TodayWaitingScreen({
+  frame,
+  spotlight,
+  isSpotlight,
+  spotlightAnswered,
+  people,
+  revealAt,
+  myPick,
+  banner,
+  onPoke,
+  onPost,
+  onGuessAnswer,
+}: {
+  frame: Frame;
+  spotlight: PlayerRef;
+  isSpotlight?: boolean;
+  spotlightAnswered: boolean;
+  /** Everyone expected to guess, in joining order. */
+  people: Waiter[];
+  revealAt: string;
+  myPick?: string | null;
+  banner?: Banner | null;
+  /** Poke the missing person or people. */
+  onPoke: () => void;
+  /** The spotlight's way back to the question post. */
+  onPost?: () => void;
+  onGuessAnswer?: () => void;
+}) {
+  const missing = people.filter((p) => !p.done);
+  const onlyOne = missing.length === 1 ? missing[0]!.player.name : null;
+  const forSpotlight = !spotlightAnswered && !isSpotlight;
+  const title = forSpotlight
+    ? `Waiting on ${spotlight.name}`
+    : onlyOne
+      ? `Waiting on ${onlyOne}`
+      : missing.length
+        ? `Waiting on ${missing.length} of them`
+        : "Everyone's in";
+  const sub = forSpotlight
+    ? `${spotlight.name} hasn't answered yet. It reveals at ${revealAt}.`
+    : onlyOne
+      ? `It reveals the second ${onlyOne} guesses. Or at ${revealAt}.`
+      : missing.length
+        ? `It reveals when everyone's in. Or at ${revealAt}.`
+        : `It reveals at ${revealAt}.`;
+  const pokeName = forSpotlight ? spotlight.name : onlyOne;
+  let doneIndex = 0;
+  return (
+    <GroupFrame frame={frame} tab="today">
+      <div className="flex flex-1 flex-col px-6 pt-[30px] text-center">
+        <Stage look={spotlight} mood="think" size={120} top={88} half={140} />
+        <h1 className="mt-3.5 text-34">{title}</h1>
+        <p className="mx-auto mt-[17px] max-w-[330px] text-15 font-semibold text-muted">{sub}</p>
+        <ul aria-label="Who has guessed" className="mt-5 grid min-h-[136px] shrink-0 grid-cols-4 gap-y-3 rounded-[24px] border-[1.5px] border-line bg-surface px-1.5 py-3">
+          {people.map(({ player, done, isYou }) => (
+            <li key={player.id} className="flex min-w-0 flex-col items-center">
+              <Character colour={player.colour} accessory={player.accessory} mood={done ? DONE_MOODS[doneIndex++ % 3] : "sleep"} size={54} alive={false} />
+              <span className="mt-1.5 max-w-full px-0.5 text-13 font-bold [overflow-wrap:anywhere]">{isYou ? "You" : player.name}</span>
+              <span className={`text-12 font-bold ${done ? "text-good" : "text-muted"}`}>{done ? "In" : "Snoozing"}</span>
+            </li>
+          ))}
+        </ul>
+        {myPick && <p className="mt-3 text-14 font-bold text-muted">You said: {myPick}</p>}
+        <div className="mt-8 flex flex-col gap-[11px]">
+          {onGuessAnswer && <Button onClick={onGuessAnswer}>Make your guess</Button>}
+          {(forSpotlight || missing.length > 0) && (
+            <Button kind="good" onClick={onPoke}>
+              {pokeName ? `Poke ${pokeName} on WhatsApp` : "Poke them on WhatsApp"}
+            </Button>
+          )}
+          {onPost && (
+            <Button kind="secondary" onClick={onPost}>
+              Post the question again
+            </Button>
+          )}
+        </div>
+        {banner && (
+          <div className="mt-auto pt-10 text-left">
+            <BirthdayBanner {...banner} />
+          </div>
+        )}
+        <div className="h-[90px] max-h-[90px] shrink" />
+      </div>
+    </GroupFrame>
+  );
+}
+
+export interface NextUp {
+  player: PlayerRef;
+  isYou: boolean;
+  /** "Tomorrow", "Today" or a day name. */
+  when: string;
+}
+
+function NextChip({ next }: { next: NextUp | null }) {
+  return (
+    <div className="flex min-h-14 shrink-0 items-center gap-3.5 rounded-button border-[1.5px] border-accent bg-surface px-3 py-2 text-left">
+      {next && <Character colour={next.player.colour} accessory={next.player.accessory} mood="shock" size={40} alive={false} />}
+      <p className="min-w-0 text-15 font-bold text-accent">
+        {next ? `${next.when}: ${next.isYou ? "you're" : `${next.player.name} is`} on the spot` : "The show pauses until there are 3 of you."}
+      </p>
+    </div>
+  );
+}
+
+export function revealHeadline(result: RoundResult, isSpotlight: boolean): string {
+  const right = result.guesses.filter((g) => g.correct).length;
+  if (result.guesses.length === 0) return isSpotlight ? "Nobody guessed you!" : "Nobody guessed!";
+  if (right === 0) return "Nobody saw that coming!";
+  if (right === result.guesses.length && right > 1) return isSpotlight ? "They've got your number" : `Too easy, ${result.spotlight.name}!`;
+  return isSpotlight ? "Your pick is out!" : `${result.spotlight.name}'s pick is in!`;
+}
+
+function Chips({ looks, highlight }: { looks: { id: string; name: string; look: Look; mood: Mood }[]; highlight: boolean }) {
+  return (
+    <span className="flex shrink-0 flex-row-reverse flex-wrap justify-start">
+      {looks.map(({ id, name, look, mood }, i) => (
+        <span key={id} className="reveal-hop -ml-1 inline-block" style={{ "--hop": i } as React.CSSProperties}>
+          <span className={highlight ? "flex size-[42px] items-center justify-center rounded-full bg-bg" : "flex"}>
+            <Character colour={look.colour} accessory={look.accessory} mood={mood} size={highlight ? 38 : 30} alive={false} label={`${name} guessed this`} />
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** 16. The reveal: the one big moment, then post it. */
+export function RevealScreen({
+  frame,
+  result,
+  isSpotlight,
+  meId,
+  next,
+  talking,
+  animate = true,
+  banner,
+  demoProgress,
+  error,
+  onTalking,
+  onPost,
+  onStale,
+  onContinue,
+  continueLabel,
+}: {
+  frame: Frame;
+  result: RoundResult;
+  isSpotlight: boolean;
+  meId: string;
+  next: NextUp | null;
+  talking?: boolean;
+  animate?: boolean;
+  banner?: Banner | null;
+  demoProgress?: number;
+  error?: string | null;
+  onTalking?: (talking: boolean) => void;
+  onPost: () => void;
+  onStale?: () => void;
+  onContinue?: () => void;
+  continueLabel?: string;
+}) {
+  const answer = result.answer ?? 0;
+  const order = [answer, ...result.question.options.map((_, i) => i).filter((i) => i !== answer)];
+  const right = result.guesses.filter((g) => g.correct);
+  const name = isSpotlight ? "You" : result.spotlight.name;
+  return (
+    <GroupFrame frame={frame} tab="today">
+      <div className={`flex flex-1 flex-col px-6 pt-2 text-center ${animate ? "reveal" : ""}`}>
+        <Confetti top={62} height={86} delayMs={animate ? 700 : 0} />
+        <Stage look={result.spotlight} mood="laugh" size={104} top={66} half={125} talking={talking} />
+        <h1 className="mt-1 text-28">{revealHeadline(result, isSpotlight)}</h1>
+        <ul aria-label="Options and who picked them" className="mt-4 flex flex-col gap-[7px] text-left">
+          {order.map((index) => {
+            const here = result.guesses.filter((g) => g.choice === index);
+            const correct = index === answer;
+            return (
+              <OptionRow
+                key={index}
+                state={correct ? "correct" : "faded"}
+                height={correct ? 54 : 40}
+                className={correct ? "reveal-answer mb-[7px]" : "py-0!"}
+                aside={
+                  here.length > 0 && (
+                    <Chips
+                      highlight={correct}
+                      looks={here.map((g) => ({ id: g.player.id, name: g.player.id === meId ? "You" : g.player.name, look: g.player, mood: correct ? "laugh" : "sad" }))}
+                    />
+                  )
+                }
+              >
+                {correct && <span className="sr-only">Right answer, {name} picked: </span>}
+                {result.question.options[index]}
+              </OptionRow>
+            );
+          })}
+        </ul>
+        {result.hidden ? (
+          <p className="mt-1.5 rounded-card border-[1.5px] border-line bg-surface px-4 py-4 text-14 font-bold text-muted">You reported this clip, so it&rsquo;s hidden from you.</p>
+        ) : result.removed ? (
+          <p className="mt-1.5 rounded-card border-[1.5px] border-line bg-surface px-4 py-4 text-14 font-bold text-muted">Removed. That recording is gone for good.</p>
+        ) : result.audio ? (
+          <VoicePlayer
+            className="mt-1.5 text-left"
+            src={result.audio.url}
+            durationMs={result.audio.durationMs}
+            label={result.question.options[answer] ?? ""}
+            name={isSpotlight ? "your answer" : result.spotlight.name}
+            onPlayingChange={onTalking}
+            onStale={onStale}
+            demoProgress={demoProgress}
+          />
+        ) : result.text ? (
+          <p className="mt-1.5 rounded-card bg-paper px-4.5 py-4 text-16 font-bold text-onAccent [overflow-wrap:anywhere]">&ldquo;{result.text}&rdquo;</p>
+        ) : null}
+        <p className="mt-3.5 flex flex-wrap justify-center gap-x-4 text-13 font-bold text-good">
+          {right.length === 0 ? (
+            <span className="text-muted">No points this time. {isSpotlight ? "You stay" : `${result.spotlight.name} stays`} a mystery.</span>
+          ) : (
+            right.map((g) => (
+              <span key={g.player.id}>
+                {g.player.id === meId ? "You" : g.player.name} +1 ({g.total} total)
+              </span>
+            ))
+          )}
+        </p>
+        <div className="mt-2.5 flex flex-col gap-2">
+          {error && <Notice>{error}</Notice>}
+          <Button kind="good" onClick={onPost}>
+            Post the reveal to your group
+          </Button>
+        </div>
+        <p role="status" className="mt-1 text-13 font-bold text-muted">
+          {result.postedBy ? `${result.postedBy.id === meId ? "You" : result.postedBy.name} posted it` : "Not posted yet. Be the one."}
+        </p>
+        <div className="mt-[18px]">
+          <NextChip next={next} />
+        </div>
+        {onContinue && (
+          <Button className="mt-4" onClick={onContinue}>
+            {continueLabel}
+          </Button>
+        )}
+        {banner && (
+          <div className="mt-4 text-left">
+            <BirthdayBanner {...banner} />
+          </div>
+        )}
+        <div className="h-4 shrink-0" />
+      </div>
+    </GroupFrame>
+  );
+}
+
+/** 17. The spotlight never answered. Teasing, never guilt. */
+export function DaySkippedScreen({
+  frame,
+  spotlight,
+  isSpotlight,
+  streak,
+  next,
+  banner,
+  onTease,
+  onContinue,
+  continueLabel,
+}: {
+  frame: Frame;
+  spotlight: PlayerRef;
+  isSpotlight: boolean;
+  streak: number;
+  next: NextUp | null;
+  banner?: Banner | null;
+  onTease: () => void;
+  onContinue?: () => void;
+  continueLabel?: string;
+}) {
+  const storyHref = `/groups/${frame.groupId}/story`;
+  return (
+    <GroupFrame frame={frame} tab="today">
+      <div className="flex flex-1 flex-col px-6 pt-16 text-center">
+        <Stage look={spotlight} mood="sleep" size={160} top={122}>
+          <span aria-hidden="true" className="absolute -top-3 left-[calc(50%+55px)] whitespace-nowrap font-display text-28 font-extrabold text-info">
+            z z z
+          </span>
+        </Stage>
+        <h1 className="mx-auto mt-[30px] max-w-[280px] text-34">{isSpotlight ? "You never showed up" : `${spotlight.name} never showed up`}</h1>
+        <p className="mx-auto mt-[22px] max-w-[310px] text-15 font-semibold text-muted">
+          {streak > 0 ? "No points today. Your streak survives because enough of you played." : "No points today, and the streak starts over. Fresh stage next round."}
+        </p>
+        <div className="mt-[52px]">
+          <NextChip next={next} />
+        </div>
+        <div className="mt-11 flex flex-col gap-[11px] pb-6">
+          {onContinue && <Button onClick={onContinue}>{continueLabel}</Button>}
+          {!isSpotlight && (
+            <Button kind="good" onClick={onTease}>
+              Tease {spotlight.name}
+            </Button>
+          )}
+          <ButtonLink href={storyHref} kind="secondary">
+            Open your story
+          </ButtonLink>
+        </div>
+        {banner && (
+          <div className="pb-4 text-left">
+            <BirthdayBanner {...banner} />
+          </div>
+        )}
+      </div>
+    </GroupFrame>
+  );
+}
