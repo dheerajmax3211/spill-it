@@ -6,7 +6,7 @@ By an agent that wrote none of the code. "Proved" means reproduced against a run
 
 Re-checked by reading the code changes since `00af71c` and looking at all 95 screens in `proof/screens` at 8 sizes. No tests were run in this pass, because qa was using the shared database, so fixes marked "read" were not replayed against a server. The findings below are kept as first written; line numbers in them are from before the fixes.
 
-**Open, high: none. Open, medium: one.** M4 waits for the owner. M8, found in this pass, is fixed.
+**Open, high: none. Open, medium: none.** M4 was closed on 23 December by the owner, who chose to keep everyone in the rotation (`DECISIONS.md` D40). No code changed, so the reviewer did not look at it again. M8, found in this pass, is fixed. Lines further down that call M4 open were written before that decision.
 
 **Update, code at `2ce39a1`:** M8 and N1 to N3 were fixed in `a68b240` and checked again on a dev server without a database: `/new` itself, and 12 gallery screens, the six new ones included, at 320x640, 360x640, 375x667, 390x664, 360x740 and 390x844. Accessibility checks (axe) on 16 screens at 3 sizes found nothing.
 
@@ -19,7 +19,7 @@ Re-checked by reading the code changes since `00af71c` and looking at all 95 scr
 | M1 | Fixed (read) | The duplicate's hosting, rounds, recordings and guesses move. One that has really played is refused, not destroyed. Left, low: that person cannot get the old seat back |
 | M2 | Fixed (read, screens) | The author can delete a typed answer: "Delete my answer" |
 | M3 | Fixed (read, screens) | Removing someone replaces the group link, says so first, then offers the new link |
-| M4 | **Open** | Owner's decision; the code follows DESIGN §4 |
+| M4 | Accepted by the owner | Keep everyone in (D40). The code follows DESIGN §4 |
 | M5 | Fixed (read) | Unused recordings go after an hour, at the next upload |
 | M6 | Fixed (read) | The seed switches off questions that are not in the file |
 | M7 | Fixed (read) | One query each per page, and one signing call |

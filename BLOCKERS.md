@@ -1,11 +1,6 @@
 # Blocked on the owner (22 December 2026)
 
-Both would change `DESIGN.md` or the prototype, so they were not decided while building.
-
-## B1. Idle players still get the spotlight (reviewer finding M4, medium)
-- **Now:** everyone rotates, as `DESIGN.md` §4 says. With 2 active and 2 idle members, 2 of every 4 days were skipped.
-- **Decide:** skip players who have stopped playing, or keep everyone in.
-- **If skipping:** change `DESIGN.md` §4, `src/core/rotation.ts` and `src/server/settle.ts`, tests first.
+B1 was decided on 23 December (keep everyone in, `DECISIONS.md` D40) and is closed. B2 is still open.
 
 ## B2. Requirement U9, five prototype links differ
 - **Links:** 06 → 05 and 13 → 12 (the pick is final once saved), 07 → 14 and 15 → 16 (those screens do not exist

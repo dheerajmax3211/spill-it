@@ -100,7 +100,7 @@ Every bug found while building version one, with the commit that fixed it and th
 
 | Item | Found by | Status |
 |---|---|---|
-| People who stopped playing still get the spotlight | review M4 | Follows DESIGN §4. The owner's decision |
+| People who stopped playing still get the spotlight | review M4 | Accepted: the owner chose to keep everyone in (D40) |
 | A group can lose its first answer for good | review L3 | Accepted: DESIGN allows it |
 | Moving out of a chat app's browser counts one person twice | review L4 | Accepted, noted in `funnel.sql` (`570236b`) |
 | Rate limits trust the caller's headers unless the host overwrites them | SEC-S11 | Accepted, explained in `DEPLOY.md` |

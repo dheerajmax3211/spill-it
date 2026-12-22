@@ -77,9 +77,10 @@ The first four follow the game's rules. The last is a judgement call: say if you
 
 ## Open, for you to decide
 
-1. **People who stop playing still get the spotlight** (reviewer's M4, medium, the one medium finding left). The rules say everyone rotates. In the reviewer's test with 2 active and 2 idle members, 2 of every 4 days were skipped. This is likely to hurt real groups; skipping idle members is a small change, but it changes `DESIGN.md`.
-2. **Removing the next person on the spot before their day opens ends the streak.** Nobody could play that round, so the rules give 0.
-3. **A player with several groups and no email** can get back only one group per browser with seat links.
+1. **Removing the next person on the spot before their day opens ends the streak.** Nobody could play that round, so the rules give 0.
+2. **A player with several groups and no email** can get back only one group per browser with seat links.
+
+Decided on 23 December: people who stop playing **stay in the spotlight rotation** (reviewer's M4, `DECISIONS.md` D40). In the reviewer's test with 2 active and 2 idle members, 2 of every 4 days were skipped, so watch for that in real groups.
 
 ## Known small problems
 
