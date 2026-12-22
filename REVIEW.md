@@ -2,6 +2,63 @@
 
 By an agent that wrote none of the code. "Proved" means reproduced against a running server; "read" means found by reading only.
 
+## Status after the fixes (22 December, code at `364776e`)
+
+Re-checked by reading the code changes since `00af71c` and looking at all 95 screens in `proof/screens` at 8 sizes. No tests were run in this pass, because qa was using the shared database, so fixes marked "read" were not replayed against a server. The findings below are kept as first written; line numbers in them are from before the fixes.
+
+**Open, high: none. Open, medium: two.** M8 (new, below) needs a fix. M4 waits for the owner.
+
+| Item | Status | What was seen |
+|---|---|---|
+| H1 | Fixed (read) | A claimer who takes a seat from someone with other groups or an email gets a new player for this group only |
+| H2 | Fixed (read, screens) | A browser with its own seat elsewhere is refused; the screen asks "Are you Priya?" and warns before replacing a second seat |
+| M1 | Fixed (read) | The duplicate's hosting, rounds, recordings and guesses move. One that has really played is refused, not destroyed. Left, low: that person cannot get the old seat back |
+| M2 | Fixed (read, screens) | The author can delete a typed answer: "Delete my answer" |
+| M3 | Fixed (read, screens) | Removing someone replaces the group link, says so first, then offers the new link |
+| M4 | **Open** | Owner's decision; the code follows DESIGN §4 |
+| M5 | Fixed (read) | Unused recordings go after an hour, at the next upload |
+| M6 | Fixed (read) | The seed switches off questions that are not in the file |
+| M7 | Fixed (read) | One query each per page, and one signing call |
+| L1, L2, L5 | Fixed (read) | Alarm at 09:00; banner on the day itself; timezone must start with a letter |
+| L3 | Open, low | Allowed by DESIGN |
+| L4 | Noted | The limit is explained in `funnel.sql` |
+| S1 | Fixed (read, screens) | A reveal already watched is skipped once the next round opens; otherwise "See today's" comes first and stays in view |
+| S2 | Fixed (screens) | Lock it in, the mic and Post are in view at 360x640, 375x667 and 390x664. Left, low: see N1. The fix also caused M8 |
+| S3 | Fixed (read) | Each change of state starts at the top |
+| S4 | Fixed (screens) | The question is under the reveal heading; the shared card carries it too (D33) |
+| S5, S6, S7 | Fixed (screens) | Warm-up line on 08; names whole at 320 and 360; "Already playing? Sign in" on landing |
+| S8 | Accepted, low | Daily post keeps DESIGN §5 wording (D35) |
+| S9 | Fixed, low leftover | Bank questions and long names in the gallery. 19 still says "A free Sunday with no plans" |
+| S10, S11, S12, S13, S14 | Fixed (read, screens) | |
+| S15 | Fixed, low leftover | Questions and screens are curly. A few server messages ("That recording can't be used") are still straight |
+
+### New, medium
+
+**M8. On a short phone, "Continue" on the first form does nothing and does not say why.** Proved on `/new`. `src/ui/screens/create-group.tsx` (`Dock`), `src/client/containers/new-group.tsx`
+"Continue" now stays in view, but the 18+ box is further down. With both names filled in and the box not ticked, a tap sends nothing, does not scroll and leaves the focus on the button.
+
+| Page size | Button top | 18+ box | Error text |
+|---|---|---|---|
+| 360x640 | 581 px | 637 px, hidden | 689 px, hidden |
+| 390x664 | 605 px | 637 px, hidden | 689 px, hidden |
+| 375x667 | 608 px | 637 px, hidden | 689 px, hidden |
+| 360x740 | 681 px | 637 px, in view | 689 px, hidden |
+| 390x844 | 769 px | in view | in view |
+
+This is the first step for every host, and the box always starts empty, so a new host on these phones is likely to meet it.
+*Fix:* move the box inside the dock, just above "Continue". Or, when the check fails, scroll to the first field with an error and focus it. Test at 390x664 with only the box unticked.
+
+### New, low
+
+- **N1. Typing an answer on 12 hides "Save".** `12-today-spotlight--typed` at 320, 360x640, 375x667 and 390x664. It is behind the tab bar until you scroll. Dock it as on the other screens.
+- **N2. "Pick one of the four first." is half behind the tab bar** on `12-today-spotlight--no-pick` at 320 and 390x844.
+- **N3. A form error prints over the accessories** on `02-create-group--errors` ("Too many groups from here for now") on short screens. Give the dock a solid background when it holds a message.
+- **N4. Reworded questions need a reseed.** The curly-quote edit changed the text the seed matches on. A database that is already seeded keeps the old wording until `scripts/seed.mjs` runs; after that a group could see a reworded question again within 180 days. A new database is not affected.
+
+### Requirements
+
+U1, U4, U5, U11, B2, B4 and X12 can be ticked. U1 is about screens being built, shot and compared, which they are; M8 is a behaviour bug to fix separately. B2's 29 February rule and B4's window were checked by reading the code and its test cases, not by running them. X12 asks only for the pages and their mark; the legal review itself is still to do.
+
 ## 1. Question bank
 
 All 242 read. Two removed (a plan too pricey for someone; childhood punishments), 18 reworded for grammar with a name, tense, or options that did not answer the question. 240 left, every category has 29 to 31.
