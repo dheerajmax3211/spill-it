@@ -1,6 +1,6 @@
 # Security review
 
-Independent attack on a production build (`next build`, `next start` on port 3300, Next 16.5.3) with the local Supabase, 2026-12-22. The application code was not changed.
+Independent attack on a production build (`next build`, `next start` on port 3300, Next 16.5.3) with the local Supabase, 2026-12-22. The build was of commit `8ba62c7`. `f73b12c` and `7e55603` landed later and were not attacked; neither touches the code behind a finding, except that `removeMember` (S7) now skips a round differently. Line numbers are as of `7e55603`. The application code was not changed.
 
 **Result: 2 high, 3 medium, 7 low.** Both high findings come from seat links. The direct attacks on X1, X2, X3, X5, O9 and B5 failed. X4 holds against the API, database and storage directly, but S1 gets round it. O14 works as written, but its scope is unsafe (S1, S2).
 
@@ -34,7 +34,7 @@ The browser's existing player is assumed to be a duplicate. The check covers onl
 **Fix:** never merge memberships of other groups. Treat a player as a duplicate only if they have no other group, no email, no answers and no finished guesses; otherwise refuse with `ALREADY_MEMBER` and leave the link unused. Ask for confirmation, naming the seat being taken and the one being removed.
 
 ### S3 (medium): a removed member can walk straight back in
-**Where:** `src/server/host.ts:44` (`removeFromGroup`), `src/server/membership.ts:11` (`addMember`).
+**Where:** `src/server/host.ts:44` (`removeFromGroup`), `src/server/membership.ts:10` (`addMember`).
 
 Removal keeps the invite link, which the removed person has. `POST /api/g/:token/join` returned 200 and the full story was readable again. This undoes R21.
 
@@ -48,7 +48,7 @@ Upload a 19-second clip, call `complete`, and 120 ms later `DELETE /api/media/:i
 **Fix:** if the final `update … where deleted_at is null` changes no row, delete the clip and return 404.
 
 ### S5 (medium): an upload URL still works after the recording is deleted
-**Where:** `src/server/storage.ts:12` (`signedUploadUrl`), `src/server/media.ts:21-37`.
+**Where:** `src/server/storage.ts:13` (`signedUploadUrl`), `src/server/media.ts:21-37`.
 
 The same URL accepted a file again after `complete` and after `DELETE /api/media/:id`. That file was still there after the account was deleted. Only the URL's holder can do it, and nobody can read the file through the app, but it is stored for good and escapes the upload count.
 
@@ -62,7 +62,7 @@ Two seats ask to add the same address, the attacker's second. The victim types t
 **Fix:** for `email_change`, compare the user id before and after; if it changed, restore the previous session and show an error.
 
 ### S7 (low): a seat link outlives the host who made it
-**Where:** `src/server/membership.ts:31-54` (`removeMember`), `seat_links` table.
+**Where:** `src/server/membership.ts:30-45` (`removeMember`), `seat_links` table.
 
 A host makes a link, leaves, then claims it from a new browser: 200, and the group is readable. **Fix:** delete the group's unused seat links whenever the host changes.
 
