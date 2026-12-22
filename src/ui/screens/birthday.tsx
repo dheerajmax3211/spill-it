@@ -79,7 +79,7 @@ export function BirthdayScreen({
           <BackBar onBack={onBack} />
         </div>
       )}
-      <div className="flex flex-1 flex-col px-6 pt-d96 text-center short:pt-d56">
+      <div className="flex flex-1 flex-col px-6 pt-d96 text-center short:pt-d56 tiny:pt-4">
         <Stage look={look} mood="laugh" size={150} top={96} />
         <h1 className="mx-auto mt-d26 max-w-title text-34 short:mt-2 short:text-27">When&rsquo;s your birthday?</h1>
         <p className="mx-auto mt-d20 max-w-copy text-15 font-semibold text-muted short:mt-2">So your friends can surprise you. Day and month only, no year.</p>

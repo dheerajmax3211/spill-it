@@ -273,6 +273,7 @@ export function RevealScreen({
   demoProgress,
   error,
   preparing,
+  sending,
   justPosted,
   onTalking,
   onPost,
@@ -292,6 +293,8 @@ export function RevealScreen({
   error?: string | null;
   /** The result card is still downloading. */
   preparing?: boolean;
+  /** Tapped, and not yet back from the share sheet and the server. */
+  sending?: boolean;
   /** Just sent from here: who posted is brought into view before the screen moves on. */
   justPosted?: boolean;
   onTalking?: (talking: boolean) => void;
@@ -381,7 +384,7 @@ export function RevealScreen({
           const actions = (
             <>
               {error && <Notice>{error}</Notice>}
-              <Button data-main={onContinue ? undefined : true} kind="good" onClick={onPost} busy={preparing} busyLabel="Making your card…" disabled={justPosted}>
+              <Button data-main={onContinue ? undefined : true} kind="good" onClick={onPost} busy={preparing || sending} busyLabel={sending ? "Posting…" : "Making your card…"} disabled={justPosted}>
                 Post the reveal to your group
               </Button>
             </>

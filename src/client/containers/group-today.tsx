@@ -435,6 +435,8 @@ function Reveal({
   const revealed = result.outcome === "revealed";
   const [fresh] = useState(() => store.get(`animated.${group.id}`) !== result.roundId);
   const [talking, setTalking] = useState(false);
+  /** From the tap until the server has answered, so that a second tap cannot open a second share. */
+  const [sending, setSending] = useState(false);
   /** Sent from this screen: it says who posted for a moment, then the story (16 → 18). */
   const [posted, setPosted] = useState(false);
   useMoveOn(posted, () => router.push(`/groups/${group.id}/story`));
@@ -504,10 +506,12 @@ function Reveal({
       animate={fresh}
       banner={banner}
       preparing={card === undefined}
+      sending={sending}
       justPosted={posted}
       onTalking={setTalking}
       onStale={() => void reload()}
-      onPost={() =>
+      onPost={() => {
+        setSending(true);
         void post(
           revealPost({
             spotlight: result.spotlight.name,
@@ -517,8 +521,10 @@ function Reveal({
             next: nextPost,
             link,
           }),
-        ).then(setPosted)
-      }
+        )
+          .then(setPosted)
+          .finally(() => setSending(false));
+      }}
       onContinue={onContinue}
       continueLabel={continueLabel}
     />

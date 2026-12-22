@@ -76,6 +76,8 @@
 @custom-variant short (@media (max-height: 760px));
 /* Shorter than the screens were drawn: for the few that are full at 844px. */
 @custom-variant under-844 (@media (max-height: 843px));
+/* The smallest phones (320x568): the last squeeze, so that nothing to act on starts under a bar. */
+@custom-variant tiny (@media (max-height: 600px));
 
 :root {
   /* The tab bar's height, for anything pinned above it. */

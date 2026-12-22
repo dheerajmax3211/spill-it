@@ -11,7 +11,7 @@ const STATE: Record<OptionState, string> = {
   faded: "bg-bg text-muted border-hair border-line [--edge:var(--color-edge)]",
 };
 
-const base = "mb-lip flex w-full shrink-0 items-center justify-between gap-2 rounded-option px-d20 py-d6 text-left text-17 font-bold leading-snug";
+const base = "mb-lip flex w-full shrink-0 items-center justify-between gap-2 rounded-option px-d20 py-d6 text-left text-17 font-bold leading-snug tiny:px-3 tiny:py-1 tiny:text-15";
 const resting = "shadow-[0_var(--spacing-lip)_0_var(--edge)]";
 
 export function OptionButton({

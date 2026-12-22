@@ -35,6 +35,15 @@
       "360x640": []
     }
   },
+  "02-create-group--edit": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
   "02-create-group--errors": {
     "layout": {},
     "console": [],

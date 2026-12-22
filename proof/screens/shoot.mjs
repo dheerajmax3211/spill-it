@@ -27,6 +27,7 @@ const SIZES = {
   "375x667": [375, 667],
   "390x664": [390, 664],
   "390x780": [390, 780],
+  "320x568": [320, 568],
 };
 const sizes = arg("sizes") ?? Object.keys(SIZES);
 
@@ -95,8 +96,11 @@ const hiddenActions = () => {
   // it must not sit behind a button dock or the tab bar.
   const bars = [...root.querySelectorAll(".sticky, nav")];
   const typed = [...root.querySelectorAll("textarea")].map((e) => [e.parentElement, "text box"]);
-  const other = [...root.querySelectorAll("button")].filter((e) => e.textContent.trim() === "Use the mic instead").map((e) => [e, "way back to the mic"]);
-  for (const [el, what] of [...typed, ...other]) {
+  const buttons = (words) => [...root.querySelectorAll("button")].filter((e) => e.textContent.trim() === words);
+  const other = buttons("Use the mic instead").map((e) => [e, "way back to the mic"]);
+  // With the mic: its hint and "Type it instead", which share a box.
+  const spoken = buttons("Type it instead").map((e) => [e.parentElement, "mic hint or \"Type it instead\""]);
+  for (const [el, what] of [...typed, ...other, ...spoken]) {
     if (bars.some((bar) => !bar.contains(el) && meet(el.getBoundingClientRect(), bar.getBoundingClientRect()))) problems.push(`${what} behind a docked bar`);
   }
   return [...new Set(problems)];

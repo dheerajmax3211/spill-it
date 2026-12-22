@@ -4,6 +4,7 @@ export const SCREEN_IDS = [
   "01-landing--offline",
   "01-landing--error",
   "02-create-group",
+  "02-create-group--edit",
   "02-create-group--errors",
   "02-create-group--adult",
   "02-create-group--refused",

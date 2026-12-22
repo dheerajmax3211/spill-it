@@ -420,3 +420,32 @@ test("U9 row 3: 16 stays put when the share is closed without sending", async ({
   await expect(button(riya, "Post the reveal to your group")).toBeEnabled();
   expect(new URL(riya.page.url()).pathname).toBe(`/groups/${group.id}`);
 });
+
+test("U9 row 3: 16 cannot be tapped a second time while a sent post is still being recorded", async ({ world }) => {
+  await world.at(0, "10:00");
+  const people = [];
+  for (const name of ["Priya", "Arjun", "Riya"]) people.push(await world.person(name));
+  const [priya, arjun, riya] = people as [Person, Person, Person];
+  const group = await groupOf(people, "College idiots");
+  await open(arjun, group);
+  await answer(arjun, { choice: 1, say: "text", text: "Yes" });
+  await lockIn(priya, 1);
+  await expect(heading(priya, "Waiting on Riya")).toBeVisible();
+  await lockIn(riya, 1);
+  await expect(heading(riya, "Too easy, Arjun!")).toBeVisible();
+  await riya.page.waitForLoadState("networkidle");
+  // A slow connection: the server does not answer until the test says so.
+  let answerNow = () => {};
+  const held = new Promise<void>((resolve) => (answerNow = resolve));
+  await riya.context.route("**/api/rounds/*/posted", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await button(riya, "Post the reveal to your group").click();
+  await expect.poll(() => riya.shares.length).toBe(1); // the sheet has closed; the server has not answered
+  await expect(button(riya, "Posting…")).toBeDisabled();
+  answerNow();
+  await expect(text(riya, "You posted it")).toBeVisible();
+  await riya.page.waitForURL("**/story");
+  expect(riya.shares).toHaveLength(1);
+});

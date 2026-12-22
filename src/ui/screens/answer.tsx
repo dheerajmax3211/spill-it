@@ -32,7 +32,7 @@ export interface PickProps {
 }
 
 const Copied = ({ notice, className }: { notice: string; className: string }) => (
-  <p role="status" className={cx("rounded-card border-hair border-good bg-surface px-4 py-3 text-center text-14 font-bold text-good short:py-2", className)}>
+  <p role="status" className={cx("rounded-card border-hair border-good bg-surface px-4 py-3 text-center text-14 font-bold text-good short:py-2 tiny:py-1", className)}>
     {notice}
   </p>
 );
@@ -64,7 +64,7 @@ function TypedAnswer({ tabs, choice, text, busy, error, onText, onSaveText, onTy
     >
       <TextBox
         // Above the tab bar there is less room: a smaller box, and the way back to the mic beside its label.
-        className={tabs ? "mt-1 [&_textarea]:h-16 [&_textarea]:py-2" : "mt-4"}
+        className={tabs ? "mt-1 [&_textarea]:h-16 [&_textarea]:py-2 tiny:[&_textarea]:h-12 tiny:[&_textarea]:py-1" : "mt-4 tiny:mt-1 tiny:[&_textarea]:h-16 tiny:[&_textarea]:py-2"}
         label="Say why"
         action={
           tabs && (
@@ -120,8 +120,8 @@ export function FirstAnswerScreen({ onBack, ...given }: PickProps & { onBack?: (
       <div ref={ref} className="flex flex-1 flex-col px-6 pt-d20 short:pt-1">
         {props.notice && <Copied notice={props.notice} className="mb-3 short:mb-1" />}
         <h1 className="text-center text-27 short:text-22">{props.question.you}</h1>
-        <div className="mt-d28 short:mt-3">
-          <Options question={props.question} choice={props.choice} onPick={props.onPick} height={54} gap="gap-d7" />
+        <div className="mt-d28 short:mt-3 tiny:mt-2">
+          <Options question={props.question} choice={props.choice} onPick={props.onPick} height={54} gap="gap-d7 tiny:gap-1" />
         </div>
         <p className="mx-auto mt-2 max-w-wave text-center text-14 font-bold text-muted short:mt-1 short:text-13">Now say why. Anyone with your group link can guess and hear this one.</p>
         {props.typing ? (
@@ -156,30 +156,31 @@ export function SpotlightPickScreen({ frame, look, canSwap, swapping, onSwap, ..
          * The screen is full. The copied-link notice takes the character's place; typing, the box has to
          * clear Save, so below the drawn height the character makes way, and on a short screen the title too.
          */}
-        {props.notice && <Copied notice={props.notice} className="mb-2" />}
-        <Stage look={look} mood="shock" size={112} top={66} half={140} className={props.notice ? "hidden" : props.typing ? "under-844:hidden" : undefined} />
+        {props.notice && <Copied notice={props.notice} className="mb-2 tiny:mb-1" />}
+        <Stage look={look} mood="shock" size={112} top={66} half={140} className={props.notice ? "hidden" : props.typing ? "under-844:hidden" : "tiny:hidden"} />
         <h1 className={cx("mt-d6 text-center text-34 text-accent short:mt-0 short:text-27", props.typing && "short:sr-only")}>You&rsquo;re up!</h1>
         <h2 className="mt-d10 text-center text-19 short:mt-1 short:text-16">{props.question.you}</h2>
-        <div className="mt-d15 short:mt-2">
-          <Options question={props.question} choice={props.choice} onPick={props.onPick} height={48} gap="gap-d5" />
+        <div className="mt-d15 short:mt-2 tiny:mt-1">
+          <Options question={props.question} choice={props.choice} onPick={props.onPick} height={48} gap="gap-d5 tiny:gap-1" />
         </div>
+        {/* Typing on the smallest phones there is no line for the swap; it is back with the mic. */}
         {canSwap && (
-          <TextButton className="-my-d6 text-14" onClick={onSwap} disabled={swapping}>
+          <TextButton className={cx("-my-d6 text-14 tiny:-my-2", props.typing && "tiny:hidden")} onClick={onSwap} disabled={swapping}>
             {swapping ? "Swapping…" : "Swap this question (1 left)"}
           </TextButton>
         )}
         {props.typing ? (
           <TypedAnswer {...props} tabs />
         ) : (
-          <div className={`flex flex-col items-center short:mt-1 short:flex-row short:justify-center short:gap-1 ${canSwap ? "mt-2" : "mt-6"}`}>
-            <div className="shrink-0 short:[zoom:0.75]">
+          <div className={`flex flex-col items-center under-844:mt-1 under-844:flex-row under-844:justify-center under-844:gap-1 ${canSwap ? "mt-2" : "mt-6"}`}>
+            <div className="shrink-0 under-844:[zoom:0.75]">
               <MicButton size={72} disabled={props.choice === null} onClick={props.onMic} label="Record your answer" />
             </div>
-            <div className="flex flex-col items-center short:items-start">
-              <MicCaption error={props.error} hint={props.hint} className="mt-3 text-center text-14 font-bold text-muted short:mt-0 short:max-w-48 short:px-3 short:text-left">
+            <div className="flex flex-col items-center under-844:items-start">
+              <MicCaption error={props.error} hint={props.hint} className="mt-3 text-center text-14 font-bold text-muted under-844:mt-0 under-844:max-w-48 under-844:px-3 under-844:text-left">
                 Pick one, then tap to say why
               </MicCaption>
-              <TextButton className="-mt-1 text-14 short:self-start" onClick={() => props.onType(true)}>
+              <TextButton className="-mt-1 text-14 under-844:self-start" onClick={() => props.onType(true)}>
                 Type it instead
               </TextButton>
             </div>

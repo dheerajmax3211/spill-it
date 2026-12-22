@@ -293,6 +293,8 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   "01-landing--offline": () => <OfflineScreen onRetry={no} />,
   "01-landing--error": () => <ErrorScreen message="Something went wrong. Try again." onRetry={no} />,
   "02-create-group": () => <CreateGroupScreen values={{ name: "Dheeraj", groupName: "College idiots", look: dheeraj, adult: true }} errors={{}} onChange={no} onSubmit={no} />,
+  // 02 again, from Back on 03: filled in from the group that now exists.
+  "02-create-group--edit": () => <CreateGroupScreen values={{ name: "Priyanka", groupName: "College chaos", look: { colour: "good", accessory: "cap" }, adult: true }} errors={{}} onChange={no} onSubmit={no} />,
   "02-create-group--errors": () => (
     <CreateGroupScreen
       values={{ name: "", groupName: "", look: dheeraj, adult: false }}
