@@ -160,7 +160,7 @@ test("V2: four friends play three days", async ({ world }) => {
     await world.at(2, "21:00");
     await open(priya, group);
     await expect(heading(priya, "Sam never showed up")).toBeVisible();
-    await expect(text(priya, "No points today. Your streak survives because enough of you played.")).toBeVisible();
+    await expect(text(priya, "No points for that one. Your streak survives because enough of you played.")).toBeVisible();
     await expect(streak(priya)).toHaveText("3");
     // Everyone has had a turn, so it is back to whoever waited longest: the host.
     await expect(text(priya, "Tomorrow: you're on the spot")).toBeVisible();

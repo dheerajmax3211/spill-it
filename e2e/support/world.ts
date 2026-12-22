@@ -41,9 +41,10 @@ export class Person {
     if (!share) throw new Error(`${this.name} has not shared anything`);
     return share;
   }
-  /** Swaps the phone's share sheet for another kind, from the next page on. */
+  /** Swaps the phone's share sheet for another kind. */
   async setShare(share: DeviceOptions["share"]): Promise<void> {
     this.device.share = share;
+    for (const page of this.context.pages()) await page.evaluate((kind) => void ((window as unknown as QaWindow).qaShareSheet = kind), share);
     await this.setShift(this.device.shift);
   }
   async setShift(shift: number): Promise<void> {
