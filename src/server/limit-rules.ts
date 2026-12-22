@@ -13,6 +13,7 @@ export const LIMIT_RULES = {
   convert: { max: 60, windowSeconds: HOUR },
   report: { max: 20, windowSeconds: HOUR },
   seatClaim: { max: 30, windowSeconds: HOUR },
+  emailRelease: { max: 60, windowSeconds: HOUR },
   giftRequest: { max: 5, windowSeconds: DAY },
   events: { max: 200, windowSeconds: MINUTE },
 } as const;

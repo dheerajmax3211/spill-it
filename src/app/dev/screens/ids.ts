@@ -87,6 +87,8 @@ export const SCREEN_IDS = [
   "26-save-account",
   "26-save-account--code",
   "26-save-account--has-seat",
+  "26-save-account--google",
+  "26-save-account--google-taken",
   "26-save-account--wrong-code",
   "26-save-account--done",
   "26-save-account--offline",

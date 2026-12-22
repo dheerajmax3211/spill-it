@@ -32,6 +32,13 @@ vi.mock("@supabase/ssr", async (actual) => {
 vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", testEnv.NEXT_PUBLIC_SUPABASE_URL!);
 vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", testEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
 vi.stubGlobal("location", { protocol: "http:" });
+// The client code calls its own server by path; send those to the build under attack.
+const realFetch = globalThis.fetch;
+vi.stubGlobal("fetch", (input: Parameters<typeof fetch>[0], init?: RequestInit) =>
+  typeof input === "string" && input.startsWith("/")
+    ? realFetch(`${BASE}${input}`, { ...init, headers: { ...(init?.headers as Record<string, string>), Origin: BASE } })
+    : realFetch(input, init),
+);
 
 beforeAll(async () => {
   const reply = await fetch(`${BASE}/api/test/clock`).catch(() => null);
@@ -297,6 +304,24 @@ describe("found in the fourth round", () => {
     ok(await calls.claim);
     await calls.late;
     expect((await today(game, sock)).current!.myGuess).toBeNull();
+  });
+});
+
+describe("found in the sixth round", () => {
+  it("S23: an address someone else signed up with does not cost a player their seat", async () => {
+    const email = `squatted-${Date.now()}@example.com`;
+    await new Browser().supabase.auth.signUp({ email, password: "attacker-password" });
+    const victim = (await groupOf(1)).host;
+    vi.resetModules();
+    const { sendEmailCode, verifyEmailCode, supabase } = await import("@/client/supabase");
+    await supabase().auth.setSession((await victim.supabase.auth.getSession()).data.session!);
+    await newestCode(email, 1);
+    await sleep(1100);
+    // Told "That email already has a seat", which is not true, the player goes on as it suggests.
+    const kind = await sendEmailCode(email).catch(() => sendEmailCode(email));
+    await verifyEmailCode(email, await newestCode(email, 2), kind).catch(() => undefined);
+    const login = (await supabase().auth.getSession()).data.session!.user.id;
+    expect(await sql`select 1 from identities where auth_user_id = ${login}`).toHaveLength(1);
   });
 });
 

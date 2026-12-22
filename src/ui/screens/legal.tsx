@@ -23,7 +23,7 @@ export function PrivacyScreen() {
       <ul>
         <li>The name and character you choose, and your birthday (day and month only) if you add it.</li>
         <li>Your groups, your guesses, and your answers, including voice recordings.</li>
-        <li>Your email, only if you add one to save your seat.</li>
+        <li>Your email, only if you add one to save your seat. If you use Google for that, Google sends us your email address, name and picture. We use only the address.</li>
         <li>Simple counts of what happens in the game, such as a link being opened. We use no third-party trackers or ads.</li>
       </ul>
       <h2>Who can hear you</h2>

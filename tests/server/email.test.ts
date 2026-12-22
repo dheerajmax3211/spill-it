@@ -107,3 +107,37 @@ describe("O15: email codes", () => {
     expect(ok(await player.get<MeResult>("/api/me")).player).toMatchObject({ id: player.playerId, email });
   });
 });
+
+describe("S23: a login with no seat does not hold an address against its owner", () => {
+  const password = "attacker-password";
+
+  it("is removed when the address is about to be saved", async () => {
+    const email = address("squatted");
+    await new Browser().supabase.auth.signUp({ email, password });
+    const player = (await groupOf(1)).host;
+    expect((await player.supabase.auth.updateUser({ email })).error?.code).toBe("email_exists");
+
+    ok(await player.post("/api/me/email", { email: email.toUpperCase() }));
+    expect((await player.supabase.auth.updateUser({ email })).error).toBeNull();
+    expect((await new Browser().supabase.auth.signInWithPassword({ email, password })).error).not.toBeNull();
+  });
+
+  it("leaves a login that has a seat, and answers the same for any address", async () => {
+    const email = address("seated");
+    const owner = (await groupOf(1)).host;
+    await sql`update auth.users set email = ${email}, email_confirmed_at = now(), is_anonymous = false
+              where id = ${await owner.authUserId()}`;
+
+    expect(ok(await new Browser().post("/api/me/email", { email }))).toEqual({ ok: true });
+    expect(ok(await new Browser().post("/api/me/email", { email: address("unknown") }))).toEqual({ ok: true });
+    expect(await sql`select 1 from auth.users where email = ${email}`).toHaveLength(1);
+  });
+
+  it("takes an address with accented letters, as the screen and Auth do", async () => {
+    expect(ok(await new Browser().post("/api/me/email", { email: "jo@münchen.de" }))).toEqual({ ok: true });
+  });
+
+  it("wants an address", async () => {
+    expect((await new Browser().post("/api/me/email", { email: "nonsense" })).status).toBe(400);
+  });
+});

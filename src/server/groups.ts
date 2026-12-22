@@ -53,7 +53,8 @@ async function upsertPlayer(tx: Sql, session: Session, profile: Profile): Promis
       where id = ${existing.id}`;
     return { ...existing, displayName: profile.name, colour: profile.colour, accessory: profile.accessory };
   }
-  const [user] = await tx`select 1 from auth.users where id = ${session.authUserId}`;
+  // Locked, so that the login cannot be removed between this look and the insert below (S21).
+  const [user] = await tx`select 1 from auth.users where id = ${session.authUserId} for key share`;
   if (!user) throw new ApiError("UNAUTHENTICATED");
   const [player] = await tx<Omit<Player, "since" | "authUserId">[]>`
     insert into players (display_name, colour, accessory, adult_confirmed_at, created_at)

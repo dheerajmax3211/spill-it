@@ -2,7 +2,9 @@
 
 import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ApiError } from "./api";
+import type { Ok } from "@/contract/api";
+import { api, ApiError } from "./api";
+import { isInAppBrowser } from "./in-app";
 import { captchaToken } from "./turnstile";
 
 let client: SupabaseClient | null = null;
@@ -59,6 +61,8 @@ let toldAbout: string | null = null;
  */
 export async function sendEmailCode(email: string): Promise<CodeKind> {
   const auth = supabase().auth;
+  // First, so that a login with no seat cannot answer to this address (S23).
+  await api<Ok>("/api/me/email", { method: "POST", body: { email } });
   const { data } = await auth.getSession();
   if (data.session) {
     const { error } = await auth.updateUser({ email });
@@ -94,6 +98,33 @@ export async function verifyEmailCode(email: string, code: string, type: CodeKin
     await auth.setSession({ access_token: before.access_token, refresh_token: before.refresh_token });
     throw new ApiError("VALIDATION", "That code is from a different request. Send yourself a new one.");
   }
+}
+
+/** True when this server has Google switched on and this browser can get through it. */
+export async function googleOffered(userAgent: string = navigator.userAgent): Promise<boolean> {
+  // Google refuses to sign anyone in from the browsers inside chat apps.
+  if (isInAppBrowser(userAgent)) return false;
+  try {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "" },
+    });
+    const settings = (await response.json()) as { external?: { google?: boolean } };
+    return settings.external?.google === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Leaves for Google and comes back through /auth/callback. "save" keeps the seat in this browser, which
+ * is also what happens if nothing is said; "sign-in" opens the account's own seat (only when asked: S6).
+ * Never `linkIdentity`: Auth would tie whoever opened that address to this login (S20).
+ */
+export async function startGoogle(mode: "save" | "sign-in"): Promise<void> {
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `google_switch=1; Path=/auth/callback; SameSite=Lax; Max-Age=${mode === "sign-in" ? 600 : 0}${secure}`;
+  const { error } = await supabase().auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/callback` } });
+  if (error) throw authError(error);
 }
 
 /** After an account is deleted the browser forgets the session. */

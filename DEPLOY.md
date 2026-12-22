@@ -41,7 +41,16 @@ In the Supabase dashboard, under **Authentication**:
 
 1. **Sign In / Providers**: allow new users to sign up, turn on **anonymous sign-ins**, keep the **Email** provider on.
 2. In the Email provider settings: turn **Confirm email** on, set the **OTP length to 6** and the **OTP expiry to 3600 seconds**. With Confirm email off, anyone could attach any address to their account without receiving a code.
-3. **URL Configuration**: set **Site URL** to your public address.
+3. **URL Configuration**: set **Site URL** to your public address, and add `<that address>/auth/callback` under **Redirect URLs**.
+
+### Google sign-in (optional)
+
+The button appears by itself once the provider is on.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/auth/clients), create a **Web application** OAuth client. Authorised JavaScript origin: your public address. Authorised redirect URI: the callback shown on Supabase's Google provider page.
+2. In Supabase, **Sign In / Providers → Google**: paste the client ID and secret and enable it. Leave **manual linking off**: with it on, a crafted address can tie a stranger's Google account to someone else's login.
+3. In Google's **Branding** page give the links to `/privacy` and `/terms`, then publish the app (**Audience → Publish**). Until then only listed test users can sign in.
+4. Leave every other provider off. The `gitlab` entry in `supabase/config.jsonc` is a stand-in for the local tests only.
 
 ## 3. Email sender (required)
 
@@ -116,12 +125,11 @@ Then, on real phones (an iPhone and an Android):
 
 **Numbers:** run `supabase/queries/funnel.sql` in the Supabase SQL editor.
 
-**Clean-up**, now and then, in the SQL editor. The first removes anonymous logins that never created or joined anything (Supabase keeps them for ever otherwise); the second removes old rate limit counters:
+**Clean-up**, now and then, in the SQL editor. The first removes logins that hold no seat and never will: anonymous ones that never joined, and ones left by an unfinished Google trip or a sign-up the app did not make (Supabase keeps them for ever otherwise); the second removes old rate limit counters:
 
 ```sql
 delete from auth.users u
-where u.is_anonymous
-  and u.created_at < now() - interval '30 days'
+where u.created_at < now() - interval '30 days'
   and not exists (select 1 from public.identities i where i.auth_user_id = u.id);
 
 delete from public.rate_limits where window_start < now() - interval '2 days';

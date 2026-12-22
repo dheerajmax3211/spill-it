@@ -249,8 +249,9 @@ const groupSettings = (seat?: boolean, extra?: "long" | "new-link") => (
   </>
 );
 
-const account = (step: "email" | "code" | "done", error?: string) => (
+const account = (step: "email" | "code" | "done", error?: string, google?: boolean) => (
   <SaveAccountScreen
+    onGoogle={google ? no : undefined}
     step={step}
     look={dheeraj}
     email={step === "email" ? "" : "you@example.com"}
@@ -400,6 +401,8 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   "25-group-switcher": () => withSheet("Priya’s on the spot", <GroupSwitcherSheet open groups={groups} currentId="g1" onPick={no} onClose={no} />),
   "26-save-account": () => account("email"),
   "26-save-account--code": () => account("code"),
+  "26-save-account--google": () => account("email", undefined, true),
+  "26-save-account--google-taken": () => account("email", "That Google account already has a seat. Continue with Google again to switch to it. The seat here has no email, so you could lose it.", true),
   "26-save-account--has-seat": () => account("email", "That email already has a seat. Send the code again to switch to it. The seat here has no email, so you could lose it."),
   "26-save-account--wrong-code": () => account("code", "That code is wrong or has expired. Send yourself a new one."),
   "26-save-account--done": () => account("done"),

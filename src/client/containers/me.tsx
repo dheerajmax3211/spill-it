@@ -1,11 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { GroupList, GroupSummary, Look, Me, MeResult, Ok, PatchMeBody, Recording, Recordings } from "@/contract/api";
 import { api, toApiError } from "@/client/api";
 import { store } from "@/client/store";
-import { forgetSession, sendEmailCode, verifyEmailCode, type CodeKind } from "@/client/supabase";
+import { forgetSession, googleOffered, sendEmailCode, startGoogle, verifyEmailCode, type CodeKind } from "@/client/supabase";
 import { useResource, type Resource } from "@/client/use-resource";
 import { ConfirmSheet } from "@/ui/components/confirm-sheet";
 import { LoadingScreen, SignedOutScreen } from "@/ui/components/states";
@@ -255,9 +255,32 @@ export function MyRecordings({ groupId }: { groupId: string | null }) {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** 26. Adds an email to this seat, or signs back into a seat that has one. */
-export function SaveAccount({ groupId }: { groupId: string | null }) {
+/** What /auth/callback says happened at Google. */
+export type GoogleReturn = "done" | "none" | "taken" | "cancelled" | "failed";
+
+function googleNote(returned: GoogleReturn | null, player: Me | null): string | null {
+  if (returned === "none") return "No seat is saved under that Google account.";
+  if (returned === "failed") return "Couldn’t sign in with Google. Try again, or use your email.";
+  if (returned !== "taken") return null;
+  const lost = player && !player.email ? " The seat here has no email, so you could lose it." : "";
+  return `That Google account already has a seat. Continue with Google again to switch to it.${lost}`;
+}
+
+// The group this screen was opened from has to outlast the trip to Google.
+const LEFT_FROM = "spotlight.account-group";
+
+/** 26. Adds an email or Google to this seat, or signs back into a seat that has one. */
+export function SaveAccount({ groupId: opened, returned = null }: { groupId: string | null; returned?: GoogleReturn | null }) {
   const me = useMe();
+  const [google, setGoogle] = useState(false);
+  const [noted, setNoted] = useState(true);
+  useEffect(() => {
+    let live = true;
+    void googleOffered().then((offered) => live && setGoogle(offered));
+    return () => {
+      live = false;
+    };
+  }, []);
   const [step, setStep] = useState<AccountStep>("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -268,12 +291,28 @@ export function SaveAccount({ groupId }: { groupId: string | null }) {
   if (me.loading) return <LoadingScreen />;
   if (couldNotTell(me)) return <Gate resource={me}>{() => null}</Gate>;
   const player = me.data?.player ?? null;
+  // Only reached in the browser: until then the screen is still loading.
+  const groupId = opened ?? (returned ? sessionStorage.getItem(LEFT_FROM) : null);
+  const note = noted ? googleNote(returned, player) : null;
+
+  async function withGoogle() {
+    setError(null);
+    if (groupId) sessionStorage.setItem(LEFT_FROM, groupId);
+    try {
+      // Saving keeps the seat that is here. Switching away from it is only ever asked for (S6).
+      await startGoogle(player && returned !== "taken" ? "save" : "sign-in");
+    } catch (cause) {
+      setNoted(false);
+      setError(toApiError(cause).message);
+    }
+  }
 
   async function send() {
     const address = email.trim().toLowerCase();
     if (!EMAIL.test(address)) return setError("That doesn’t look like an email address.");
     setBusy(true);
     setError(null);
+    setNoted(false);
     try {
       setKind(await sendEmailCode(address));
       setCode("");
@@ -300,18 +339,20 @@ export function SaveAccount({ groupId }: { groupId: string | null }) {
 
   return (
     <SaveAccountScreen
-      step={step}
+      step={returned === "done" && step === "email" && player?.email ? "done" : step}
       look={player ?? { colour: "accent", accessory: "tuft" }}
       email={email}
       code={code}
       busy={busy}
-      error={error}
+      error={error ?? note}
+      onGoogle={google ? () => void withGoogle() : undefined}
       backHref={player ? (groupId ? `/me?group=${groupId}` : "/me") : "/"}
       savedEmail={player ? player.email : null}
       doneHref={groupId ? `/groups/${groupId}` : "/"}
       onEmail={(next) => {
         setEmail(next);
         setError(null);
+        setNoted(false);
       }}
       onCode={(next) => {
         setCode(next.replace(/\D/g, "").slice(0, 6));

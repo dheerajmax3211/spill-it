@@ -165,9 +165,10 @@ async function leaveEveryGroup(playerId: string, asking?: Player): Promise<void>
 
 /** Removes a player's recordings, words, name, birthday and logins. */
 async function erase(playerId: string): Promise<void> {
-  const sql = db();
-  const logins = await sql<{ authUserId: string }[]>`select auth_user_id from identities where player_id = ${playerId}`;
-  await transaction(async (tx) => {
+  const logins = await transaction(async (tx) => {
+    // A save in flight holds the player's row: wait for it, so that its login goes too (S24).
+    await tx`select 1 from players where id = ${playerId} for no key update`;
+    const held = await tx<{ authUserId: string }[]>`select auth_user_id from identities where player_id = ${playerId}`;
     const media = await tx<{ id: string }[]>`select id from media where owner_id = ${playerId} and deleted_at is null`;
     await deleteMedia(tx, media.map((m) => m.id));
     // Typed answers are their words too.
@@ -180,6 +181,7 @@ async function erase(playerId: string): Promise<void> {
     await tx`update events set player_id = null where player_id = ${playerId}`;
     await anonymise(tx, playerId);
     await tx`delete from identities where player_id = ${playerId}`;
+    return held;
   });
 
   for (const { authUserId } of logins) {

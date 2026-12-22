@@ -782,6 +782,24 @@
       "360x640": []
     }
   },
+  "26-save-account--google": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "26-save-account--google-taken": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
   "26-save-account--wrong-code": {
     "layout": {},
     "console": [],

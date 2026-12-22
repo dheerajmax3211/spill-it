@@ -24,6 +24,23 @@ pnpm dev
 
 For about ten seconds after Supabase starts, its auth service sends its stock emails instead of ours. Ask for a new code if you get a link.
 
+## Google sign-in
+
+Off until you give it your own keys. It sits under **Save my account**, beside the email code, and is hidden inside chat apps' built-in browsers, where Google refuses to sign people in.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/auth/clients), create an OAuth client of type **Web application**. Set the authorised JavaScript origin to `http://localhost:3000` and the authorised redirect URI to `http://127.0.0.1:54321/auth/v1/callback`.
+2. Add the two values to `.env.local` (never commit them):
+
+   ```
+   SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=...
+   SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET=...
+   ```
+
+3. In `supabase/config.jsonc`, under `"google"`, set `"enabled": true`.
+4. Restart: `pnpm db:stop`, then `pnpm dev`.
+
+While the Google app is in testing mode, add the Google addresses you will try under **Audience → Test users**. For a public site see `DEPLOY.md`.
+
 ## Commands
 
 | Command | What it does |
@@ -55,7 +72,7 @@ pnpm test
 ```
 
 - **Unit** (`src/**/*.test.ts`): the game rules in `src/core` and pure server pieces.
-- **Server** (`tests/server`): start their own `next dev` on port 3100 (build folder `.next-core`, so your dev server can stay up) and call the real routes against the real local database, storage and test inbox. Port 3100 must be free. They add groups and players to your local database.
+- **Server** (`tests/server`): start their own `next dev` on port 3100 (build folder `.next-core`, so your dev server can stay up) and call the real routes against the real local database, storage and test inbox. Port 3100 must be free, and 3199 for the stand-in provider that plays Google. They add groups and players to your local database.
 
 Run one set with `pnpm vitest run --project unit` or `--project server`.
 

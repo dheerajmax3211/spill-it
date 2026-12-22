@@ -44,7 +44,12 @@ export class Browser {
   name = "";
 
   constructor() {
-    this.supabase = createServerClient(testEnv.NEXT_PUBLIC_SUPABASE_URL!, testEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    this.supabase = this.client();
+  }
+
+  /** A client over this browser's cookies. */
+  private client(): SupabaseClient {
+    return createServerClient(testEnv.NEXT_PUBLIC_SUPABASE_URL!, testEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
       cookies: {
         getAll: () => [...this.jar].map(([name, value]) => ({ name, value })),
         setAll: (all) => {
@@ -68,6 +73,11 @@ export class Browser {
     return this.jar.get(name);
   }
 
+  setCookie(name: string, value: string): void {
+    if (value) this.jar.set(name, value);
+    else this.jar.delete(name);
+  }
+
   cookieNames(): string[] {
     return [...this.jar.keys()];
   }
@@ -76,8 +86,9 @@ export class Browser {
     return (await this.supabase.auth.getSession()).data.session!.access_token;
   }
 
+  /** Who the cookies say this is now. A fresh client: `supabase` remembers what it last wrote itself. */
   async authUserId(): Promise<string> {
-    return (await this.supabase.auth.getSession()).data.session!.user.id;
+    return (await this.client().auth.getSession()).data.session!.user.id;
   }
 
   async request<T = Json>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<Reply<T>> {

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { FormEvent } from "react";
 import type { Look, Recording, SeatPreview } from "@/contract/api";
 import { BackBar } from "@/ui/components/bars";
@@ -28,6 +29,7 @@ export function SaveAccountScreen({
   onSend,
   onVerify,
   onChangeEmail,
+  onGoogle,
 }: {
   step: AccountStep;
   look: Look;
@@ -44,6 +46,8 @@ export function SaveAccountScreen({
   onSend: () => void;
   onVerify: () => void;
   onChangeEmail: () => void;
+  /** Absent when Google is not switched on, or this browser cannot use it. */
+  onGoogle?: () => void;
 }) {
   const { ref: formRef, tried } = useShowProblem(error);
   const submit = (event: FormEvent) => {
@@ -106,6 +110,12 @@ export function SaveAccountScreen({
           ) : (
             <Button data-main type="submit" busy={busy} busyLabel={step === "email" ? "Sending…" : "Checking…"} disabled={step === "code" && code.length !== 6}>
               {step === "email" ? "Send me a code" : "Confirm code"}
+            </Button>
+          )}
+          {step === "email" && onGoogle && (
+            <Button kind="secondary" className="mt-3 gap-3" onClick={onGoogle}>
+              <Image src="/google-g.svg" alt="" width={20} height={20} unoptimized />
+              Continue with Google
             </Button>
           )}
         </Dock>
