@@ -10,6 +10,7 @@ import { Screen } from "@/ui/components/screen";
 import { SpeechBubble, Stage } from "@/ui/components/stage";
 import { Notice, StateScreen } from "@/ui/components/states";
 import { VoicePlayer } from "@/ui/components/voice";
+import { useShowProblem } from "@/ui/components/use-show-problem";
 import { TermsLine } from "./create-group";
 
 /** In-app browsers forget people, so suggest a real one before they join. */
@@ -170,8 +171,10 @@ export function LinkJoinScreen({
   onCopy: () => void;
   onStale?: () => void;
 }) {
+  const { ref: formRef, tried } = useShowProblem(errors);
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    tried();
     onJoin();
   };
   const right = reveal?.correct;
@@ -209,7 +212,7 @@ export function LinkJoinScreen({
             )}
           </>
         )}
-        <form onSubmit={submit} noValidate className="flex flex-col">
+        <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col">
           <Field
             className="mt-3.5"
             label="Add your name to join in"

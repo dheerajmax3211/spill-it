@@ -56,9 +56,9 @@ export function Checkbox({ checked, onChange, children, error }: { checked: bool
             onChange={(e) => onChange(e.target.checked)}
             aria-describedby={error ? `${id}-note` : undefined}
             aria-invalid={error ? true : undefined}
-            className="peer absolute -left-2.5 -top-2.5 z-10 size-[46px] cursor-pointer appearance-none rounded-[10px]"
+            className="peer absolute -left-2.5 -top-2.5 z-10 size-[46px] cursor-pointer appearance-none rounded-[10px] focus-visible:outline-hidden"
           />
-          <span aria-hidden="true" className="flex size-[26px] items-center justify-center rounded-[8px] border-[1.5px] border-line bg-surface text-onAccent peer-checked:border-accent peer-checked:bg-accent">
+          <span aria-hidden="true" className="flex size-[26px] items-center justify-center rounded-[8px] border-[1.5px] border-line bg-surface text-onAccent peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-text peer-focus-visible:outline-solid">
             {checked && <Tick />}
           </span>
         </span>

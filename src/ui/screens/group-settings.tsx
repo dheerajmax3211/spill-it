@@ -9,6 +9,7 @@ import { Screen } from "@/ui/components/screen";
 import { BottomSheet } from "@/ui/components/sheet";
 import { Notice } from "@/ui/components/states";
 import { revealTime } from "@/ui/format";
+import { useShowProblem } from "@/ui/components/use-show-problem";
 
 const HOURS = Array.from({ length: LIMITS.revealHourMax - LIMITS.revealHourMin + 1 }, (_, i) => LIMITS.revealHourMin + i);
 
@@ -45,14 +46,17 @@ export function GroupSettingsScreen({
   onNewLink: () => void;
   onSave: () => void;
 }) {
+  // Save stays in reach at the bottom, so a problem with the name may be far above it.
+  const { ref: formRef, tried } = useShowProblem(`${nameError ?? ""}|${error ?? ""}`);
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    tried();
     onSave();
   };
   return (
     <Screen>
       <BackBar href={backHref} title="Group settings" />
-      <form onSubmit={submit} noValidate className="flex flex-1 flex-col px-6 pt-3">
+      <form ref={formRef} onSubmit={submit} noValidate className="flex flex-1 flex-col px-6 pt-3">
         <h1 className="sr-only">Group settings</h1>
         <Field label="Group name" value={name} maxLength={LIMITS.groupNameMax} onChange={(e) => onName(e.target.value)} error={nameError} />
         <fieldset className="mt-5">

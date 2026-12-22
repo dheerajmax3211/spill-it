@@ -8,6 +8,7 @@ import { Dock } from "@/ui/components/dock";
 import { Checkbox, Field } from "@/ui/components/field";
 import { Screen } from "@/ui/components/screen";
 import { Notice } from "@/ui/components/states";
+import { useShowProblem } from "@/ui/components/use-show-problem";
 
 export interface CreateGroupValues {
   name: string;
@@ -59,14 +60,16 @@ export function CreateGroupScreen({
   onChange: (values: CreateGroupValues) => void;
   onSubmit: () => void;
 }) {
+  const { ref: formRef, tried } = useShowProblem(errors);
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    tried();
     onSubmit();
   };
   return (
     <Screen>
       <StepsBar step={1} href="/" />
-      <form onSubmit={submit} noValidate className="flex flex-1 flex-col px-6 pt-5">
+      <form ref={formRef} onSubmit={submit} noValidate className="flex flex-1 flex-col px-6 pt-5">
         <h1 className="text-30">Who&rsquo;s your crew?</h1>
         <Field
           className="mt-5"

@@ -8,6 +8,7 @@ import { Screen } from "@/ui/components/screen";
 import { Stage } from "@/ui/components/stage";
 import { Notice, StateScreen } from "@/ui/components/states";
 import { VoicePlayer } from "@/ui/components/voice";
+import { useShowProblem } from "@/ui/components/use-show-problem";
 
 export type AccountStep = "email" | "code" | "done";
 
@@ -44,8 +45,10 @@ export function SaveAccountScreen({
   onVerify: () => void;
   onChangeEmail: () => void;
 }) {
+  const { ref: formRef, tried } = useShowProblem(error);
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    tried();
     if (step === "email") onSend();
     else onVerify();
   };
@@ -61,7 +64,7 @@ export function SaveAccountScreen({
   return (
     <Screen>
       <BackBar href={backHref} title="Save my account" />
-      <form onSubmit={submit} noValidate className="flex flex-1 flex-col px-6 pt-[34px] text-center short:pt-1">
+      <form ref={formRef} onSubmit={submit} noValidate className="flex flex-1 flex-col px-6 pt-[34px] text-center short:pt-1">
         <Stage look={look} mood={error ? "sad" : "wink"} size={130} top={90} half={150} />
         <h1 className="mt-[26px] text-30 short:mt-2">{title}</h1>
         <p className="mx-auto mt-5 max-w-[310px] text-15 font-semibold text-muted [overflow-wrap:anywhere] short:mt-2">{blurb}</p>
@@ -74,6 +77,7 @@ export function SaveAccountScreen({
             autoComplete="email"
             placeholder="you@example.com"
             value={email}
+            aria-invalid={error ? true : undefined}
             onChange={(e) => onEmail(e.target.value)}
           />
         )}
@@ -85,6 +89,7 @@ export function SaveAccountScreen({
             autoComplete="one-time-code"
             maxLength={6}
             value={code}
+            aria-invalid={error ? true : undefined}
             onChange={(e) => onCode(e.target.value.replace(/\D/g, ""))}
           />
         )}
