@@ -61,6 +61,7 @@ This is the first step for every host, and the box always starts empty, so a new
 - **N3. Fixed (`a68b240`).** A form error on 02 was printed over the accessories. The dock is now solid when it holds a message.
 - **N4. Reworded questions need a reseed.** The curly-quote edit changed the text the seed matches on. A database that is already seeded keeps the old wording until `scripts/seed.mjs` runs; after that a group could see a reworded question again within 180 days. A new database is not affected.
 - **N5. Fixed (read; `356da31`, `1c06d77`).** `/` and `/me/account` treated a failed first load as "you have no seat". They now show the offline or error screen with "Try again" unless the server says there is no seat. `/new` and the group link had the same fault and got the same fix. Test: `e2e/12-failed-load.spec.ts`.
+- **N6. Open.** On 12 at 390x780, before typing, "Type it instead" starts behind the tab bar and the hint above it is cut (`12-today-spotlight--390x780.png`; also `--swap-used`). The mic is in view and a small scroll shows the rest. *Fix:* use the short layout, with the words beside the mic, below 844px as the typed state does.
 
 ### Requirements
 
@@ -68,6 +69,8 @@ U1, U2, U4, U5, U7, U11, B2, B4 and X12 can be ticked. U1 is about screens being
 
 - **U2, tick.** Proof: `src/ui/theme.test.ts` fails on a stray colour, a raw radius or spacing, or a raw size used twice; it passes. A width or position drawn only once may still stand in its screen; the test says so.
 - **U7, tick**, once `e2e/12-failed-load.spec.ts` has a recorded pass. Proof: every page that loads data goes through `Gate` or handles loading, offline and error itself; the gallery shows those states and the empty ones, with no problem in `proof/screens/report.json`.
+
+**Final line, code at `afd91bc`:** all 106 of 106 gallery screens and states have been inspected by eye: 95 at `364776e`, 6 at `2ce39a1`, and now the last 5 (`16-today-reveal--live`, and 01 and 26 offline and error) plus all six states of 12 again, at 9 sizes. The rest were not looked at again after later changes; `proof/screens/report.json` finds no problem in any of the 106. No high is open. One medium is open: M4, the owner's decision.
 
 ## 1. Question bank
 
