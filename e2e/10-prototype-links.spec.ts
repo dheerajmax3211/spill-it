@@ -449,3 +449,40 @@ test("U9 row 3: 16 cannot be tapped a second time while a sent post is still bei
   await riya.page.waitForURL("**/story");
   expect(riya.shares).toHaveLength(1);
 });
+
+test('U9 row 3: 17 "Tease" cannot be tapped a second time while it is being recorded, and a closed share re-enables it', async ({ world }) => {
+  await world.at(0, "10:00");
+  const people = [];
+  for (const name of ["Priya", "Arjun", "Riya"]) people.push(await world.person(name));
+  const [priya] = people as [Person, Person, Person];
+  const group = await groupOf(people, "College idiots");
+  await world.at(0, "21:00");
+  await open(priya, group);
+  await priya.page.waitForLoadState("networkidle");
+  // The first share sheet is closed without sending; the next one sends.
+  await priya.page.evaluate(() => {
+    const send = navigator.share.bind(navigator);
+    let closed = false;
+    const share = (data: ShareData) => {
+      if (closed) return send(data);
+      closed = true;
+      return Promise.reject(new DOMException("The share sheet was closed", "AbortError"));
+    };
+    Object.defineProperty(navigator, "share", { get: () => share, configurable: true });
+  });
+  let answerNow = () => {};
+  const held = new Promise<void>((resolve) => (answerNow = resolve));
+  await priya.context.route("**/api/rounds/*/posted", async (route) => {
+    await held;
+    await route.continue();
+  });
+  const before = priya.shares.length;
+  await button(priya, "Tease Arjun").click();
+  await expect(button(priya, "Tease Arjun")).toBeEnabled();
+  await button(priya, "Tease Arjun").click();
+  await expect.poll(() => priya.shares.length).toBe(before + 1); // the sheet has closed; the server has not answered
+  await expect(button(priya, "Posting…")).toBeDisabled();
+  answerNow();
+  await expect(heading(priya, "The group's story")).toBeVisible();
+  expect(priya.shares).toHaveLength(before + 1);
+});

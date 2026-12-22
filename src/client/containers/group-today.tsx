@@ -485,11 +485,15 @@ function Reveal({
         streak={group.streak}
         next={next}
         banner={banner}
-        onTease={() =>
+        sending={sending}
+        onTease={() => {
+          setSending(true);
           void post(skippedPost(result.spotlight.name, nextPost, link)).then((sent) => {
+            // Sent, the button stays busy until the story is here.
             if (sent) router.push(`/groups/${group.id}/story`);
-          })
-        }
+            else setSending(false);
+          });
+        }}
         onContinue={onContinue}
         continueLabel={continueLabel}
       />

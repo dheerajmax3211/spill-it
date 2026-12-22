@@ -417,6 +417,7 @@ export function DaySkippedScreen({
   streak,
   next,
   banner,
+  sending,
   onTease,
   onContinue,
   continueLabel,
@@ -429,6 +430,8 @@ export function DaySkippedScreen({
   streak: number;
   next: NextUp | null;
   banner?: Banner | null;
+  /** Tapped, and not yet back from the share sheet and the server. */
+  sending?: boolean;
   onTease: () => void;
   onContinue?: () => void;
   continueLabel?: string;
@@ -462,7 +465,7 @@ export function DaySkippedScreen({
         )}
         <div className={`flex flex-col gap-d11 pb-6 ${onContinue ? "mt-d11" : "mt-d44 short:mt-3"}`}>
           {!isSpotlight && !departed && (
-            <Button kind="good" onClick={onTease}>
+            <Button kind="good" onClick={onTease} busy={sending} busyLabel="Posting…">
               Tease {spotlight.name}
             </Button>
           )}
