@@ -123,8 +123,9 @@ export async function finishRound(
   const expected = await expectedIn(tx, group, round);
 
   // A round that reveals before its day takes the date it revealed, so the next day is not left empty.
+  // A round skipped before its day keeps it, so the next one cannot land on a day already used.
   const finishedOn = localDate(finishedAt, group.timezone);
-  const day = finishedOn < round.day! ? finishedOn : round.day!;
+  const day = outcome === "revealed" && finishedOn < round.day! ? finishedOn : round.day!;
 
   const streak = streakAfter({
     previousStreak: group.streak,

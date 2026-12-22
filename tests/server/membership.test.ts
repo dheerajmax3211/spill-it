@@ -30,7 +30,7 @@ describe("R14 and R17: a spotlight who goes, and a group below three", () => {
     expect(next).toMatchObject({ day: "2036-01-08", isOpen: true });
   });
 
-  it("hands a round that has not opened yet to the next person, keeping the day", async () => {
+  it("skips a round that has not opened yet, and gives the next one the following day", async () => {
     await setNow(ist("2036-01-14T10:00:00"));
     const game = await groupOf(4);
     await answer(game, 0);
@@ -38,13 +38,29 @@ describe("R14 and R17: a spotlight who goes, and a group below three", () => {
     for (const other of first.others.slice(0, 2)) ok(await guess(game, other, 0));
     const tomorrow = (await today(game)).current!;
     expect(tomorrow).toMatchObject({ day: "2036-01-15", isOpen: false });
+    // The spotlight had already recorded an answer, which nobody must get to see.
+    await answer(game, 2, "Recorded early, then removed");
 
     ok(await game.host.del(`/api/groups/${game.groupId}/members/${tomorrow.spotlight.id}`));
     const view = await today(game);
-    expect(view.current!.day).toBe("2036-01-15");
+    expect(view.last).toMatchObject({ roundId: tomorrow.roundId, day: "2036-01-15", outcome: "skipped", answer: null, text: null, audio: null });
+    expect(view.current).toMatchObject({ day: "2036-01-16", isOpen: false });
     expect(view.current!.spotlight.id).not.toBe(tomorrow.spotlight.id);
-    expect(view.group.streak).toBe(1);
-    expect(await sql`select 1 from rounds where id = ${tomorrow.roundId}`).toHaveLength(0);
+    expect(view.group.streak).toBe(0); // nobody could play it (DESIGN §4: fewer than needed)
+
+    await setNow(ist("2036-01-16T09:00:00"));
+    expect((await today(game)).current).toMatchObject({ roundId: view.current!.roundId, day: "2036-01-16", isOpen: true });
+    const days = await sql`select day, outcome from rounds where group_id = ${game.groupId} and kind = 'daily' order by day`;
+    expect(days.map((r) => [r.day, r.outcome])).toEqual([["2036-01-14", "revealed"], ["2036-01-15", "skipped"], ["2036-01-16", null]]);
+  });
+
+  it("keeps the day of an open first round that is skipped before it", async () => {
+    await setNow(ist("2036-01-21T20:00:00")); // under 2 hours left, so the first round is tomorrow's
+    const game = await groupOf(3);
+    const { current, spotlight } = await round(game);
+    expect(current).toMatchObject({ day: "2036-01-22", isOpen: true });
+    ok(await spotlight.post(`/api/groups/${game.groupId}/leave`));
+    expect((await today(game)).last).toMatchObject({ roundId: current.roundId, day: "2036-01-22", outcome: "skipped" });
   });
 });
 

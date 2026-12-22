@@ -3,8 +3,7 @@ import { LIMITS } from "@/contract/api";
 import { now } from "./clock";
 import type { Sql } from "./db";
 import { ApiError } from "./errors";
-import { deleteMedia } from "./media-store";
-import { answerOf, members, openRound, type Group } from "./model";
+import { members, openRound, type Group } from "./model";
 import { finishRound } from "./settle";
 
 /** Adds or brings back a member. The caller holds the group lock and settles afterwards. */
@@ -40,15 +39,7 @@ export async function removeMember(tx: Sql, group: Group, playerId: string): Pro
     if (next) await setHost(tx, group, next.playerId);
   }
 
+  // "If the spotlight leaves or is removed, the round is skipped at once" (DESIGN §4), open or not.
   const round = await openRound(tx, group.id);
-  if (round?.spotlightId !== playerId) return;
-  if (round.opensAt > now()) {
-    // Nobody could have guessed yet, so the day goes to someone else instead of being wasted.
-    const answer = await answerOf(tx, round.id);
-    await tx`delete from rounds where id = ${round.id}`;
-    if (answer?.mediaId) await deleteMedia(tx, [answer.mediaId]);
-  } else {
-    // "If the spotlight leaves or is removed, the round is skipped at once."
-    await finishRound(tx, group, round, "skipped", now());
-  }
+  if (round?.spotlightId === playerId) await finishRound(tx, group, round, "skipped", now());
 }

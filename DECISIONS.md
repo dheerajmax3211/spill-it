@@ -8,7 +8,6 @@
 | D4 | Docker runtime is Colima (already set up on this Mac), not Docker Desktop. | It is the active Docker context. |
 | D5 | Answer options are written person-neutral, so one list serves "you" and "{name}" questions. | The data model has one `options` array per question. |
 | D6 | The label on a story or reveal play bar is the option the spotlight picked. | The design shows a quote; version one has no transcription. |
-| D7 | If the spotlight leaves or is removed before guessing has opened, the round goes to the next person for the same day. Once guessing has opened it is skipped, as DESIGN §4 says. | A round nobody could play yet, skipped, would leave that day empty, and only one round may exist per day. |
 | D8 | "Active member" counts daily rounds only: joined since the third-latest finished round was created, or played in one of the last 3 finished. | The teaser never affects the streak or scores. |
 | D9 | The teaser is offered to visitors only while its author is the current host. | A departed member's voice should not be played to strangers. |
 | D10 | The birthday banner and gift button cover the 14 days before a birthday, not the day itself. | DESIGN §7 says "before". |
