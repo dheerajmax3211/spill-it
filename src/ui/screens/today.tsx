@@ -266,6 +266,7 @@ export function RevealScreen({
   banner,
   demoProgress,
   error,
+  preparing,
   onTalking,
   onPost,
   onStale,
@@ -282,6 +283,8 @@ export function RevealScreen({
   banner?: Banner | null;
   demoProgress?: number;
   error?: string | null;
+  /** The result card is still downloading. */
+  preparing?: boolean;
   onTalking?: (talking: boolean) => void;
   onPost: () => void;
   onStale?: () => void;
@@ -354,7 +357,7 @@ export function RevealScreen({
         </p>
         <div className="mt-2.5 flex flex-col gap-2">
           {error && <Notice>{error}</Notice>}
-          <Button kind="good" onClick={onPost}>
+          <Button kind="good" onClick={onPost} busy={preparing} busyLabel="Making your card…">
             Post the reveal to your group
           </Button>
         </div>

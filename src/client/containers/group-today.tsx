@@ -393,7 +393,8 @@ function Reveal({
   const revealed = result.outcome === "revealed";
   const [fresh] = useState(() => store.get(`animated.${group.id}`) !== result.roundId);
   const [talking, setTalking] = useState(false);
-  const [card, setCard] = useState<File | null>(null);
+  /** Undefined while it downloads; null if it could not be made. */
+  const [card, setCard] = useState<File | null | undefined>(undefined);
 
   useEffect(() => store.set(`animated.${group.id}`, result.roundId), [group.id, result.roundId]);
 
@@ -401,19 +402,21 @@ function Reveal({
   useEffect(() => {
     if (!revealed) return;
     let live = true;
-    void fetch(`/api/rounds/${result.roundId}/card.png`)
+    void fetch(`/api/rounds/${result.roundId}/card.png`, { signal: AbortSignal.timeout?.(8_000) })
       .then((response) => (response.ok ? response.blob() : null))
       .then((blob) => {
-        if (live && blob) setCard(new File([blob], "spotlight.png", { type: "image/png" }));
+        if (live) setCard(blob ? new File([blob], "spotlight.png", { type: "image/png" }) : null);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (live) setCard(null);
+      });
     return () => {
       live = false;
     };
   }, [result.roundId, revealed]);
 
   async function post(text: string) {
-    const outcome = revealed ? await shareCard(text, card) : await shareText(text);
+    const outcome = revealed ? await shareCard(text, card ?? null) : await shareText(text);
     if (outcome === "cancelled") return;
     const body: PostedBody = { kind: "reveal" };
     await api<Ok>(`/api/rounds/${result.roundId}/posted`, { method: "POST", body, keepalive: true }).catch(() => undefined);
@@ -447,6 +450,7 @@ function Reveal({
       talking={talking}
       animate={fresh}
       banner={banner}
+      preparing={card === undefined}
       onTalking={setTalking}
       onStale={() => void reload()}
       onPost={() =>

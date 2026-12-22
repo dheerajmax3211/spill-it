@@ -1,7 +1,7 @@
 // The real flows, end to end, in separate browsers against a running dev server:
 //   node proof/screens/flows.mjs [base]      (needs `supabase start` and `next dev`)
 // It drives the screens as a player would and moves the server's test clock between days.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium, expect, webkit } from "@playwright/test";
 
@@ -13,7 +13,6 @@ mkdirSync(out, { recursive: true });
 const soon = expect.configure({ timeout: 20_000 });
 const results = [];
 const problems = [];
-let page0;
 
 const clock = async (body) => {
   const response = await fetch(`${BASE}/api/test/clock`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -27,7 +26,6 @@ const at = (days, time) => {
 };
 
 async function step(name, page, work) {
-  page0 = page;
   try {
     await work();
     results.push(["PASS", name]);
@@ -44,12 +42,13 @@ const chrome = await chromium.launch({ args: ["--use-fake-device-for-media-strea
 const safari = await webkit.launch();
 
 /** A separate phone. `share` stands in for the share sheet and records what was sent. */
-async function phone(who, { browser = chrome, share = true } = {}) {
+async function phone(who, { browser = chrome, share = true, video = false } = {}) {
   const context = await browser.newContext({
     baseURL: BASE,
     viewport: { width: 390, height: 844 },
     timezoneId: "Asia/Kolkata",
     reducedMotion: "reduce",
+    ...(video ? { recordVideo: { dir: `${out}video-raw`, size: { width: 390, height: 844 } } } : {}),
     permissions: browser === chrome ? ["microphone", "clipboard-read", "clipboard-write"] : [],
   });
   await context.addInitScript((canShare) => {
@@ -108,7 +107,7 @@ await clock({ reset: true, resetLimits: true });
 
 const A = await phone("A");
 const B = await phone("B", { share: false });
-const C = await phone("C");
+const C = await phone("C", { video: true });
 let groupId = "";
 let token = "";
 let group = "";
@@ -239,10 +238,38 @@ await step("first guess: waiting on the last friend, and a poke", A, async () =>
 await step("last guess reveals at once; the card is shared and the post recorded", C, async () => {
   await C.reload();
   await pick(C, /What did Bela pick/, 0);
-  await press(C, "Lock it in");
+  // A second tab, so the video holds just the reveal: the drumroll, then Bela talking.
+  const R = await C.context().newPage();
+  await R.emulateMedia({ reducedMotion: "no-preference" });
+  await R.goto(group);
+  await pick(R, /What did Bela pick/, 0);
+  await R.waitForTimeout(800);
+  await press(R, "Lock it in");
+  await soon(R.getByRole("button", { name: "Post the reveal to your group" })).toBeVisible();
+  await R.waitForTimeout(2500);
+  await plays(R, "Bela");
+  await soon(R.locator(".char-talk").first()).toBeAttached();
+  await R.screenshot({ path: `${out}16-reveal-talking.png` });
+  await R.waitForTimeout(2500);
+  await R.close();
+  await R.video().saveAs(`${out}reveal.webm`);
+
+  // The same reveal for someone who asked for less motion: everything is simply there.
+  const Q = await C.context().newPage();
+  await Q.goto(group);
+  await Q.evaluate((id) => localStorage.removeItem(`spotlight.animated.${id}`), groupId);
+  await Q.reload();
+  await soon(Q.getByRole("button", { name: "Post the reveal to your group" })).toBeVisible();
+  expect(await Q.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation && a.playState === "running").length)).toBe(0);
+  await plays(Q, "Bela");
+  expect(await Q.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation && a.playState === "running").length)).toBe(0);
+  await Q.waitForTimeout(1500);
+  await Q.close();
+  await Q.video().saveAs(`${out}reveal-reduced-motion.webm`);
+
+  await C.reload();
   await soon(C.getByRole("button", { name: "Post the reveal to your group" })).toBeVisible();
   await plays(C, "Bela");
-  await C.waitForTimeout(1500);
   await press(C, "Post the reveal to your group");
   const sent = await shared(C);
   expect(sent.text).toContain("Bela picked ");
@@ -494,6 +521,7 @@ await step("delete account needs DELETE typed, then signs out", C, async () => {
 
 await clock({ reset: true });
 await chrome.close();
+rmSync(`${out}video-raw`, { recursive: true, force: true });
 await safari.close();
 
 const failed = results.filter(([state]) => state === "FAIL").length;
