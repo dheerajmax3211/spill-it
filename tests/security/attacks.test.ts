@@ -6,13 +6,32 @@
 // `it.fails` marks an open finding: the body states the safe behaviour. Once it is fixed the test
 // goes red; change it to `it`.
 import { setTimeout as sleep } from "node:timers/promises";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { CreateMediaResult, GroupList, Recordings, SeatLinkResult } from "@/contract/api";
 import {
   answer, Browser, errorOf, type Game, createGroup, groupOf, guess, join, ok, profile, round, sql, today,
 } from "../server/helpers";
 import { tone } from "../server/tone";
-import { BASE } from "./config";
+import { BASE, testEnv } from "./config";
+
+// The app's browser client, kept in memory: a test has no cookies for it to live in.
+vi.mock("@supabase/ssr", async (actual) => {
+  const { createClient } = await import("@supabase/supabase-js");
+  const kept = new Map<string, string>();
+  const storage = {
+    getItem: (k: string) => kept.get(k) ?? null,
+    setItem: (k: string, v: string) => void kept.set(k, v),
+    removeItem: (k: string) => void kept.delete(k),
+  };
+  return {
+    ...(await actual<typeof import("@supabase/ssr")>()),
+    createBrowserClient: (url: string, key: string) =>
+      createClient(url, key, { auth: { storage, autoRefreshToken: false, detectSessionInUrl: false } }),
+  };
+});
+vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", testEnv.NEXT_PUBLIC_SUPABASE_URL!);
+vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", testEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
+vi.stubGlobal("location", { protocol: "http:" });
 
 beforeAll(async () => {
   const reply = await fetch(`${BASE}/api/test/clock`).catch(() => null);
@@ -110,16 +129,24 @@ describe("findings", () => {
     expect(await files(id)).toHaveLength(0);
   });
 
-  // The app now undoes this in src/client/supabase.ts, but only on the first try (see the review).
-  it.fails("S6: a code from someone else's request does not move this browser into their account", async () => {
+  it("S6: a code from someone else's request does not move this browser into their account", async () => {
     const email = `mixup-${Date.now()}@example.com`;
     const [victim, attacker] = [(await groupOf(1)).host, (await groupOf(1)).host];
-    ok(await victim.get("/api/me"));
-    await victim.supabase.auth.updateUser({ email });
+    // The victim's browser, running the app's own client code.
+    const { sendEmailCode, verifyEmailCode, supabase } = await import("@/client/supabase");
+    const who = async () => (await supabase().auth.getSession()).data.session!.user.id;
+    await supabase().auth.setSession((await victim.supabase.auth.getSession()).data.session!);
+    const mine = await who();
+
+    expect(await sendEmailCode(email)).toBe("email_change");
     await newestCode(email, 1);
     await attacker.supabase.auth.updateUser({ email });
-    await victim.supabase.auth.verifyOtp({ email, token: await newestCode(email, 2), type: "email_change" });
-    expect(ok(await victim.get("/api/me")).player.id).toBe(victim.playerId);
+    const newest = await newestCode(email, 2);
+    await expect(verifyEmailCode(email, newest, "email_change")).rejects.toMatchObject({ code: "VALIDATION" });
+    expect(await who()).toBe(mine);
+    // By now the address is the attacker's. Signing in to it would leave the victim's seat: ask first.
+    await expect(sendEmailCode(email)).rejects.toThrow(/already has a seat/);
+    expect(await who()).toBe(mine);
   });
 
   it("S7: a seat link dies when the host who made it leaves", async () => {
@@ -147,7 +174,7 @@ describe("findings", () => {
 });
 
 describe("found in the second round", () => {
-  it.fails("S13: a host cannot read a guesser's pick early by claiming their seat", async () => {
+  it("S13: a host cannot read a guesser's pick early by claiming their seat", async () => {
     const game = await groupOf(4);
     const guesser = (await round(game)).others.find((p) => p !== game.host)!;
     ok(await guess(game, guesser, 2));
@@ -156,7 +183,7 @@ describe("found in the second round", () => {
     expect((await today(game, sock)).current!.myGuess).toBeNull();
   });
 
-  it.fails("S14: deleting an account also clears the copy a seat link made", async () => {
+  it("S14: deleting an account also clears the copy a seat link made", async () => {
     const game = await groupOf(3);
     const member = game.players[1]!;
     const other = await createGroup();
@@ -168,7 +195,7 @@ describe("found in the second round", () => {
     expect(names).not.toContain("Real Name");
   });
 
-  it.fails("S16: whoever took a seat cannot play an answer whose round was skipped", async () => {
+  it("S16: whoever took a seat cannot play an answer whose round was skipped", async () => {
     const game = await groupOf(4);
     const { current, spotlight } = await round(game);
     const { id } = await rawUpload(spotlight, 2);

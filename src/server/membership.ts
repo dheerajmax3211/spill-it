@@ -45,3 +45,11 @@ export async function removeMember(tx: Sql, group: Group, playerId: string): Pro
   const round = await openRound(tx, group.id);
   if (round?.spotlightId === playerId) await finishRound(tx, group, round, "skipped", now());
 }
+
+/** Takes away what says who a player was. The row stays: past rounds and guesses point at it. */
+export async function anonymise(tx: Sql, playerId: string): Promise<void> {
+  await tx`
+    update players set display_name = 'Deleted player', birth_day = null, birth_month = null,
+      deleted_at = coalesce(deleted_at, ${now()})
+    where id = ${playerId}`;
+}

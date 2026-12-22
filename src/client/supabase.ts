@@ -50,6 +50,9 @@ export async function ensureSession(): Promise<void> {
 
 export type CodeKind = "email_change" | "email";
 
+// The address the person has been told already has a seat; asking for it again is their yes.
+let toldAbout: string | null = null;
+
 /**
  * Sends a 6-digit code. With a seat in this browser the email is added to it; if the email
  * already belongs to someone (or there is no seat here) the code signs that account back in.
@@ -61,6 +64,12 @@ export async function sendEmailCode(email: string): Promise<CodeKind> {
     const { error } = await auth.updateUser({ email });
     if (!error) return "email_change";
     if (error.code !== "email_exists" && !/already (been )?registered/i.test(error.message)) throw authError(error);
+    // Signing in would swap this browser's seat for another one: never without asking (S6).
+    if (toldAbout !== email) {
+      toldAbout = email;
+      const lost = data.session.user.email ? "" : " The seat here has no email, so you could lose it.";
+      throw new ApiError("VALIDATION", `That email already has a seat. Send the code again to switch to it.${lost}`);
+    }
   }
   const token = await captchaToken();
   const { error } = await auth.signInWithOtp({ email, options: { shouldCreateUser: false, ...(token ? { captchaToken: token } : {}) } });

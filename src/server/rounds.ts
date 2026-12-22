@@ -152,8 +152,16 @@ export async function reportClip(player: Player, roundId: string): Promise<{ ok:
 
 /** The host, or the person who gave the answer, takes it out of the story for everyone. */
 export async function removeClip(player: Player, roundId: string): Promise<{ ok: true }> {
-  return changeRound(player, roundId, async (tx, group, round) => {
-    if (round.spotlightId !== player.id) requireHost(group, player.id);
+  const found = await roundById(db(), roundId);
+  if (!found) throw new ApiError("NOT_FOUND");
+  // The author may do this after leaving too: their past answers stay "unless they delete them".
+  if (found.spotlightId !== player.id) await memberRound(db(), player, roundId);
+  return changeGroup(found.groupId, async (tx, group) => {
+    const round = (await roundById(tx, roundId))!;
+    if (round.spotlightId !== player.id) {
+      await memberRound(tx, player, roundId);
+      requireHost(group, player.id);
+    }
     const answer = await answerOf(tx, round.id);
     if (!audible(round) || !answer) throw new ApiError("NOT_FOUND");
     await tx`update answers set removed_at = coalesce(removed_at, ${now()}), text = null where round_id = ${round.id}`;

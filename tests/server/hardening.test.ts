@@ -93,6 +93,7 @@ describe("S10: bad input is refused, not a server error", () => {
     const browser = await Browser.signedIn();
     const { current, spotlight } = await round(game);
     const cursor = Buffer.from(`2043-01-01T00:00:00Z|${"-".repeat(36)}`).toString("base64url");
+    const farPast = Buffer.from("-271821-04-20T00:00:00.000Z|00000000-0000-4000-8000-000000000000").toString("base64url");
     const attempts: [string, () => Promise<{ status: number }>][] = [
       ["link", () => browser.get("/api/g/%00")],
       ["preview image", () => browser.get("/api/og/%00")],
@@ -102,6 +103,7 @@ describe("S10: bad input is refused, not a server error", () => {
       ["event", () => browser.post("/api/events", { name: "link_opened", token: "a\u0000b", visitorId: "visitor-1234" })],
       ["media type", () => game.host.post("/api/media", { contentType: "audio/webm;\u0000", bytes: 10 })],
       ["story cursor", () => game.host.get(`/api/groups/${game.groupId}/story?cursor=${cursor}`)],
+      ["story cursor year", () => game.host.get(`/api/groups/${game.groupId}/story?cursor=${farPast}`)],
       ["group name", () => browser.post("/api/groups", { ...profile(0), groupName: "a\u0000", timezone: "Asia/Kolkata" })],
     ];
     for (const [what, attempt] of attempts) expect((await attempt()).status, what).toBeLessThan(500);

@@ -112,15 +112,16 @@ async function currentRound(sql: Sql, group: Group, current: MemberRow[], viewer
   const round = await openRound(sql, group.id);
   if (!round) return null;
   const answer = await answerOf(sql, round.id);
-  const guesses = await sql<{ playerId: string; choice: number }[]>`
-    select player_id, choice from guesses where round_id = ${round.id} order by created_at, player_id`;
+  const guesses = await sql<{ playerId: string; choice: number; createdAt: Date }[]>`
+    select player_id, choice, created_at from guesses where round_id = ${round.id} order by created_at, player_id`;
   const guessed = guesses.map((g) => g.playerId);
   const expected = await expectedIn(sql, group, round);
   const spotlight = (await playerRefs(sql, [round.spotlightId])).get(round.spotlightId)!;
   const mine = round.spotlightId === viewerId;
-  // A login attached to this player after the answer was saved, by a seat link say, waits for
-  // the reveal like everyone else (S1).
+  // A login attached to this player after an answer or a guess was saved, by a seat link say,
+  // waits for the reveal like everyone else (S1, S13). `guessedPlayerIds` still lists the player.
   const showMine = mine && answer && viewer.since <= answer.createdAt;
+  const myGuess = guesses.find((g) => g.playerId === viewerId && viewer.since <= g.createdAt);
   return {
     roundId: round.id,
     day: round.day!,
@@ -132,7 +133,7 @@ async function currentRound(sql: Sql, group: Group, current: MemberRow[], viewer
     spotlightAnswered: answer !== null,
     guessedPlayerIds: guessed,
     waitingOnIds: expected.filter((p) => p !== round.spotlightId && !guessed.includes(p)),
-    myGuess: guesses.find((g) => g.playerId === viewerId)?.choice ?? null,
+    myGuess: myGuess?.choice ?? null,
     // Nobody but the spotlight ever receives a pick before the reveal (X4).
     myAnswer: showMine ? { choice: answer.choice, text: answer.text, audio: await audibleClip(sql, answer) } : null,
     canSwap: mine && !answer && !round.swapped && guesses.length === 0,
@@ -184,7 +185,8 @@ const STORY_PAGE = 20;
 
 function readCursor(cursor: string): { at: Date; id: string } {
   const [at, id] = Buffer.from(cursor, "base64url").toString().split("|");
-  const when = new Date(at ?? "");
+  // Four-digit years only: JavaScript accepts dates the database cannot hold.
+  const when = new Date(/^[1-9]\d{3}-\d\d-\d\dT[\d:.]+Z$/.test(at ?? "") ? at! : NaN);
   if (Number.isNaN(when.getTime()) || !uuid.safeParse(id).success) throw new ApiError("VALIDATION", "Bad cursor.");
   return { at: when, id: id! };
 }

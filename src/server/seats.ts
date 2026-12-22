@@ -3,6 +3,7 @@ import type { SeatClaimBody, SeatClaimResult, SeatPreview } from "@/contract/api
 import { now } from "./clock";
 import { db, type Sql } from "./db";
 import { ApiError } from "./errors";
+import { anonymise } from "./membership";
 import { groupById, isMember, members, type Group } from "./model";
 import { playerFor, type Player, type Session } from "./session";
 import { changeGroup } from "./settle";
@@ -50,6 +51,18 @@ async function isDuplicate(sql: Sql, group: Group, playerId: string, seat: strin
   return !mine || mine.joinedAt > current.find((m) => m.playerId === seat)!.joinedAt;
 }
 
+/**
+ * Until the claim commits, nothing may give these players something outside the group (S15):
+ * joining or creating a group takes the player's row too, and attaching an email changes the login's.
+ */
+async function holdStill(tx: Sql, playerIds: string[]): Promise<void> {
+  await tx`select 1 from players where id in ${tx(playerIds)} order by id for no key update`;
+  await tx`
+    select 1 from auth.users
+    where id in (select auth_user_id from identities where player_id in ${tx(playerIds)})
+    order by id for share`;
+}
+
 /** What a claim from this browser would do. */
 async function assess(sql: Sql, group: Group, seat: string, browser: Player | null) {
   if (!browser || browser.id === seat) return { canClaim: true, replaces: null };
@@ -69,7 +82,7 @@ export async function previewSeat(session: Session | null, token: string): Promi
 
 /**
  * Moves one group's seat to the browser that opens the link (O14). The link works once, for
- * 24 hours. It never gives access to anything outside that group, and no player is deleted.
+ * 24 hours. It never gives access to anything outside that group.
  */
 export async function claimSeat(session: Session, token: string, input: SeatClaimBody): Promise<SeatClaimResult> {
   const hash = sha256(token);
@@ -88,6 +101,8 @@ export async function claimSeat(session: Session, token: string, input: SeatClai
     const seat = claimed.playerId;
     const browser = await playerFor(tx, session.authUserId);
     if (browser?.id === seat) return { groupId: group.id };
+    await holdStill(tx, browser ? [seat, browser.id] : [seat]);
+    const at = now();
 
     const { canClaim, replaces } = await assess(tx, group, seat, browser);
     if (!canClaim) {
@@ -100,6 +115,10 @@ export async function claimSeat(session: Session, token: string, input: SeatClai
       if (input.confirmReplace !== true) {
         throw new ApiError("ALREADY_MEMBER", `This would replace ${replaces} in this group. Confirm to go on.`);
       }
+      // This browser made these itself, so it goes on seeing them: see S13 in views.
+      await tx`
+        update guesses g set created_at = ${at} from rounds r
+        where r.id = g.round_id and r.group_id = ${group.id} and r.finished_at is null and g.player_id = ${browser!.id}`;
       await moveSeat(tx, group.id, browser!.id, seat);
     }
 
@@ -113,16 +132,21 @@ export async function claimSeat(session: Session, token: string, input: SeatClai
       await moveSeat(tx, group.id, seat, keeper);
     }
     await tx`
-      insert into identities (auth_user_id, player_id, created_at) values (${session.authUserId}, ${keeper}, ${now()})
+      insert into identities (auth_user_id, player_id, created_at) values (${session.authUserId}, ${keeper}, ${at})
       on conflict (auth_user_id) do update set player_id = excluded.player_id, created_at = excluded.created_at`;
+    // What this browser was before: if no login reaches it now, its name goes too (S14).
+    if (browser) {
+      const reachable = await tx`select 1 from identities where player_id = ${browser.id} limit 1`;
+      if (reachable.length === 0) await anonymise(tx, browser.id);
+    }
     return { groupId: group.id };
   });
 }
 
 async function copyOf(tx: Sql, playerId: string): Promise<string> {
   const [copy] = await tx<{ id: string }[]>`
-    insert into players (display_name, colour, accessory, birth_day, birth_month, adult_confirmed_at)
-    select display_name, colour, accessory, birth_day, birth_month, adult_confirmed_at
+    insert into players (display_name, colour, accessory, birth_day, birth_month, adult_confirmed_at, copied_from)
+    select display_name, colour, accessory, birth_day, birth_month, adult_confirmed_at, id
     from players where id = ${playerId}
     returning id`;
   return copy!.id;

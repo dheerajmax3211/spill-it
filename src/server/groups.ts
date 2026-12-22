@@ -40,7 +40,12 @@ type Profile = Pick<JoinBody, "name" | "colour" | "accessory">;
 /** The session's player, created on first join or group. One at a time per login. */
 async function upsertPlayer(tx: Sql, session: Session, profile: Profile): Promise<Player> {
   await tx`select pg_advisory_xact_lock(hashtextextended(${session.authUserId}, 0))`;
-  const existing = await playerFor(tx, session.authUserId);
+  let existing = await playerFor(tx, session.authUserId);
+  if (existing) {
+    // A seat claim may be deciding what this player has (S15): wait for it, then look again.
+    await tx`select 1 from players where id = ${existing.id} for no key update`;
+    existing = await playerFor(tx, session.authUserId);
+  }
   if (existing) {
     await tx`
       update players set display_name = ${profile.name}, colour = ${profile.colour}, accessory = ${profile.accessory}

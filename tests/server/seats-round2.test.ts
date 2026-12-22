@@ -1,0 +1,173 @@
+// The second security round: S13–S16.
+import { setTimeout as sleep } from "node:timers/promises";
+import postgres from "postgres";
+import { afterAll, describe, expect, it } from "vitest";
+import type { MeResult, Recordings, SeatLinkResult, Story } from "@/contract/api";
+import { testEnv } from "./config";
+import {
+  Browser, type Game, answer, createGroup, groupOf, guess, ist, join, ok, profile, resetClock, round, setNow, sql, today,
+  uploadAudio,
+} from "./helpers";
+import { tone } from "./tone";
+
+const other = postgres(testEnv.DATABASE_URL!, { max: 3, onnotice: () => {} });
+afterAll(async () => {
+  await other.end();
+  await resetClock();
+});
+
+async function seatPath(game: Game, playerId: string): Promise<string> {
+  const link = ok(await game.host.post<SeatLinkResult>(`/api/groups/${game.groupId}/members/${playerId}/seat-link`));
+  return `/api/seat/${link.url.split("/seat/")[1]}`;
+}
+const groupIds = async (who: Browser) => ok(await who.get("/api/groups")).groups.map((g: { id: string }) => g.id);
+const row = async (playerId: string) =>
+  (await sql`select display_name, birth_day, deleted_at from players where id = ${playerId}`)[0]!;
+const me = async (who: Browser) => ok(await who.get<MeResult>("/api/me")).player!;
+
+/** A member of `game` who is also in another group, with a birthday. */
+async function memberOfTwo(game: Game) {
+  const member = game.players[1]!;
+  const elsewhere = await createGroup();
+  await join(elsewhere, { browser: member });
+  ok(await member.patch("/api/me", { birthDay: 4, birthMonth: 5 }));
+  return { member, elsewhere };
+}
+
+describe("S13: a guess is the guesser's own until the reveal", () => {
+  it("is not shown to a login attached afterwards", async () => {
+    await setNow(ist("2044-03-07T10:00:00"));
+    const game = await groupOf(4);
+    await setNow(ist("2044-03-08T09:00:00"));
+    const guesser = (await round(game)).others.find((p) => p !== game.host)!;
+    ok(await guess(game, guesser, 2));
+    expect((await today(game, guesser)).current!.myGuess).toBe(2);
+    const claimer = await Browser.signedIn();
+    ok(await claimer.post(await seatPath(game, guesser.playerId)));
+    const view = await today(game, claimer);
+    expect(view.current!.myGuess).toBeNull();
+    // The screen can still tell that this seat has guessed.
+    expect(view.current!.guessedPlayerIds).toContain(view.me.id);
+  });
+});
+
+describe("S14: no named copy is left behind", () => {
+  it("goes when the original account is deleted, and so does a copy of the copy", async () => {
+    await setNow(ist("2044-03-14T10:00:00"));
+    const game = await groupOf(3);
+    const { member } = await memberOfTwo(game);
+    const first = await Browser.signedIn();
+    ok(await first.post(await seatPath(game, member.playerId)));
+    const copy = (await me(first)).id;
+    await join(await groupOf(1), { browser: first });
+    const second = await Browser.signedIn();
+    ok(await second.post(await seatPath(game, copy)));
+    const copyOfCopy = (await me(second)).id;
+    expect(new Set([member.playerId, copy, copyOfCopy]).size).toBe(3);
+
+    ok(await member.del("/api/me", { confirm: "DELETE" }));
+    for (const id of [member.playerId, copy, copyOfCopy]) {
+      expect(await row(id)).toMatchObject({ displayName: "Deleted player", birthDay: null });
+    }
+    expect((await today(game)).members).toHaveLength(2);
+    expect((await second.get("/api/me")).body.player).toBeNull();
+  });
+
+  it("does not take the original with it when the copy is deleted", async () => {
+    await setNow(ist("2044-03-16T10:00:00"));
+    const game = await groupOf(3);
+    const { member, elsewhere } = await memberOfTwo(game);
+    const claimer = await Browser.signedIn();
+    ok(await claimer.post(await seatPath(game, member.playerId)));
+    ok(await claimer.del("/api/me", { confirm: "DELETE" }));
+    expect(await row(member.playerId)).toMatchObject({ displayName: "Arjun", deletedAt: null });
+    expect(await groupIds(member)).toEqual([elsewhere.groupId]);
+  });
+
+  it("clears a replaced second seat that no login can reach", async () => {
+    await setNow(ist("2044-03-18T10:00:00"));
+    const game = await groupOf(3);
+    const again = await join(game);
+    const secondSeat = again.playerId;
+    ok(await again.patch("/api/me", { birthDay: 4, birthMonth: 5 }));
+    ok(await again.post(await seatPath(game, game.players[1]!.playerId), { confirmReplace: true }));
+    expect(await row(secondSeat)).toMatchObject({ displayName: "Deleted player", birthDay: null });
+    expect((await me(again)).name).toBe("Arjun");
+  });
+});
+
+describe("S15: nothing moves under a claim while it decides", () => {
+  it("makes a join and an email wait, so the claimer gets neither", async () => {
+    await setNow(ist("2044-03-21T10:00:00"));
+    const game = await groupOf(3);
+    const victim = game.players[1]!;
+    const victimLogin = await victim.authUserId();
+    const elsewhere = await createGroup();
+    const claimer = await Browser.signedIn();
+    const path = await seatPath(game, victim.playerId);
+
+    // Hold the claim open just after it has decided, by locking the login row it is about to remove.
+    let release!: () => void;
+    let held!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const locked = new Promise<void>((r) => (held = r));
+    const holding = other.begin(async (tx) => {
+      await tx`select 1 from identities where auth_user_id = ${victimLogin} for update`;
+      held();
+      await gate;
+    });
+    let claim, joining, attaching;
+    try {
+      await locked;
+      claim = claimer.post(path);
+      await sleep(700);
+
+      joining = victim.post(`/api/g/${elsewhere.token}/join`, profile(1));
+      let attached = false;
+      const email = `lock-${Date.now()}@example.com`;
+      attaching = other`update auth.users set email = ${email} where id = ${victimLogin}`.then(() => (attached = true));
+      await sleep(700);
+      expect(attached).toBe(false);
+    } finally {
+      release();
+      await holding;
+    }
+    ok(await claim);
+    await joining;
+    await attaching;
+    expect(await groupIds(claimer)).toEqual([game.groupId]);
+    expect((await me(claimer)).email).toBeNull();
+  });
+});
+
+describe("S16: an answer that was never revealed stays unheard", () => {
+  it("is not in the recordings of whoever took the seat, even once its round is skipped", async () => {
+    await setNow(ist("2044-03-23T10:00:00"));
+    const game = await groupOf(4);
+    const { current, spotlight } = await round(game);
+    const { mediaId } = await uploadAudio(spotlight, tone(2), "audio/webm");
+    ok(await spotlight.post(`/api/rounds/${current.roundId}/answer`, { questionId: current.question.id, choice: 1, mediaId }));
+    const claimer = await Browser.signedIn();
+    ok(await claimer.post(await seatPath(game, spotlight.playerId)));
+    ok(await claimer.post(`/api/groups/${game.groupId}/leave`));
+    expect(ok(await claimer.get<Recordings>("/api/me/recordings")).items).toEqual([]);
+  });
+});
+
+describe("an author who has left", () => {
+  it("can still remove their typed answer", async () => {
+    await setNow(ist("2044-03-28T10:00:00"));
+    const game = await groupOf(4);
+    await setNow(ist("2044-03-29T09:00:00"));
+    const { current, spotlight, others } = await round(game);
+    await answer(game, 1, "words I left behind");
+    for (const member of others) ok(await guess(game, member, 1));
+    const stays = others.find((p) => p !== game.host)!;
+    ok(await spotlight.post(`/api/groups/${game.groupId}/leave`));
+    ok(await spotlight.del(`/api/rounds/${current.roundId}/clip`));
+    const story = ok(await stays.get<Story>(`/api/groups/${game.groupId}/story`));
+    expect(story.items.find((i) => i.roundId === current.roundId)).toMatchObject({ text: null, removed: true });
+    // Only their own: the rest of the group's past is closed to them.
+    expect((await spotlight.del(`/api/rounds/${game.teaserId}/clip`)).status).toBe(404);
+  });
+});

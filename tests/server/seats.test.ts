@@ -159,7 +159,7 @@ describe("S2 and H2: nobody is merged or deleted without knowing", () => {
 });
 
 describe("M1: a second seat that has only just started is folded into the first", () => {
-  it("keeps the pending guess and earlier history, and deletes no player", async () => {
+  it("keeps the pending guess and earlier history, and clears only the replaced seat", async () => {
     await setNow(ist("2042-04-07T10:00:00"));
     const game = await groupOf(3);
     const arjun = game.players[1]!;
@@ -183,7 +183,8 @@ describe("M1: a second seat that has only just started is folded into the first"
     expect(after.group.streak).toBe(before.group.streak);
     const story = ok(await again.get<Story>(`/api/groups/${game.groupId}/story`));
     expect(story.items.find((i) => i.day === "2042-04-07")).toMatchObject({ mine: true, text: "Arjun's own words" });
-    expect(await deleted(arjun.playerId, again.playerId)).toBe(0);
+    expect(await deleted(arjun.playerId)).toBe(0);
+    expect(await deleted(again.playerId)).toBe(1);
     expect((await arjun.get(`/api/groups/${game.groupId}/today`)).status).toBeGreaterThanOrEqual(401);
   });
 
