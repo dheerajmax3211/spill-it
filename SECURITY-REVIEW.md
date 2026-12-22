@@ -1,0 +1,126 @@
+# Security review
+
+Independent attack on a production build (`next build`, `next start` on port 3300, Next 16.5.3) with the local Supabase, 2026-12-22. The application code was not changed.
+
+**Result: 2 high, 3 medium, 7 low.** Both high findings come from seat links. The direct attacks on X1, X2, X3, X5, O9 and B5 failed. X4 holds against the API, database and storage directly, but S1 gets round it. O14 works as written, but its scope is unsafe (S1, S2).
+
+Tests: `tests/security/attacks.test.ts` (how to run is at its top). `it.fails` marks an open finding; when one is fixed its test goes red, so change it to `it`. They need a production build, so `pnpm test` does not include them. S8, S11 and S12 have no test there.
+
+## Findings
+
+### S1 (high): a host can take over any member, in all their groups, and read the answer early
+**Where:** `src/server/seats.ts:17-50` (`claimSeat`), `src/server/host.ts:53` (`createSeatLink`), `src/server/views.ts:130` (`myAnswer`).
+
+A seat link is made by the host for one group, but claiming it attaches the browser to the member's whole *player*. Nothing asks or tells the member.
+
+1. Three members; the spotlight answers.
+2. The host calls `POST /api/groups/:id/members/:spotlight/seat-link`.
+3. The host opens the link in a private window and claims it (new anonymous session).
+4. `GET /api/groups/:id/today` there returns `myAnswer: {"choice":3,"text":"SECRET-ANSWER"}`.
+5. The host guesses 3 in their normal window; it is accepted.
+
+The new browser also opened the victim's *other* groups (200), and the victim's anonymous browser was signed out (401). By the same route the host could edit or delete the victim's account, or claim a friend's seat and see that friend's view of the host's own birthday (B5). Those last three follow from the code and were not run.
+
+**Fix:** (a) make a claim cover one group only: give the browser its own player and move just that group's membership, rounds, guesses and media to it; (b) return no `myAnswer` to a login attached after the answer was saved, until the reveal. (a) alone does not stop step 4. Also tell the group when a seat moves.
+
+### S2 (high): opening someone else's seat link gives away or deletes your own account
+**Where:** `src/server/seats.ts:33-36` and `57-106` (`requireNewer`, `removeDuplicate`).
+
+The browser's existing player is assumed to be a duplicate. The check covers only the host and older members of the *same* group.
+
+- **Attack:** the attacker makes a group with a second player who has a saved email, creates that player's seat link and sends it to Bob, who hosts another group. Bob taps the claim button. Bob's player becomes "Deleted player", his birthday and logins go, and all his memberships move to the attacker's player. The email login stays attached to it, so the attacker opened Bob's group as **host** (`today` 200, `new-link` 200). Bob had a saved email; it did not protect him.
+- **Accident:** in a group of four, the newest member opens the second member's link. The newest member is deleted (3 left), and the second member is signed out.
+
+**Fix:** never merge memberships of other groups. Treat a player as a duplicate only if they have no other group, no email, no answers and no finished guesses; otherwise refuse with `ALREADY_MEMBER` and leave the link unused. Ask for confirmation, naming the seat being taken and the one being removed.
+
+### S3 (medium): a removed member can walk straight back in
+**Where:** `src/server/host.ts:44` (`removeFromGroup`), `src/server/membership.ts:11` (`addMember`).
+
+Removal keeps the invite link, which the removed person has. `POST /api/g/:token/join` returned 200 and the full story was readable again. This undoes R21.
+
+**Fix:** replace the invite token in the same transaction as a removal and tell the host to share the new link, or refuse removed players until the host allows them. A block by player alone can be avoided with a new anonymous login.
+
+### S4 (medium): a recording deleted while it converts stays in storage
+**Where:** `src/server/media.ts:64-71`.
+
+Upload a 19-second clip, call `complete`, and 120 ms later `DELETE /api/media/:id`. Both return 200; `clips/<id>.m4a` remains and no live row points at it, so nothing will remove it. This breaks X9. Account deletion uses the same `deleteMedia`, so X10 should be affected too (not run).
+
+**Fix:** if the final `update … where deleted_at is null` changes no row, delete the clip and return 404.
+
+### S5 (medium): an upload URL still works after the recording is deleted
+**Where:** `src/server/storage.ts:12` (`signedUploadUrl`), `src/server/media.ts:21-37`.
+
+The same URL accepted a file again after `complete` and after `DELETE /api/media/:id`. That file was still there after the account was deleted. Only the URL's holder can do it, and nobody can read the file through the app, but it is stored for good and escapes the upload count.
+
+**Fix:** a clean-up that removes `raw/` files with no `uploading` row (at upload time, or as a documented query through the Storage API).
+
+### S6 (low): the wrong email code moves you into someone else's account
+**Where:** `src/client/supabase.ts:75` (`verifyEmailCode`).
+
+Two seats ask to add the same address, the attacker's second. The victim types the newest code. `verifyOtp` succeeds and the victim's browser is now the **attacker's** player. The attacker needs the address and good timing.
+
+**Fix:** for `email_change`, compare the user id before and after; if it changed, restore the previous session and show an error.
+
+### S7 (low): a seat link outlives the host who made it
+**Where:** `src/server/membership.ts:31-54` (`removeMember`), `seat_links` table.
+
+A host makes a link, leaves, then claims it from a new browser: 200, and the group is readable. **Fix:** delete the group's unused seat links whenever the host changes.
+
+### S8 (low): one upload can start many ffmpeg processes
+**Where:** `src/server/media.ts:50-64`, `src/app/api/media/[id]/complete/route.ts`.
+
+Ten simultaneous `complete` calls for one upload all returned 200, with 10 conversion processes seen at once. `complete` has no limit. **Fix:** claim the row first (`uploading` → `converting`, needs a new status) and rate limit the route.
+
+### S9 (low): a former member sees the group's new name
+**Where:** `src/server/account.ts:94` (`recordings`).
+
+Leave, let the host rename the group, then `GET /api/me/recordings` shows the new name. **Fix:** return the group name only to current members.
+
+### S10 (low): some bad input gives 500 instead of 400 or 404
+**Where:** `src/server/validation.ts`, `src/server/views.ts:181-186`, `src/server/rounds.ts:63`.
+
+A NUL character in a link token (`/api/g/%00`, `/api/og/%00`, join), an event token, an answer's text or a media content type; and a story cursor whose id is 36 dashes. No details reach the caller, but each writes an error to the log. `/api/seat/%E0%A4%A` also gives 500, from Next itself. Names made only of invisible characters are accepted. **Fix:** check tokens against `^[A-Za-z0-9_-]{1,64}$`, strip control characters from answers, use the strict `UUID` pattern in the cursor, require a visible character in names.
+
+### S11 (low): rate limits trust the caller's headers unless a proxy overwrites them
+**Where:** `src/server/limits.ts:11`. Already explained in `DEPLOY.md` §5.
+
+With one address, requests past the 60th teaser guess got 429. With a new `X-Forwarded-For` each time, 63 of 63 passed, and `X-Real-IP` overrides both. **Fix:** make the trusted header a setting, and use neither by default off Vercel.
+
+### S12 (low): the local stack listens on every network interface
+**Where:** the local environment, not the deployed app. `lsof` shows Colima forwarding `*:54321-54324`, including Postgres with its default password; the Next servers also listen on all interfaces, and a development one accepts the test clock without an `Origin`. Whether another machine can connect was not tried. **Fix:** bind to 127.0.0.1, or do not run it on shared Wi-Fi.
+
+## Attacks that failed
+
+| Item | Tried | Result |
+|---|---|---|
+| X1 | REST schema and the `auth` and `storage` schemas, GraphQL, and the auth admin API, with the anon key and a real member's token | Schemas not exposed, GraphQL off, admin 403. Table-by-table reads and writes are in `tests/server/access.test.ts`, which I read but did not run |
+| X2 | List buckets and files, upload directly, use an upload token on a `clips/` path or as a download token | Empty lists, refused |
+| X3 | Searched all 76 browser files for the real secret key, database URL and token secret, and for their names; source maps | None. Only the publishable key is there |
+| X4 | Guesser reading today, story, groups, recordings, card.png and the pages before the reveal; `report`, `clip` and `posted` as hints | No answer; same error before and after the spotlight answered |
+| X4 timing | 30 right and 30 wrong guesses | Medians 48.6 and 44.6 ms. The guess route never compares with the answer, so this is taken as noise |
+| X4, W5 | Link info, page metadata and preview image before and after answering | Metadata and image identical. Link info differs only in the random suggested character |
+| R13 | Guess after reveal time, before anything settled | `ROUND_CLOSED` |
+| O9 | Altered, unsigned, empty, garbage and re-cased receipts, and one from another group | `INVALID_RECEIPT` |
+| O14 | Four claims at once, reuse, expired link, non-host making one, just opening the page | One 200 and three 410; 410; 410; 403; opening claims nothing |
+| B5 | Birthday person's today, story and birthdays before and after a gift request; own reminder; own gift; link page | Byte-identical; 404; the same 404 as for a friend with no birthday; nothing |
+| X8 | Changes from another site, `null`, a look-alike host and another port; `x-middleware-subrequest`; preflight | 403; no CORS header |
+| X8 headers | Production responses | CSP with a nonce and no `unsafe-eval`, `nosniff`, `DENY`. With an https `APP_URL`: HSTS and a `Secure` visitor cookie. The Supabase session cookie's flag was read in code only |
+| V3 | `GET` and `POST /api/test/clock`, `/dev/screens` in production | 404 |
+| X10 | A deleted account's old session: read, create, join | No player; 401; 401 |
+| Email takeover | Sign up someone's address with a password, let them confirm it by code, then use the password | `invalid_credentials` |
+| Audio | HLS and concat playlists, a playlist starting `ID3`, a truncated file, random bytes, a 10-minute clip in 634 KB | `BAD_AUDIO`. External references in MP4 are off by default in the bundled ffmpeg 6.0 |
+
+## Noted, not counted as findings
+- A visitor can guess the teaser wrong, guess again, and join with the right receipt; two people can use one receipt. The teaser never scores, so nothing is gained.
+- `X-Forwarded-Host` can satisfy the origin check, but a browser cannot set it from another site.
+- Audio URLs already issued work for up to 10 minutes after someone is removed, as designed.
+- A host can bring the reveal forward by removing the last person still to guess. No guess is possible afterwards.
+
+## Not tested
+- Hosted Supabase and Vercel: real forwarding headers, dashboard rate limits, HTTPS end to end.
+- Guessing 6-digit codes by brute force: local limits are set very high, so it depends on the hosted settings.
+- Turnstile.
+- Known flaws in ffmpeg 6.0's decoders, and fuzzing with crafted media. Dependencies were not audited.
+- Script injection in a real browser; the CSP was read, not attacked.
+- The IDOR sweep of every route was not repeated; `tests/server/idor.test.ts` covers it, and I read part of it.
+- One upload or conversion request in an early audio run failed with `ECONNRESET`. It did not happen again and the cause is unknown.
