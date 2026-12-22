@@ -7,6 +7,7 @@ The rules of the game are in `../DESIGN.md`, the design of the system in `../ARC
 ## Run it
 
 You need Node 22 or newer (built with 24.22), pnpm 11 (11.25) and a running Docker (Docker Desktop or `colima start`).
+With Colima, keep this folder inside your home folder. Colima cannot see files elsewhere, so the sign-in code email template arrives as an empty folder and emails go out in Supabase's default form (and `tests/server/email.test.ts` fails).
 
 ```bash
 pnpm install
