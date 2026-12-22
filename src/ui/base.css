@@ -74,6 +74,8 @@
  * thing to tap stays on screen. Nothing changes at the drawn size.
  */
 @custom-variant short (@media (max-height: 760px));
+/* Shorter than the screens were drawn: for the few that are full at 844px. */
+@custom-variant under-844 (@media (max-height: 843px));
 
 :root {
   /* The tab bar's height, for anything pinned above it. */

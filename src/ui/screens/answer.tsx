@@ -45,7 +45,7 @@ function Options({ question, choice, onPick, height, gap }: Pick<PickProps, "que
  * The text box and its Save, which stays in view. A direct child of the tall column, so that
  * the dock can stick above the tab bar.
  */
-function TypedAnswer({ tabs, choice, text, busy, error, onText, onSaveText }: PickProps & { tabs?: boolean }) {
+function TypedAnswer({ tabs, choice, text, busy, error, onText, onSaveText, onType }: PickProps & { tabs?: boolean }) {
   return (
     <form
       className="contents"
@@ -55,8 +55,16 @@ function TypedAnswer({ tabs, choice, text, busy, error, onText, onSaveText }: Pi
       }}
     >
       <TextBox
-        className={cx("mt-4", tabs && "short:mt-2 short:[&_textarea]:h-16 short:[&_textarea]:py-2")}
+        // Above the tab bar there is less room: a smaller box, and the way back to the mic beside its label.
+        className={tabs ? "mt-1 [&_textarea]:h-16 [&_textarea]:py-2" : "mt-4"}
         label="Say why"
+        action={
+          tabs && (
+            <TextButton className="-my-3 text-14" onClick={() => onType(false)}>
+              Use the mic instead
+            </TextButton>
+          )
+        }
         max={LIMITS.textAnswerMax}
         value={text}
         aria-invalid={error && choice !== null ? true : undefined}
@@ -65,7 +73,7 @@ function TypedAnswer({ tabs, choice, text, busy, error, onText, onSaveText }: Pi
         onFocus={(e) => e.currentTarget.scrollIntoView({ block: "center" })}
         placeholder="Because…"
       />
-      <Dock tabs={tabs} className="mt-2 pb-2">
+      <Dock tabs={tabs} className={tabs ? "mt-1 gap-1! pt-0! pb-2" : "mt-2 pb-2"}>
         {error && <Notice>{error}</Notice>}
         <Button data-main type="submit" busy={busy} busyLabel="Saving…">
           Save
@@ -135,8 +143,8 @@ export function SpotlightPickScreen({ frame, look, canSwap, swapping, onSwap, ..
   return (
     <GroupFrame frame={frame} tab="today">
       <div ref={ref} className="flex flex-1 flex-col px-6 pt-2 short:pt-0">
-        {/* Typing on a short screen, the character and the title make way so the box clears Save. */}
-        <Stage look={look} mood="shock" size={112} top={66} half={140} className={props.typing ? "short:hidden" : undefined} />
+        {/* Typing, the box has to clear Save: below the drawn height the character makes way, and on a short screen the title too. */}
+        <Stage look={look} mood="shock" size={112} top={66} half={140} className={props.typing ? "under-844:hidden" : undefined} />
         <h1 className={cx("mt-d6 text-center text-34 text-accent short:mt-0 short:text-27", props.typing && "short:sr-only")}>You&rsquo;re up!</h1>
         <h2 className="mt-d10 text-center text-19 short:mt-1 short:text-16">{props.question.you}</h2>
         <div className="mt-d15 short:mt-2">
@@ -148,12 +156,7 @@ export function SpotlightPickScreen({ frame, look, canSwap, swapping, onSwap, ..
           </TextButton>
         )}
         {props.typing ? (
-          <>
-            <TypedAnswer {...props} tabs />
-            <TextButton className="mt-1 w-full text-14" onClick={() => props.onType(false)}>
-              Use the mic instead
-            </TextButton>
-          </>
+          <TypedAnswer {...props} tabs />
         ) : (
           <div className={`flex flex-col items-center short:mt-1 short:flex-row short:justify-center short:gap-1 ${canSwap ? "mt-2" : "mt-6"}`}>
             <div className="shrink-0 short:[zoom:0.75]">

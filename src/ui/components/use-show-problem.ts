@@ -25,6 +25,8 @@ export function useShowProblem<T extends HTMLElement = HTMLFormElement>(problem:
     field?.focus({ preventScroll: true });
     if ([field, message].every((el) => !el || inView(el))) return;
     (field ?? message).scrollIntoView({ block: "center" });
+    // Centring the field can leave its message behind the tab bar; the message is what has to be read.
+    if (field && !inView(message)) message.scrollIntoView({ block: "center" });
   }, [problem, tries]);
   return { ref, tried: () => setTries((n) => n + 1) };
 }

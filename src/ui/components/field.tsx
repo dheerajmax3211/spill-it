@@ -28,13 +28,17 @@ export function Field({ label, error, hint, className, ...props }: InputHTMLAttr
   );
 }
 
-export function TextBox({ label, max, value, className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; max: number; value: string }) {
+export function TextBox({ label, action, max, value, className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; action?: ReactNode; max: number; value: string }) {
   const id = useId();
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-d6 block text-13 font-bold text-muted">
-        {label}
-      </label>
+      {/* The action shares the label's line, so it costs a short screen no height. */}
+      <div className="mb-d6 flex items-center justify-between gap-3">
+        <label htmlFor={id} className="text-13 font-bold text-muted">
+          {label}
+        </label>
+        {action}
+      </div>
       <textarea id={id} value={value} maxLength={max} rows={3} className={`${box} block resize-none border-line py-3 leading-snug`} aria-describedby={`${id}-count`} {...props} />
       <p id={`${id}-count`} className="mt-1 text-right text-13 font-bold tabular-nums text-muted">
         {value.length} / {max}

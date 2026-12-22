@@ -26,6 +26,7 @@ const SIZES = {
   "360x640": [360, 640],
   "375x667": [375, 667],
   "390x664": [390, 664],
+  "390x780": [390, 780],
 };
 const sizes = arg("sizes") ?? Object.keys(SIZES);
 
@@ -82,8 +83,7 @@ const hiddenActions = () => {
     const seen = [rect.top + 3, rect.bottom - 6].every((y) => message.contains(document.elementFromPoint(rect.left + rect.width / 2, y)));
     if (!seen) problems.push(`message hidden: "${message.textContent.trim().slice(0, 40)}" ${Math.round(rect.top)}..${Math.round(rect.bottom)} of ${innerHeight}`);
   }
-  // At rest, no character goes under the top bar and, on a short screen, no text box under a
-  // docked button. (At 390x844 a box shares a few pixels with the dock once it shows an error.)
+  // At rest, no character goes under the top bar and nothing typed into goes under a docked bar.
   const meet = (a, b) => a.width && b.width && a.left < b.right && a.right > b.left && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
   for (const drawing of root.querySelectorAll(".char-body")) {
     const parts = [...drawing.closest("svg").querySelectorAll("path, circle, ellipse, rect")].map((e) => e.getBoundingClientRect());
@@ -91,10 +91,13 @@ const hiddenActions = () => {
       if (parts.some((part) => meet(part, pill.getBoundingClientRect()))) problems.push("character under the top bar");
     }
   }
-  for (const box of innerHeight <= 760 ? root.querySelectorAll("textarea") : []) {
-    for (const dock of root.querySelectorAll(".sticky:not(nav)")) {
-      if (meet(box.getBoundingClientRect(), dock.getBoundingClientRect())) problems.push("text box under the docked button");
-    }
+  // The text box goes with its label and count. The other way of answering is part of the check:
+  // it must not sit behind a button dock or the tab bar.
+  const bars = [...root.querySelectorAll(".sticky, nav")];
+  const typed = [...root.querySelectorAll("textarea")].map((e) => [e.parentElement, "text box"]);
+  const other = [...root.querySelectorAll("button")].filter((e) => e.textContent.trim() === "Use the mic instead").map((e) => [e, "way back to the mic"]);
+  for (const [el, what] of [...typed, ...other]) {
+    if (bars.some((bar) => !bar.contains(el) && meet(el.getBoundingClientRect(), bar.getBoundingClientRect()))) problems.push(`${what} behind a docked bar`);
   }
   return [...new Set(problems)];
 };
