@@ -90,7 +90,11 @@ Every bug found while building version one, with the commit that fixed it and th
 | `/new` and the group link did the same | ui | `1c06d77` | `e2e/12-failed-load.spec.ts`: "N5 U7: the new-group form waits until it knows whether this browser has a seat" and "N5 U7: on a group link, someone with a seat elsewhere is not asked who they are from scratch" |
 | Radii and spacing were written as raw values in the screens | review U2 | `f771e8c` | `src/ui/theme.test.ts`: "no radius or spacing is written as a raw value" |
 | At 360x640 the reveal character went under the top bar | ui | `2d1410f` | Script `shoot.mjs`: "character under the top bar" |
-| At 360x640 the box for a typed answer went under Save | ui | `2d1410f` | Script `shoot.mjs`: "text box under the docked button" |
+| At 360x640 the box for a typed answer went under Save | ui | `2d1410f` | Script `shoot.mjs`: "behind a docked bar" |
+| "Type it instead" and its hint on 12 were behind the tab bar at 390x780 | review N6 | `63b6a7f` | Script `shoot.mjs`: "behind a docked bar" |
+| At 320x568, controls on 03, 10 and 12 started under a bar or off the screen | ui | `63b6a7f` | Script `shoot.mjs`, which now includes 320x568 |
+| "Post the reveal" could be tapped again while the first post was being recorded | review N7 | `63b6a7f` | `e2e/10-prototype-links.spec.ts`: "U9 row 3: 16 cannot be tapped a second time while a sent post is still being recorded" |
+| "Tease" on 17 had the same fault | ui | `aa93c7d` | `e2e/10-prototype-links.spec.ts`: 'U9 row 3: 17 "Tease" cannot be tapped a second time while it is being recorded, and a closed share re-enables it' |
 
 ## Still open or accepted
 

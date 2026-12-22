@@ -61,8 +61,8 @@ This is the first step for every host, and the box always starts empty, so a new
 - **N3. Fixed (`a68b240`).** A form error on 02 was printed over the accessories. The dock is now solid when it holds a message.
 - **N4. Reworded questions need a reseed.** The curly-quote edit changed the text the seed matches on. A database that is already seeded keeps the old wording until `scripts/seed.mjs` runs; after that a group could see a reworded question again within 180 days. A new database is not affected.
 - **N5. Fixed (read; `356da31`, `1c06d77`).** `/` and `/me/account` treated a failed first load as "you have no seat". They now show the offline or error screen with "Try again" unless the server says there is no seat. `/new` and the group link had the same fault and got the same fix. Test: `e2e/12-failed-load.spec.ts`.
-- **N6. Open.** On 12 at 390x780, before typing, "Type it instead" starts behind the tab bar and the hint above it is cut (`12-today-spotlight--390x780.png`; also `--swap-used`). The mic is in view and a small scroll shows the rest. *Fix:* use the short layout, with the words beside the mic, below 844px as the typed state does.
-- **N7. Open.** On 16, "Post the reveal" can be tapped again after a share closes, until the server has answered and the page has reloaded; on a slow connection that opens a second share. Read. `src/client/containers/group-today.tsx` (`post`). The server keeps one poster, so nothing is stored wrongly. *Fix:* keep the button busy from the tap until `post` returns.
+- **N6. Fixed (screens; `63b6a7f`).** On 12 at 390x780, "Type it instead" started behind the tab bar and the hint above it was cut. Both now stand beside the mic on any screen shorter than 844px.
+- **N7. Fixed (read; `63b6a7f`, `aa93c7d`).** On 16, "Post the reveal" could be tapped again after a share closed, until the server had answered. It now says "Posting…" and is off from the tap until then; a cancelled share turns it back on. "Tease" on 17 had the same fault and got the same fix.
 
 ### Requirements
 
@@ -74,6 +74,8 @@ U1, U2, U4, U5, U7, U11, B2, B4 and X12 can be ticked. U1 is about screens being
 **Final line, code at `afd91bc`:** all 106 of 106 gallery screens and states have been inspected by eye: 95 at `364776e`, 6 at `2ce39a1`, and now the last 5 (`16-today-reveal--live`, and 01 and 26 offline and error) plus all six states of 12 again, at 9 sizes. The rest were not looked at again after later changes; `proof/screens/report.json` finds no problem in any of the 106. No high is open. One medium is open: M4, the owner's decision.
 
 **After `ad59798` (D39):** no new high or medium. `?setup=group` opens only for the host, and only before the first answer; the server checks the host again on the rename. Going Back edits the same group and never creates one; the form is locked while it saves; a cancelled share stays on 16. Read, not run: the new e2e tests had no recorded pass yet. The two new states (03 and 12 with the link copied) and 16 posted were looked at in 9 sizes, so 108 of 108 screens and states have been inspected. V4 still holds. Open: M4 (medium, the owner's), and N6 and N7 (low).
+
+**After `63b6a7f` and `aa93c7d`:** no new high or medium. N6 and N7 are fixed. All 109 of 109 gallery screens and states have now been inspected, every one of them at 320x568 in this pass; `02-create-group--edit` and the changed states of 12 at the other sizes too. V4 still holds. The two new e2e tests were read, not run. Open: M4 (medium, the owner's).
 
 ## 1. Question bank
 
