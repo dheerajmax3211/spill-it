@@ -67,6 +67,8 @@ function Today({ view, setup, reload }: { view: TodayView; setup: Setup; reload:
     ? { player: current.spotlight, isYou: nextIsMe, when: nextDay(current.day, today), opens: current.isOpen ? null : clockIn(group.timezone, current.opensAt) }
     : null;
 
+  // A browser that took over a seat after the guess gets no `myGuess` back, though the guess stands.
+  const hasGuessed = !!current?.guessedPlayerIds.includes(me.id);
   useScrollTop(
     setup ??
       (showReveal
@@ -79,7 +81,7 @@ function Today({ view, setup, reload }: { view: TodayView; setup: Setup; reload:
               : current.spotlightAnswered
                 ? "waiting"
                 : "turn"
-            : current.myGuess === null
+            : !hasGuessed
               ? "guess"
               : "waiting"),
   );
@@ -200,7 +202,7 @@ function Today({ view, setup, reload }: { view: TodayView; setup: Setup; reload:
     );
   }
 
-  if (!nextIsMe && current.myGuess === null) {
+  if (!nextIsMe && !hasGuessed) {
     return withExtras(
       <Refresh reload={reload}>
         <Guess
