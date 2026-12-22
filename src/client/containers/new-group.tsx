@@ -9,11 +9,13 @@ import { ensureSession } from "@/client/supabase";
 import { useResource } from "@/client/use-resource";
 import { LoadingScreen } from "@/ui/components/states";
 import { checkCreateGroup, CreateGroupScreen, type CreateGroupErrors, type CreateGroupValues } from "@/ui/screens/create-group";
+import { couldNotTell, Gate } from "./gate";
 
 export function NewGroup() {
   // Someone who already plays keeps their name and face unless they change them here.
   const me = useResource("me", () => api<MeResult>("/api/me"));
   if (me.loading) return <LoadingScreen />;
+  if (couldNotTell(me)) return <Gate resource={me}>{() => null}</Gate>;
   return <CreateForm player={me.data?.player ?? null} />;
 }
 

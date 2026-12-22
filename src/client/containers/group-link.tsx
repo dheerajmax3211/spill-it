@@ -15,6 +15,7 @@ import { ErrorScreen, LoadingScreen, OfflineScreen } from "@/ui/components/state
 import { BirthdayScreen } from "@/ui/screens/birthday";
 import { checkJoin, LinkClosedScreen, LinkGuessScreen, LinkJoinScreen, type JoinErrors, type JoinValues } from "@/ui/screens/link";
 import { CharacterScreen } from "@/ui/screens/settings";
+import { couldNotTell, Gate } from "./gate";
 
 const opened = new Set<string>();
 
@@ -52,6 +53,8 @@ export function GroupLink({ token }: { token: string }) {
   }
   if (memberOf || me.loading) return <LoadingScreen />;
   if (info.data.full && info.data.viewer !== "member") return <LinkClosedScreen reason="full" groupName={info.data.groupName} />;
+  // The join form is filled in from their seat, if they have one; a failed call does not say they have none.
+  if (couldNotTell(me)) return <Gate resource={me}>{() => null}</Gate>;
   return (
     <Visitor
       token={token}
