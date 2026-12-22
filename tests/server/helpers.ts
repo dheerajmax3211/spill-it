@@ -17,7 +17,11 @@ export const sql = postgres(testEnv.DATABASE_URL!, {
   types: { day: { to: 1082, from: [1082], serialize: (x: string) => x, parse: (x: string) => x } },
 });
 
-export interface Reply<T = any> {
+// A reply's body is whatever the route sent; tests assert on it directly.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Json = any;
+
+export interface Reply<T = Json> {
   status: number;
   body: T;
   headers: Headers;
@@ -76,7 +80,7 @@ export class Browser {
     return (await this.supabase.auth.getSession()).data.session!.user.id;
   }
 
-  async request<T = any>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<Reply<T>> {
+  async request<T = Json>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<Reply<T>> {
     const response = await fetch(path.startsWith("http") ? path : `${BASE}${path}`, {
       method,
       redirect: "manual",
@@ -102,10 +106,10 @@ export class Browser {
     return { status: response.status, body: parsed as T, headers: response.headers, bytes };
   }
 
-  get = <T = any>(path: string) => this.request<T>("GET", path);
-  post = <T = any>(path: string, body?: unknown) => this.request<T>("POST", path, body);
-  patch = <T = any>(path: string, body?: unknown) => this.request<T>("PATCH", path, body);
-  del = <T = any>(path: string, body?: unknown) => this.request<T>("DELETE", path, body);
+  get = <T = Json>(path: string) => this.request<T>("GET", path);
+  post = <T = Json>(path: string, body?: unknown) => this.request<T>("POST", path, body);
+  patch = <T = Json>(path: string, body?: unknown) => this.request<T>("PATCH", path, body);
+  del = <T = Json>(path: string, body?: unknown) => this.request<T>("DELETE", path, body);
 }
 
 /** Fails loudly, with the server's message, when a call that should work does not. */

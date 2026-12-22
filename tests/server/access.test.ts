@@ -14,7 +14,6 @@ const key = testEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 let game: Game;
 let mediaId: string;
 let storagePath: string;
-const SECRET = "the-secret-typed-answer";
 
 /** A client holding one member's own access token, as a hostile script in their browser would. */
 async function clientFor(browser: Browser): Promise<SupabaseClient> {

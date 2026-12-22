@@ -10,7 +10,8 @@ const request = (method: string, headers: Record<string, string> = {}, path = "/
 
 describe("X8: origin checks on every change", () => {
   it.each(["POST", "PUT", "PATCH", "DELETE"])("%s needs our own origin", async (method) => {
-    for (const headers of [{}, { origin: "https://evil.example" }, { origin: "null" }, { origin: "https://spotlight.test.evil.example" }]) {
+    const foreign: Record<string, string>[] = [{}, { origin: "https://evil.example" }, { origin: "null" }, { origin: "https://spotlight.test.evil.example" }];
+    for (const headers of foreign) {
       expect((await proxy(request(method, headers))).status).toBe(403);
     }
     expect((await proxy(request(method, { origin: "https://spotlight.test" }))).status).toBe(200);
