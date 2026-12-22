@@ -1,0 +1,956 @@
+{
+  "01-landing": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "01-landing--offline": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "01-landing--error": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "02-create-group": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "02-create-group--errors": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "02-create-group--adult": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "02-create-group--refused": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "03-first-answer": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "03-first-answer--no-pick": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "03-first-answer--typed-empty": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "03-first-answer--typed": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "03-first-answer--error": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "04-recording": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "05-review-recording": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "05-review-recording--upload-failed": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "06-invite": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "06-invite--copied": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "07-waiting-room": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "07-waiting-room--one-member": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "07-waiting-room--teaser-missing": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "08-link-guess": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "08-link-guess--in-app": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "08-link-guess--new-group": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "08-link-replaced": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "08-link-group-full": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "09-link-reveal-join": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "09-link-reveal-join--wrong": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "09-link-reveal-join--typed": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "09-link-reveal-join--errors": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "09-link-join--no-teaser": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "10-birthday": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "10-birthday--invalid": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "10-birthday--from-settings": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "11-mic-blocked": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "11-mic-blocked--denied": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "12-today-spotlight": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "12-today-spotlight--no-pick": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "12-today-spotlight--swap-used": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "12-today-spotlight--typed": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "12-today-spotlight--typed-empty": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "12-today-spotlight--typed-no-pick": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "13-post-question": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "14-today-guess": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "14-today-guess--nothing-picked": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "14-today-guess--not-open": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "14-today-guess--banner": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "14-today-guess--long": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "15-today-waiting": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "15-today-waiting--on-spotlight": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "15-today-waiting--several": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "15-today-waiting--as-spotlight": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "16-today-reveal": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "16-today-reveal--live": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "16-today-reveal--nobody-right": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "16-today-reveal--everybody-right": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "16-today-reveal--typed": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "16-today-reveal--posted": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "16-today-reveal--removed": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "16-today-reveal--next-open": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "16-today-reveal--long": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "17-day-skipped": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "17-day-skipped--left": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "18-story": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "18-story--empty": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "18-story--more-and-states": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "19-clip-menu": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "19-clip-menu--member": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "19-clip-menu--own": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "19-clip-menu--own-typed": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "20-birthdays": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "20-birthdays--gift-off": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "20-birthdays--none": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "21-gift-request": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "22-settings": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "22-settings--member": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "23-edit-character": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "24-group-settings": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "24-group-settings--seat-link": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "24-group-settings--long": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "24-group-settings--new-link": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "25-group-switcher": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "26-save-account": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "26-save-account--code": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "26-save-account--has-seat": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "26-save-account--wrong-code": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "26-save-account--done": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "26-save-account--offline": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "26-save-account--error": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "27-my-recordings": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "27-my-recordings--empty": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "28-confirm-sheet": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "28-confirm-sheet--leave": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "28-confirm-sheet--remove-member": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "28-confirm-sheet--new-link": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "28-confirm-sheet--delete-recording": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "seat--ready": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "seat--replaces": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "seat--refused": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "seat--invalid": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "state--loading": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "state--offline": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "state--error": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "state--not-found": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "state--signed-out": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "privacy": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  },
+  "terms": {
+    "layout": {},
+    "console": [],
+    "axe": {
+      "320": [],
+      "390": [],
+      "360x640": []
+    }
+  }
+}
