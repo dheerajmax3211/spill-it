@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { BackBar, TabBar } from "@/ui/components/bars";
 import { ConfirmSheet } from "@/ui/components/confirm-sheet";
 import type { Frame } from "@/ui/components/group-frame";
@@ -141,7 +141,13 @@ const waiting = (kind: "one" | "spotlight" | "several" | "mine") => (
   />
 );
 
-const revealScreen = (kind: "base" | "nobody" | "all" | "typed" | "posted" | "removed" | "next-open" | "long") => {
+/** The reveal with the talking state the real container has, so the speaker’s mouth moves while audio plays. */
+function TalkingReveal(props: ComponentProps<typeof RevealScreen>) {
+  const [talking, setTalking] = useState(false);
+  return <RevealScreen {...props} talking={talking} onTalking={setTalking} />;
+}
+
+const revealScreen = (kind: "base" | "live" | "nobody" | "all" | "typed" | "posted" | "removed" | "next-open" | "long") => {
   const guesses =
     kind === "nobody"
       ? reveal.guesses.map((g) => (g.correct ? { ...g, choice: 3, correct: false } : g))
@@ -149,7 +155,7 @@ const revealScreen = (kind: "base" | "nobody" | "all" | "typed" | "posted" | "re
         ? reveal.guesses.map((g) => ({ ...g, choice: 1, correct: true }))
         : reveal.guesses;
   return (
-    <RevealScreen
+    <TalkingReveal
       frame={frame(13)}
       result={{
         ...reveal,
@@ -163,7 +169,8 @@ const revealScreen = (kind: "base" | "nobody" | "all" | "typed" | "posted" | "re
       isSpotlight={false}
       meId={dheeraj.id}
       next={{ player: arjun, isYou: false, when: kind === "next-open" ? "Today" : "Tomorrow", opens: kind === "next-open" ? null : "8 am" }}
-      demoProgress={0.35}
+      // "live" is for trying the player and recording it: it starts from an unplayed waveform.
+      demoProgress={kind === "live" ? undefined : 0.35}
       onContinue={kind === "next-open" ? no : undefined}
       continueLabel="See today’s"
       onPost={no}
@@ -344,6 +351,7 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   "15-today-waiting--several": () => waiting("several"),
   "15-today-waiting--as-spotlight": () => waiting("mine"),
   "16-today-reveal": () => revealScreen("base"),
+  "16-today-reveal--live": () => revealScreen("live"),
   "16-today-reveal--nobody-right": () => revealScreen("nobody"),
   "16-today-reveal--everybody-right": () => revealScreen("all"),
   "16-today-reveal--typed": () => revealScreen("typed"),

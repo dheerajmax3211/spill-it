@@ -50,6 +50,7 @@ export const SCREEN_IDS = [
   "15-today-waiting--several",
   "15-today-waiting--as-spotlight",
   "16-today-reveal",
+  "16-today-reveal--live",
   "16-today-reveal--nobody-right",
   "16-today-reveal--everybody-right",
   "16-today-reveal--typed",
