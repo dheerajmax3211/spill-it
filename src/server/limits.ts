@@ -3,26 +3,8 @@ import type { NextRequest } from "next/server";
 import { now } from "./clock";
 import { db } from "./db";
 import { ApiError } from "./errors";
+import { LIMIT_RULES, type LimitName } from "./limit-rules";
 import { fingerprint } from "./tokens";
-
-const MINUTE = 60;
-const HOUR = 3600;
-const DAY = 86_400;
-
-// Friends often share one address (home Wi-Fi, mobile carrier), so address limits are generous.
-export const LIMIT_RULES = {
-  create: { max: 20, windowSeconds: HOUR },
-  linkLookup: { max: 120, windowSeconds: MINUTE },
-  teaserGuess: { max: 60, windowSeconds: HOUR },
-  join: { max: 60, windowSeconds: HOUR },
-  upload: { max: 30, windowSeconds: HOUR },
-  report: { max: 20, windowSeconds: HOUR },
-  seatClaim: { max: 30, windowSeconds: HOUR },
-  giftRequest: { max: 5, windowSeconds: DAY },
-  events: { max: 200, windowSeconds: MINUTE },
-} as const;
-
-export type LimitName = keyof typeof LIMIT_RULES;
 
 /** The caller's address. The hosting platform must set these headers itself (see DEPLOY.md). */
 export function address(headers: Headers | NextRequest["headers"]): string {
