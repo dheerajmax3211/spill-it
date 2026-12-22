@@ -105,7 +105,7 @@ export function GiftRequestScreen({ friend, busy, error, onBack, onMessage }: { 
         <h1 className="mx-auto mt-[18px] max-w-[260px] text-32">Make {friend.name} something</h1>
         <p className="mx-auto mt-5 max-w-[318px] text-15 font-semibold text-muted">Friends&rsquo; voices, stitched into one gift. We put it together by hand.</p>
         <div className="mt-5.5 rounded-[24px] border-[1.5px] border-line bg-surface px-4 pb-4 pt-2.5">
-          <p className="font-display text-38 font-extrabold leading-tight text-accent">&#8377;299</p>
+          <p className="font-display text-38 font-extrabold leading-tight text-accent">₹299</p>
           <p className="mt-2.5 text-13 font-semibold text-muted">Paid by UPI. Nothing is charged in this app.</p>
         </div>
         <ol className="mt-5.5 flex flex-col gap-4 text-left">

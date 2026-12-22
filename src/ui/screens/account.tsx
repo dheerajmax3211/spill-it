@@ -119,7 +119,7 @@ export function SaveAccountScreen({
   );
 }
 
-export interface RecordingEntry extends Recording {}
+export type RecordingEntry = Recording;
 
 /** 27. Your clips. */
 export function RecordingsScreen({ items, backHref, demoProgress, onDelete, onStale }: { items: RecordingEntry[]; backHref: string; demoProgress?: number; onDelete: (item: RecordingEntry) => void; onStale?: () => void }) {

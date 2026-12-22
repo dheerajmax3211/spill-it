@@ -6,6 +6,7 @@ import { Confetti } from "@/ui/components/confetti";
 import { GroupFrame, type Frame } from "@/ui/components/group-frame";
 import { ChevronRight } from "@/ui/components/icons";
 import { OptionButton, OptionRow } from "@/ui/components/option";
+import { BottomSheet } from "@/ui/components/sheet";
 import { Stage } from "@/ui/components/stage";
 import { Notice } from "@/ui/components/states";
 import { VoicePlayer } from "@/ui/components/voice";
@@ -140,7 +141,6 @@ export function TodayWaitingScreen({
   banner,
   onPoke,
   onPost,
-  onGuessAnswer,
 }: {
   frame: Frame;
   spotlight: PlayerRef;
@@ -155,7 +155,6 @@ export function TodayWaitingScreen({
   onPoke: () => void;
   /** The spotlight's way back to the question post. */
   onPost?: () => void;
-  onGuessAnswer?: () => void;
 }) {
   const missing = people.filter((p) => !p.done);
   const onlyOne = missing.length === 1 ? missing[0]!.player.name : null;
@@ -193,7 +192,6 @@ export function TodayWaitingScreen({
         </ul>
         {myPick && <p className="mt-3 text-14 font-bold text-muted">You said: {myPick}</p>}
         <div className="mt-8 flex flex-col gap-[11px]">
-          {onGuessAnswer && <Button onClick={onGuessAnswer}>Make your guess</Button>}
           {(forSpotlight || missing.length > 0) && (
             <Button kind="good" onClick={onPoke}>
               {pokeName ? `Poke ${pokeName} on WhatsApp` : "Poke them on WhatsApp"}
@@ -438,5 +436,30 @@ export function DaySkippedScreen({
         )}
       </div>
     </GroupFrame>
+  );
+}
+
+/** Asked of the host once the group is real: nobody else can bring the host back. */
+export function HostEmailSheet({ open, look, saveHref, onClose }: { open: boolean; look: Look; saveHref: string; onClose: () => void }) {
+  return (
+    <BottomSheet open={open} onClose={onClose} title="Keep your seat" hideTitle handle={false}>
+      <div className="flex flex-col items-center text-center">
+        <div className="mt-2">
+          <Character colour={look.colour} accessory={look.accessory} mood="wink" size={88} />
+        </div>
+        <p aria-hidden="true" className="mt-3 font-display text-27 font-extrabold">
+          Keep your seat
+        </p>
+        <p className="mx-auto mt-3 max-w-[300px] text-15 font-semibold text-muted">
+          Your crew is in. You&rsquo;re the host, so nobody can bring you back if this phone forgets you. An email can.
+        </p>
+      </div>
+      <ButtonLink href={saveHref} className="mt-6">
+        Add my email
+      </ButtonLink>
+      <TextButton tone="muted" className="mt-3 w-full text-16" onClick={onClose}>
+        Not now
+      </TextButton>
+    </BottomSheet>
   );
 }

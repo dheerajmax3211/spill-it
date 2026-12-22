@@ -40,3 +40,20 @@ export function sinceMonth(iso: string, now = new Date()): string {
   const month = MONTHS[date.getUTCMonth()] ?? "";
   return date.getUTCFullYear() === now.getUTCFullYear() ? month : `${month} ${date.getUTCFullYear()}`;
 }
+
+/** An instant as the group reads a clock: "9 pm", "9:30 pm". */
+export function clockIn(timezone: string, iso: string): string {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: timezone, hour: "numeric", minute: "2-digit", hour12: true }).formatToParts(new Date(iso));
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
+  const minute = part("minute");
+  return `${part("hour")}${minute === "00" ? "" : `:${minute}`} ${part("dayPeriod").toLowerCase()}`;
+}
+
+/** When guessing opens: "at 8 am", "tomorrow at 8 am", "on Friday at 8 am". */
+export function opensPhrase(timezone: string, iso: string, now = new Date()): string {
+  const day = nextDay(dayIn(timezone, new Date(iso)), dayIn(timezone, now));
+  const at = `at ${clockIn(timezone, iso)}`;
+  if (day === "Today") return at;
+  if (day === "Tomorrow") return `tomorrow ${at}`;
+  return `on ${day} ${at}`;
+}

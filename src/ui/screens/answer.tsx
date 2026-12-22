@@ -170,6 +170,7 @@ export function ReviewScreen({
   onTalking,
   onUse,
   onAgain,
+  onBack,
 }: {
   look: Look;
   src: string | null;
@@ -181,10 +182,12 @@ export function ReviewScreen({
   onTalking?: (talking: boolean) => void;
   onUse: () => void;
   onAgain: () => void;
+  /** Back to the question without recording. */
+  onBack: () => void;
 }) {
   return (
     <Screen>
-      <BackBar onBack={onAgain} />
+      <BackBar onBack={onBack} />
       <div className="flex flex-1 flex-col px-6 pt-11">
         <Stage look={look} mood="wink" size={150} top={100} talking={talking} />
         <h1 className="mt-[50px] text-center text-32">Happy with that?</h1>
@@ -232,7 +235,7 @@ export function MicBlockedScreen({
         <h1 className="mx-auto mt-9 max-w-[300px] text-30">This app is covering my ears</h1>
         <p className="mx-auto mt-5.5 max-w-[310px] text-15 font-semibold text-muted">
           {inApp
-            ? "Chat apps sometimes block the mic in their built-in browser. Open in Safari or Chrome and it will work. We'll remember you there."
+            ? "Chat apps sometimes block the mic in their built-in browser. Open in Safari or Chrome and it will work. Add your email first, or ask your host for a seat link, so it's still you there."
             : "The microphone is switched off for this page. Allow it in your browser's settings, then try again. Or just type."}
         </p>
         {hasDraft && <p className="mt-16 text-14 font-bold text-good">Your draft is saved.</p>}

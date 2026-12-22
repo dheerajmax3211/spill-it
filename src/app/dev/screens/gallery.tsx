@@ -285,9 +285,9 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   "03-first-answer--typed": () => <FirstAnswerScreen {...pick} typing text="Gadgets. Always gadgets." />,
   "03-first-answer--error": () => <FirstAnswerScreen {...pick} choice={null} hint="Pick one first, then say why." />,
   "04-recording": () => <RecordingScreen look={dheeraj} elapsedMs={7_400} onStop={no} onBack={no} />,
-  "05-review-recording": () => <ReviewScreen look={dheeraj} src="/dev/no-audio.m4a" durationMs={14_000} demoProgress={0.35} onUse={no} onAgain={no} />,
+  "05-review-recording": () => <ReviewScreen onBack={no} look={dheeraj} src="/dev/no-audio.m4a" durationMs={14_000} demoProgress={0.35} onUse={no} onAgain={no} />,
   "05-review-recording--upload-failed": () => (
-    <ReviewScreen look={dheeraj} src="/dev/no-audio.m4a" durationMs={14_000} error="The upload didn't get through. Your recording is safe here." onUse={no} onAgain={no} />
+    <ReviewScreen onBack={no} look={dheeraj} src="/dev/no-audio.m4a" durationMs={14_000} error="The upload didn't get through. Your recording is safe here." onUse={no} onAgain={no} />
   ),
   "06-invite": () => invite(),
   "06-invite--copied": () => invite(true),
