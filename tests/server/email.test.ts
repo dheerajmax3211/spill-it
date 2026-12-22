@@ -1,0 +1,98 @@
+// O15: add an email, then sign in on another browser with the 6-digit code and get the same seat.
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { MeResult, SeatLinkResult } from "@/contract/api";
+import { Browser, groupOf, ist, ok, resetClock, setNow, sql, today } from "./helpers";
+
+afterAll(resetClock);
+
+const MAIL = "http://127.0.0.1:54324";
+
+/** The latest email to an address in the local test inbox. */
+async function mail(to: string, after: Set<string> = new Set()): Promise<{ id: string; html: string; code: string }> {
+  for (let i = 0; i < 50; i++) {
+    const found = (await (await fetch(`${MAIL}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)).json()) as {
+      messages: { ID: string }[];
+    };
+    const message = found.messages.find((m) => !after.has(m.ID));
+    if (message) {
+      const full = (await (await fetch(`${MAIL}/api/v1/message/${message.ID}`)).json()) as { HTML: string };
+      const code = />\s*(\d{6})\s*</.exec(full.HTML)?.[1] ?? "";
+      return { id: message.ID, html: full.HTML, code };
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error(`No email for ${to}`);
+}
+
+const address = (name: string) => `${name}-${Date.now()}@example.com`;
+
+// For about ten seconds after `supabase start`, Auth has not yet loaded our templates and sends
+// its stock ones. Wait that out, so the tests below judge the real template.
+beforeAll(async () => {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const browser = await Browser.signedIn();
+    const email = address(`warmup${attempt}`);
+    await browser.supabase.auth.updateUser({ email });
+    if ((await mail(email)).code) return;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  throw new Error("Auth never used supabase/templates/code.html.");
+});
+
+describe("O15: email codes", () => {
+  it("keeps the seat across browsers, with wrong and expired codes refused", async () => {
+    await setNow(ist("2039-01-03T10:00:00"));
+    const game = await groupOf(3);
+    const player = game.players[1]!;
+    const email = address("arjun");
+
+    expect((await player.supabase.auth.updateUser({ email })).error).toBeNull();
+    const first = await mail(email);
+    expect(first.code).toMatch(/^\d{6}$/);
+    expect(first.html).not.toContain("<a "); // a code, not a link
+    const wrong = first.code === "000000" ? "111111" : "000000";
+    expect((await player.supabase.auth.verifyOtp({ email, token: wrong, type: "email_change" })).error?.code).toBe("otp_expired");
+    expect((await player.supabase.auth.verifyOtp({ email, token: first.code, type: "email_change" })).error).toBeNull();
+    expect(ok(await player.get<MeResult>("/api/me")).player!.email).toBe(email);
+
+    // Another browser, no account yet.
+    const laptop = new Browser();
+    expect((await laptop.supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } })).error).toBeNull();
+    const second = await mail(email, new Set([first.id]));
+    expect(second.html).not.toContain("<a ");
+
+    // An hour-old code no longer works.
+    const userId = await player.authUserId();
+    await sql`update auth.users set recovery_sent_at = now() - interval '2 hours' where id = ${userId}`;
+    expect((await laptop.supabase.auth.verifyOtp({ email, token: second.code, type: "email" })).error?.code).toBe("otp_expired");
+
+    await new Promise((r) => setTimeout(r, 1100));
+    expect((await laptop.supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } })).error).toBeNull();
+    const third = await mail(email, new Set([first.id, second.id]));
+    expect((await laptop.supabase.auth.verifyOtp({ email, token: third.code, type: "email" })).error).toBeNull();
+
+    const me = ok(await laptop.get<MeResult>("/api/me")).player!;
+    expect(me.id).toBe(player.playerId);
+    expect((await today(game, laptop)).me.id).toBe(player.playerId);
+  });
+
+  it("does not create an account for an address nobody saved", async () => {
+    const { error } = await new Browser().supabase.auth.signInWithOtp({ email: address("nobody"), options: { shouldCreateUser: false } });
+    expect(error?.code).toBe("otp_disabled");
+  });
+
+  it("a seat link leaves an email login able to sign back in", async () => {
+    await setNow(ist("2039-02-07T10:00:00"));
+    const game = await groupOf(3);
+    const player = game.players[2]!;
+    const email = address("riya");
+    await player.supabase.auth.updateUser({ email });
+    expect((await player.supabase.auth.verifyOtp({ email, token: (await mail(email)).code, type: "email_change" })).error).toBeNull();
+
+    const link = ok(await game.host.post<SeatLinkResult>(`/api/groups/${game.groupId}/members/${player.playerId}/seat-link`));
+    const phone = await Browser.signedIn();
+    ok(await phone.post(`/api/seat/${link.url.split("/seat/")[1]}`));
+    expect((await today(game, phone)).me.id).toBe(player.playerId);
+    expect((await today(game, player)).me.id).toBe(player.playerId);
+  });
+});
