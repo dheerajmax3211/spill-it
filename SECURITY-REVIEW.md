@@ -2,9 +2,67 @@
 
 Independent attack on a production build (`next build`, `next start` on port 3300, Next 16.5.3) with the local Supabase, 2026-12-22. The build was of commit `8ba62c7`. `f73b12c` and `7e55603` landed later and were not attacked; neither touches the code behind a finding, except that `removeMember` (S7) now skips a round differently. Line numbers are as of `7e55603`. The application code was not changed.
 
-**Result: 2 high, 3 medium, 7 low.** Both high findings come from seat links. The direct attacks on X1, X2, X3, X5, O9 and B5 failed. X4 holds against the API, database and storage directly, but S1 gets round it. O14 works as written, but its scope is unsafe (S1, S2).
+## Second round: commit `570236b`, 2026-12-22
 
-Tests: `tests/security/attacks.test.ts` (how to run is at its top). `it.fails` marks an open finding; when one is fixed its test goes red, so change it to `it`. They need a production build, so `pnpm test` does not include them. S8, S11 and S12 have no test there.
+**Nothing high is open.** S2-S5 and S7-S9 are closed. S1 is closed as reported, but variations of it remain (S13, S15, S16). S6 is still open on the second try. S10 has one harmless case left. S13-S16 are new.
+
+`570236b` does not pass `next build` on its own: `src/app/dev/screens/sample.ts:52` lacks the new `mediaId` (TS2322). The uncommitted UI work fixes it. I tested an exact copy of the commit with the build's type check switched off.
+
+| Finding | Status | How it was re-attacked |
+|---|---|---|
+| S1 high | **Closed as reported** | After a claim, typed and voice answers are hidden in today and recordings; other groups 404 or absent. Variations: S13, S15, S16 |
+| S2 high | **Closed** | Outsider, outside host, own host and an earlier member: refused or asked first, and the link stays usable. `confirmReplace: true` does not force it |
+| S3 medium | **Closed** | Old link: info, join, teaser and picture 404, old seat link 410. The new link appears in nothing the removed person can fetch |
+| S4 medium | **Closed** | Deleted 0 to 500 ms into a conversion at 11 points, four of them by deleting the account: no file left |
+| S5 medium | **Closed** | Trigger refuses the URL after finish, failure, recording deletion and account deletion, also by resumable upload. No stray bytes among 151 files on disk. Not callable through the API |
+| S6 low | **Open on retry** | See below |
+| S7 low | **Closed** | 410 after the host leaves |
+| S8 low | **Closed** | Ten calls for one upload: 1 process. Eight different uploads still run 8 at once, bounded by 30 uploads an hour each |
+| S9 low | **Closed** | "A group you left" |
+| S10 low | **Closed but one** | A story cursor dated `-271821-04-20` still gives 500. Bound the year in `readCursor` |
+| S11, S12 low | **Documented, not changed** | Not re-attacked |
+
+### S6, what is left (low)
+**Where:** `src/client/supabase.ts:57-73`. Run with the real client code: the first wrong code is undone and the victim is told "Send yourself a new one". By then the address is confirmed on the attacker's account, so the next try gets `email_exists`, falls back to a sign-in code, and that code moves the browser into the attacker's player with no check. **Fix:** when a browser that has a seat falls back to signing in, say that the address already has a seat and ask before switching.
+
+### S13 (medium): a host can read a guesser's pick before the reveal
+**Where:** `src/server/views.ts:135`. Claim the seat of someone who has guessed; `today` returns their `myGuess`. The S1 fix covers only the spotlight's answer. This breaks "nobody gets another's pick" (X4). **Fix:** apply the same `viewer.since` test to `myGuess`, and tell the screen "you have guessed" without the pick.
+
+### S14 (medium): deleting an account leaves a named copy behind
+**Where:** `src/server/seats.ts:109-131` (`copyOf`). When the member has another group or an email, a claim copies their name, birthday and that group's history to a new player. Deleting the original account does not touch the copy, so the name and birthday stayed in the group. This breaks X10, also for an honest person who used a seat link once. Replacing a second seat likewise leaves a player with a name and birthday that no login can reach. **Fix:** remember which player a copy came from and delete both; clear the name and birthday of a player left with no login.
+
+### S15 (low): joining a group during a claim hands that group over
+**Where:** `src/server/seats.ts:28-34, 109`. `onlyHere` is read without locking the player. With the claim held open by a database lock, the victim joined another group, and the claimer could then read it. Without that help the window is milliseconds and the attacker cannot time it. **Fix:** lock the player's row in the claim and when joining, creating a group or attaching an email.
+
+### S16 (low): the answer of a skipped round can be heard by whoever took the seat
+**Where:** `src/server/account.ts:106`. Claim the spotlight's seat, leave the group so the round is skipped, then open `/api/me/recordings`: the recording plays, though it was never revealed. The round is over, so it does not help a guess. **Fix:** require `outcome = 'revealed'` instead of `finished_at is not null`.
+
+### Author removal (`DELETE /api/rounds/:id/clip`)
+No problem found. Before the reveal: author 404, member 403. After: other members 403, outsiders 404, author 200; the text is gone and points stay. An author who has left the group can no longer remove a *typed* answer, by reading the code.
+
+### What can be ticked
+
+| Item | Tick? | Basis |
+|---|---|---|
+| X1, X2, X3, X5, X8 | Yes | First round, plus X3, the headers and the server tests again on this build |
+| X6 | Yes | `idor.test.ts` passes on this commit |
+| X7 | Yes, on a host that sets the address headers itself | `limits.test.ts` passes; S11 |
+| X9 | Yes | S4, S5 |
+| X11 | Yes | `membership.test.ts` passes on this commit; I did not attack it separately |
+| O9, O14, R21, B5, V3 | Yes | Re-attacked on this build |
+| **X4** | **No** | S13, S16 |
+| **X10** | **No** | S14 |
+| X12, V1 | Not judged | V1 needs a commit that builds |
+
+Also run on a copy of this commit: nine server test files (access, idor, limits, seats, hardening, membership, audio, birthdays, security), 90 of 90 passing. The rest of the suite was not run. The new seat *screen* was uncommitted and was not reviewed. The trigger has only run on local Supabase.
+
+---
+
+*Below is the first round, as found on `8ba62c7`. Its line numbers and results describe that commit.*
+
+**First-round result: 2 high, 3 medium, 7 low.** Both high findings come from seat links. The direct attacks on X1, X2, X3, X5, O9 and B5 failed. X4 holds against the API, database and storage directly, but S1 gets round it. O14 works as written, but its scope is unsafe (S1, S2).
+
+Tests: `tests/security/attacks.test.ts` (how to run is at its top). `it.fails` marks an open finding; when one is fixed its test goes red, so change it to `it`. They need a production build, so `pnpm test` does not include them. S8, S11, S12 and S15 have no test there.
 
 ## Findings
 

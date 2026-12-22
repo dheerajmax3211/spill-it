@@ -48,7 +48,7 @@ async function newestCode(to: string, count: number): Promise<string> {
   throw new Error(`No email for ${to}`);
 }
 
-describe("open findings", () => {
+describe("findings", () => {
   it("S1: a host cannot read the spotlight's answer early by claiming their seat", async () => {
     const game = await groupOf(3);
     await answer(game, 3, "before the reveal");
@@ -110,6 +110,7 @@ describe("open findings", () => {
     expect(await files(id)).toHaveLength(0);
   });
 
+  // The app now undoes this in src/client/supabase.ts, but only on the first try (see the review).
   it.fails("S6: a code from someone else's request does not move this browser into their account", async () => {
     const email = `mixup-${Date.now()}@example.com`;
     const [victim, attacker] = [(await groupOf(1)).host, (await groupOf(1)).host];
@@ -142,6 +143,66 @@ describe("open findings", () => {
   it("S10: a NUL character is refused as bad input, not a server error", async () => {
     const { host } = await groupOf(1);
     expect((await host.get("/api/g/%00")).status).toBeLessThan(500);
+  });
+});
+
+describe("found in the second round", () => {
+  it.fails("S13: a host cannot read a guesser's pick early by claiming their seat", async () => {
+    const game = await groupOf(4);
+    const guesser = (await round(game)).others.find((p) => p !== game.host)!;
+    ok(await guess(game, guesser, 2));
+    const sock = await Browser.signedIn();
+    ok(await sock.post(await seatPath(game, guesser)));
+    expect((await today(game, sock)).current!.myGuess).toBeNull();
+  });
+
+  it.fails("S14: deleting an account also clears the copy a seat link made", async () => {
+    const game = await groupOf(3);
+    const member = game.players[1]!;
+    const other = await createGroup();
+    ok(await member.post(`/api/g/${other.token}/join`, { ...profile(1), name: "Real Name" }));
+    ok(await member.patch("/api/me", { birthDay: 4, birthMonth: 5 }));
+    ok(await (await Browser.signedIn()).post(await seatPath(game, member)));
+    ok(await member.del("/api/me", { confirm: "DELETE" }));
+    const names = (await today(game)).members.map((m) => m.name);
+    expect(names).not.toContain("Real Name");
+  });
+
+  it.fails("S16: whoever took a seat cannot play an answer whose round was skipped", async () => {
+    const game = await groupOf(4);
+    const { current, spotlight } = await round(game);
+    const { id } = await rawUpload(spotlight, 2);
+    ok(await spotlight.post(`/api/media/${id}/complete`));
+    ok(await spotlight.post(`/api/rounds/${current.roundId}/answer`, { questionId: current.question.id, choice: 1, mediaId: id }));
+    const sock = await Browser.signedIn();
+    ok(await sock.post(await seatPath(game, spotlight)));
+    ok(await sock.post(`/api/groups/${game.groupId}/leave`));
+    expect(ok(await sock.get<Recordings>("/api/me/recordings")).items).toHaveLength(0);
+  });
+
+  it("a refused seat claim costs nothing, and replacing your own second seat needs a yes", async () => {
+    const game = await groupOf(3);
+    const outsider = (await groupOf(3)).players[2]!;
+    const path = await seatPath(game, game.players[1]!);
+    expect(ok(await outsider.get(path)).canClaim).toBe(false);
+    expect(errorOf(await outsider.post(path, { confirmReplace: true }))).toEqual([409, "ALREADY_MEMBER"]);
+    const second = await join(game);
+    expect(ok(await second.get(path)).replaces).toBe(second.name);
+    expect(errorOf(await second.post(path))).toEqual([409, "ALREADY_MEMBER"]);
+    ok(await second.post(path, { confirmReplace: true }));
+    expect(errorOf(await outsider.get(path))).toEqual([410, "SEAT_LINK_INVALID"]);
+  });
+
+  it("the author can take down a typed answer after the reveal, not before, and other members never", async () => {
+    const game = await groupOf(3);
+    const { current, spotlight, others } = await round(game);
+    const path = `/api/rounds/${current.roundId}/clip`;
+    await answer(game, 1, "typed words");
+    expect((await spotlight.del(path)).status).toBe(404);
+    for (const other of others) ok(await guess(game, other, 1));
+    expect((await others.find((p) => p !== game.host)!.del(path)).status).toBe(403);
+    ok(await spotlight.del(path));
+    expect((await game.host.get(`/api/groups/${game.groupId}/story`)).bytes.toString()).not.toContain("typed words");
   });
 });
 
