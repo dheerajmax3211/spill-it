@@ -46,20 +46,22 @@ If you hit a rate limit while testing, send `{"resetLimits":true}` the same way.
 - Birthday reminders and the gift request button (off by default).
 - 240 original questions.
 
-## Checks on the final code (`ad59798`)
+## Checks on the final code (`2c40a15`)
 
 | Check | Result | Proof |
 |---|---|---|
 | Clean clone: typecheck, lint, tests, build, end-to-end | Passed (1 lint warning) | `proof/v1-clean-clone.txt` |
 | Unit and server tests | 289 of 289 | `proof/tests.txt` |
-| End-to-end (Chromium and WebKit) | 74 of 74, no retries | `proof/e2e/results.txt` |
+| End-to-end (Chromium and WebKit) | 76 of 76, no retries | `proof/e2e/results.txt` |
 | Attack tests on a production build (server code unchanged since) | 27 of 27 | `proof/attacks.txt` |
-| Screens and states | 108, no layout or serious accessibility problem | `proof/screens/report.json` |
-| Lighthouse, group link page, phone | performance 95, accessibility 100 (median of 3, measured just before the last link changes) | `proof/screens/lighthouse/scores.txt` |
+| Screens and states | 109, no layout or serious accessibility problem | `proof/screens/report.json` |
+| Lighthouse, group link page, phone | performance 95, accessibility 100 (median of 3) | `proof/screens/lighthouse/scores.txt` |
 
 Separate agents that did not write the code reviewed it (`REVIEW.md`), attacked it (`SECURITY-REVIEW.md`) and tested it. Bugs and fixes are in `BUGS.md`. No high finding is open.
 
 ## Not ticked
+
+Both open decisions are also in `BLOCKERS.md`.
 
 **U9, every prototype link goes to the matching place.** All but five do:
 
@@ -81,9 +83,6 @@ The first four follow the game's rules. The last is a judgement call: say if you
 
 ## Known small problems
 
-- On a 390x780 screen, one button on the first-answer screen starts behind the tab bar; a small scroll shows it (N6).
-- On a slow connection "Post the reveal" can be tapped twice and open a second share (N7). Nothing is stored wrongly.
-- On a 320x568 phone the typing box sits partly under "Save" until you scroll.
 - If the host leaves or deletes the first recording, new visitors have nothing to guess.
 - The funnel counts a person twice if they switch from WhatsApp's browser to their own.
 
