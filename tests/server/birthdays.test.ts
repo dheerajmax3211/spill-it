@@ -79,7 +79,9 @@ describe("birthdays", () => {
       ].map(async (path) => (await star!.get(path)).bytes.toString()),
     );
     for (const text of responses) {
-      expect(text).not.toMatch(/gift|wa\.me|canGift":true|daysAway/i);
+      // Question wording comes from the bank, which has its own questions about gifts.
+      const rest = JSON.stringify(JSON.parse(text, (key, value) => (key === "question" || key === "label" ? undefined : value)));
+      expect(rest).not.toMatch(/gift|wa\.me|canGift":true|daysAway/i);
     }
     expect((await star!.get(`/api/groups/${game.groupId}/birthdays/${star!.playerId}/reminder.ics`)).status).toBe(404);
     expect((await star!.post(`/api/groups/${game.groupId}/gift-requests`, { forPlayerId: star!.playerId })).status).toBe(404);

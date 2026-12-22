@@ -35,7 +35,9 @@ describe("X7: rate limits", () => {
     expect((await browser.post("/api/groups", body)).status).toBe(200);
   });
 
+  // Windows of a minute are fixed to the clock, so these start on a fresh one.
   it("link lookup, including the preview picture", async () => {
+    await setNow(ist("2034-03-01T12:00:00"));
     const visitor = new Browser();
     await exhaust(LIMIT_RULES.linkLookup.max, () => visitor.get("/api/g/no-such-token"));
     expect(errorOf(await visitor.get(`/api/og/${game.token}`))).toEqual([429, "RATE_LIMITED"]);
@@ -43,7 +45,7 @@ describe("X7: rate limits", () => {
   });
 
   it("link preview metadata on the group page stops once the address is over the limit", async () => {
-    await advance(LIMIT_RULES.linkLookup.windowSeconds * 1000);
+    await setNow(ist("2034-03-01T12:05:00"));
     const visitor = new Browser();
     const page = async () => (await visitor.get(`/g/${game.token}`)).bytes.toString();
     expect(await page()).toContain("College idiots on Spotlight");
@@ -87,6 +89,7 @@ describe("X7: rate limits", () => {
   });
 
   it("events", async () => {
+    await setNow(ist("2034-03-01T12:10:00"));
     const visitor = new Browser();
     await exhaust(LIMIT_RULES.events.max, () => visitor.post("/api/events", { name: "link_opened", token: game.token, visitorId: "limit-visitor-1" }));
   });
