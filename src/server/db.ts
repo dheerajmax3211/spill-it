@@ -5,8 +5,10 @@ import { env } from "./env";
 function connect() {
   return postgres(env.databaseUrl, {
     max: 10,
-    // Works through Supabase's transaction pooler.
+    // Both are needed behind Supabase's transaction pooler, which has no prepared statements and
+    // can mix up the replies to pipelined queries (supabase.com/docs/guides/database/postgres-js).
     prepare: false,
+    max_pipeline: 1,
     onnotice: () => {},
     transform: { column: { from: postgres.toCamel } },
     types: {
