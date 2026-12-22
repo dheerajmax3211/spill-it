@@ -7,6 +7,7 @@ import { dropDraft, loadDraft, saveDraft, type Draft } from "@/client/drafts";
 import { isInAppBrowser } from "@/client/in-app";
 import { useRecorder } from "@/client/recorder";
 import { copyText } from "@/client/share";
+import { useScrollTop } from "@/client/use-scroll-top";
 import { uploadRecording } from "@/client/upload";
 import { MicBlockedScreen, RecordingScreen, ReviewScreen, type PickProps } from "@/ui/screens/answer";
 
@@ -138,6 +139,8 @@ export function AnswerFlow({
     setTyping(false);
     void recorder.start();
   };
+
+  useScrollTop(recorder.state === "recording" ? "recording" : recorder.state === "blocked" ? "blocked" : take ? "review" : "pick");
 
   if (recorder.state === "recording") {
     return <RecordingScreen look={look} elapsedMs={recorder.elapsedMs} onStop={recorder.stop} onBack={recorder.cancel} />;

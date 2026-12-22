@@ -529,4 +529,6 @@ console.log(`\n${results.length - failed}/${results.length} steps passed`);
 console.log(`console errors, page errors and 5xx: ${problems.length}`);
 for (const problem of [...new Set(problems)]) console.log("  ", problem);
 writeFileSync(`${out}report.json`, JSON.stringify({ results, problems }, null, 2));
-process.exit(failed ? 1 : 0);
+// A crash can leave the steps passing (an error boundary, a later reload), so it fails the run too.
+const crashes = problems.filter((p) => /TypeError|ReferenceError|is not a function|Minified React error|must not return anything/.test(p));
+process.exit(failed || crashes.length ? 1 : 0);

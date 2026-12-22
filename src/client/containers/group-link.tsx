@@ -10,6 +10,7 @@ import { copyText } from "@/client/share";
 import { store } from "@/client/store";
 import { ensureSession } from "@/client/supabase";
 import { useResource } from "@/client/use-resource";
+import { useScrollTop } from "@/client/use-scroll-top";
 import { ErrorScreen, LoadingScreen, OfflineScreen } from "@/ui/components/states";
 import { BirthdayScreen } from "@/ui/screens/birthday";
 import { checkJoin, LinkClosedScreen, LinkGuessScreen, LinkJoinScreen, type JoinErrors, type JoinValues } from "@/ui/screens/link";
@@ -176,6 +177,7 @@ function Visitor({
   }
 
   const copyLink = () => void copyText(`${location.origin}/g/${token}`).then(setCopied);
+  useScrollTop(editing ? "character" : info.teaser && !reveal ? "guess" : "join");
 
   if (editing) {
     return (

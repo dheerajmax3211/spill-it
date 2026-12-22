@@ -21,7 +21,9 @@ export function useGroupFrame(view: TodayView) {
   const groups = useResource(open ? "groups" : null, () => api<GroupList>("/api/groups"));
   const { id, name, streak } = view.group;
 
-  useEffect(() => store.set("group", id), [id]);
+  useEffect(() => {
+    store.set("group", id);
+  }, [id]);
 
   const frame: Frame = { groupId: id, groupName: name, streak, settingsHref: `/me?group=${id}`, onSwitch: () => setOpen(true) };
   const switcher = (

@@ -8,6 +8,7 @@ import { track } from "@/client/events";
 import { copyText, shareCard, shareText } from "@/client/share";
 import { store } from "@/client/store";
 import { useResource } from "@/client/use-resource";
+import { useScrollTop } from "@/client/use-scroll-top";
 import { TabBar } from "@/ui/components/bars";
 import { ErrorScreen, LoadingScreen } from "@/ui/components/states";
 import { groupLink, nudge, pokeGuesser, pokeSpotlight, questionPost, revealPost, skippedPost, teaserPost } from "@/ui/copy";
@@ -59,6 +60,23 @@ function Today({ view, setup, reload }: { view: TodayView; setup: Setup; reload:
   const banner: Banner | null = view.birthdayBanner ? { ...view.birthdayBanner, href: `${home}/birthdays` } : null;
   const link = (day = current?.day ?? today) => groupLink(location.origin, group.token, day);
   const next: NextUp | null = current ? { player: current.spotlight, isYou: nextIsMe, when: nextDay(current.day, today) } : null;
+
+  useScrollTop(
+    setup ??
+      (showReveal
+        ? "reveal"
+        : !current
+          ? "waiting-room"
+          : nextIsMe
+            ? postFor === current.roundId
+              ? "post"
+              : current.spotlightAnswered
+                ? "waiting"
+                : "turn"
+            : current.myGuess === null
+              ? "guess"
+              : "waiting"),
+  );
 
   const withExtras = (screen: ReactNode, ask = true) => (
     <>
@@ -396,7 +414,9 @@ function Reveal({
   /** Undefined while it downloads; null if it could not be made. */
   const [card, setCard] = useState<File | null | undefined>(undefined);
 
-  useEffect(() => store.set(`animated.${group.id}`, result.roundId), [group.id, result.roundId]);
+  useEffect(() => {
+    store.set(`animated.${group.id}`, result.roundId);
+  }, [group.id, result.roundId]);
 
   // Fetched as the screen loads: Safari only lets a tap share what is already here.
   useEffect(() => {
