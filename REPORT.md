@@ -2,7 +2,7 @@
 
 The game is built and runs on this Mac. It has **not** been deployed, and nobody has played it on a real phone.
 
-Of the 98 boxes in `../REQUIREMENTS.md`, 96 are ticked. **S1 and U9 are not** (see "Not ticked").
+Of the 98 boxes in `../REQUIREMENTS.md`, 97 are ticked. **U9 is not** (see "Not ticked").
 
 ## Run it
 
@@ -46,26 +46,32 @@ If you hit a rate limit while testing, send `{"resetLimits":true}` the same way.
 - Birthday reminders and the gift request button (off by default).
 - 240 original questions.
 
-## Checks on the final code (`afd91bc`)
+## Checks on the final code (`ad59798`)
 
 | Check | Result | Proof |
 |---|---|---|
 | Clean clone: typecheck, lint, tests, build, end-to-end | Passed (1 lint warning) | `proof/v1-clean-clone.txt` |
 | Unit and server tests | 289 of 289 | `proof/tests.txt` |
-| End-to-end (Chromium and WebKit) | 71 of 71, no retries | `proof/e2e/results.txt` |
+| End-to-end (Chromium and WebKit) | 74 of 74, no retries | `proof/e2e/results.txt` |
 | Attack tests on a production build (server code unchanged since) | 27 of 27 | `proof/attacks.txt` |
-| Screens and states | 106, no layout or serious accessibility problem | `proof/screens/report.json` |
-| Lighthouse, group link page, phone | performance 95, accessibility 100 (median of 3) | `proof/screens/lighthouse/scores.txt` |
+| Screens and states | 108, no layout or serious accessibility problem | `proof/screens/report.json` |
+| Lighthouse, group link page, phone | performance 95, accessibility 100 (median of 3, measured just before the last link changes) | `proof/screens/lighthouse/scores.txt` |
 
 Separate agents that did not write the code reviewed it (`REVIEW.md`), attacked it (`SECURITY-REVIEW.md`) and tested it. Bugs and fixes are in `BUGS.md`. No high finding is open.
 
 ## Not ticked
 
-- **S1, skills and MCP servers installed.** The brief's commands are for Hermes, and this was built with Claude Code. Existing skills were used (listed in `SETUP_NOTES.md`). The FigCraft MCP server was not added; the design was read from its PNGs and the `figcraft-cli` command line.
-- **U9, every prototype link goes to the matching place.** Most do. Five differ:
-  - Four "back" links (03→02, 05→04, 06→05, 13→12) go to the nearest screen that still exists, because the previous step is already saved.
-  - "16 Post → 18" stays on the reveal and shows "{name} posted it", which requirement W3 asks for.
-  - If you accept these, the box can be ticked. Details are at the top of `e2e/10-prototype-links.spec.ts`.
+**U9, every prototype link goes to the matching place.** All but five do:
+
+| Prototype link | What the app does | Why |
+|---|---|---|
+| 06 Back → 05 | goes to the waiting room | `DESIGN.md`: the pick is final once saved |
+| 13 Back → 12 | goes to the waiting screen | the same |
+| 07 Nudge → 14 | shares the nudge and stays | there is nothing to guess until the third person joins |
+| 15 Poke → 16 | shares the poke and stays | the reveal comes at the last guess or the reveal time |
+| 05 Back → 04 | goes back to the question | 04 is the recording screen, and a Back tap should not start the microphone |
+
+The first four follow the game's rules. The last is a judgement call: say if you want it as drawn. If you accept all five, the box can be ticked.
 
 ## Open, for you to decide
 
@@ -76,6 +82,7 @@ Separate agents that did not write the code reviewed it (`REVIEW.md`), attacked 
 ## Known small problems
 
 - On a 390x780 screen, one button on the first-answer screen starts behind the tab bar; a small scroll shows it (N6).
+- On a slow connection "Post the reveal" can be tapped twice and open a second share (N7). Nothing is stored wrongly.
 - On a 320x568 phone the typing box sits partly under "Save" until you scroll.
 - If the host leaves or deletes the first recording, new visitors have nothing to guess.
 - The funnel counts a person twice if they switch from WhatsApp's browser to their own.
