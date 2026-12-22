@@ -1,8 +1,8 @@
-# Spotlight, version one: report (22 December 2026)
+# Spotlight, version one: report (23 December 2026)
 
 The game is built and runs on this Mac. It has **not** been deployed, and nobody has played it on a real phone.
 
-All 98 boxes in `../REQUIREMENTS.md` are ticked. Real phones, real WhatsApp and real email have not been tried (see "Untested").
+All 98 boxes in `../REQUIREMENTS.md` are ticked. You then asked for Google sign-in, which is built. Real phones, real WhatsApp, real email and real Google have not been tried (see "Untested").
 
 ## Run it
 
@@ -43,19 +43,33 @@ If you hit a rate limit while testing, send `{"resetLimits":true}` the same way.
 - Creating a group, one link per group, guessing without signing up, joining, characters, birthdays.
 - The daily loop: spotlight, voice or typed answer, question swap, guesses, early and timed reveal, scores, streak, share posts and result card.
 - Story, report and delete, settings, host controls, seat links, email sign-in codes, several groups per person.
+- "Continue with Google" to save a seat or sign back in. It is hidden until you add your own Google keys (below).
 - Birthday reminders and the gift request button (off by default).
 - 240 original questions.
 
-## Checks on the final code (`2c40a15`)
+## Google sign-in
+
+To turn it on here, follow "Google sign-in" in `README.md`: make an OAuth client in Google Cloud, put its ID and secret in `.env.local`, set `"enabled": true` for Google in `supabase/config.jsonc`, then run `pnpm db:stop` and `pnpm dev`. For a hosted site, follow "Google sign-in (optional)" in `DEPLOY.md`.
+
+- It is tested against a stand-in provider on this Mac, never against Google itself.
+- It is not offered inside WhatsApp's browser, because Google refuses to sign in there. Email codes still work.
+- Phone and Apple sign-in are not built.
+
+The security review of this work found problems S20 to S25 (`SECURITY-REVIEW.md`), two of them medium. Both medium ones are fixed. Two small cases are left open:
+
+- A stranger who registers your email address in the split second before your code is sent, on both tries, can still cost you a seat that was not saved.
+- An account that has an email but no seat, removed while its browser is open, is refused when joining a group for up to an hour.
+
+## Checks on the final code (`b8b0a6d`)
 
 | Check | Result | Proof |
 |---|---|---|
 | Clean clone: typecheck, lint, tests, build, end-to-end | Passed (1 lint warning) | `proof/v1-clean-clone.txt` |
-| Unit and server tests | 289 of 289 | `proof/tests.txt` |
-| End-to-end (Chromium and WebKit) | 76 of 76, no retries | `proof/e2e/results.txt` |
-| Attack tests on a production build (server code unchanged since) | 27 of 27 | `proof/attacks.txt` |
-| Screens and states | 109, no layout or serious accessibility problem | `proof/screens/report.json` |
-| Lighthouse, group link page, phone | performance 95, accessibility 100 (median of 3) | `proof/screens/lighthouse/scores.txt` |
+| Unit and server tests | 323 of 323 | `proof/tests.txt` |
+| End-to-end (Chromium and WebKit) | 80 of 80, no retries | `proof/e2e/results.txt` |
+| Attack tests on a production build | 34 of 34 | `proof/attacks.txt` |
+| Screens and states | 111, no layout or serious accessibility problem | `proof/screens/report.json` |
+| Lighthouse, group link page, phone (not rerun since 22 December) | performance 95, accessibility 100 (median of 3) | `proof/screens/lighthouse/scores.txt` |
 
 Separate agents that did not write the code reviewed it (`REVIEW.md`), attacked it (`SECURITY-REVIEW.md`) and tested it. Bugs and fixes are in `BUGS.md`. No high finding is open.
 
@@ -76,7 +90,7 @@ You left this choice to me on 23 December and I kept all five (`DECISIONS.md` D4
 ## Open, for you to decide
 
 1. **Removing the next person on the spot before their day opens ends the streak.** Nobody could play that round, so the rules give 0.
-2. **A player with several groups and no email** can get back only one group per browser with seat links.
+2. **A player with several groups and no email or Google account saved** can get back only one group per browser with seat links.
 
 Decided on 23 December: people who stop playing **stay in the spotlight rotation** (reviewer's M4, `DECISIONS.md` D40). In the reviewer's test with 2 active and 2 idle members, 2 of every 4 days were skipped, so watch for that in real groups.
 
@@ -90,6 +104,7 @@ Decided on 23 December: people who stop playing **stay in the spotlight rotation
 - Real phones: iPhone Safari and Android Chrome, their microphones and permission prompts, and the on-screen keyboard.
 - Real WhatsApp: link previews, its built-in browser, the share sheet and `wa.me` links. Tests used stand-ins; nothing was sent.
 - Real email delivery (only the local inbox).
+- Real Google sign-in.
 - A hosted Supabase project and hosting. `DEPLOY.md` has never been run, and audio conversion (FFmpeg) has not been tried on Vercel.
 - Screen readers.
 - Load: many groups at once.
