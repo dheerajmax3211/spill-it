@@ -301,7 +301,7 @@ export function RevealScreen({
   const name = isSpotlight ? "You" : result.spotlight.name;
   return (
     <GroupFrame frame={frame} tab="today">
-      <div className={`flex flex-1 flex-col px-6 pt-2 text-center short:pt-0 ${animate ? "reveal" : ""}`}>
+      <div className={`flex flex-1 flex-col px-6 pt-2 text-center short:pt-1 ${animate ? "reveal" : ""}`}>
         <Confetti top={62} height={86} delayMs={animate ? 700 : 0} />
         <Stage look={result.spotlight} mood="laugh" size={104} top={66} half={125} talking={talking} />
         <h1 className="mt-1 text-28 short:text-22">{revealHeadline(result, isSpotlight)}</h1>

@@ -55,7 +55,7 @@ function TypedAnswer({ tabs, choice, text, busy, error, onText, onSaveText }: Pi
       }}
     >
       <TextBox
-        className="mt-4"
+        className={cx("mt-4", tabs && "short:mt-2 short:[&_textarea]:h-16 short:[&_textarea]:py-2")}
         label="Say why"
         max={LIMITS.textAnswerMax}
         value={text}
@@ -135,8 +135,9 @@ export function SpotlightPickScreen({ frame, look, canSwap, swapping, onSwap, ..
   return (
     <GroupFrame frame={frame} tab="today">
       <div ref={ref} className="flex flex-1 flex-col px-6 pt-2 short:pt-0">
-        <Stage look={look} mood="shock" size={112} top={66} half={140} />
-        <h1 className="mt-d6 text-center text-34 text-accent short:mt-0 short:text-27">You&rsquo;re up!</h1>
+        {/* Typing on a short screen, the character and the title make way so the box clears Save. */}
+        <Stage look={look} mood="shock" size={112} top={66} half={140} className={props.typing ? "short:hidden" : undefined} />
+        <h1 className={cx("mt-d6 text-center text-34 text-accent short:mt-0 short:text-27", props.typing && "short:sr-only")}>You&rsquo;re up!</h1>
         <h2 className="mt-d10 text-center text-19 short:mt-1 short:text-16">{props.question.you}</h2>
         <div className="mt-d15 short:mt-2">
           <Options question={props.question} choice={props.choice} onPick={props.onPick} height={48} gap="gap-d5" />

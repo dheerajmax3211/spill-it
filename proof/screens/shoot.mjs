@@ -50,6 +50,9 @@ const layoutProblems = () => {
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const el = node.parentElement;
     if (!node.textContent.trim() || !el || el.closest(".sr-only, script, style, nextjs-portal, svg")) continue;
+    // Words meant for screen readers only sit in a one-pixel box (short:sr-only).
+    const own = el.getBoundingClientRect();
+    if (own.width <= 1.5 && own.height <= 1.5) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     for (const rect of range.getClientRects()) {
@@ -79,7 +82,21 @@ const hiddenActions = () => {
     const seen = [rect.top + 3, rect.bottom - 6].every((y) => message.contains(document.elementFromPoint(rect.left + rect.width / 2, y)));
     if (!seen) problems.push(`message hidden: "${message.textContent.trim().slice(0, 40)}" ${Math.round(rect.top)}..${Math.round(rect.bottom)} of ${innerHeight}`);
   }
-  return problems;
+  // At rest, no character goes under the top bar and, on a short screen, no text box under a
+  // docked button. (At 390x844 a box shares a few pixels with the dock once it shows an error.)
+  const meet = (a, b) => a.width && b.width && a.left < b.right && a.right > b.left && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+  for (const drawing of root.querySelectorAll(".char-body")) {
+    const parts = [...drawing.closest("svg").querySelectorAll("path, circle, ellipse, rect")].map((e) => e.getBoundingClientRect());
+    for (const pill of root.querySelectorAll("header button, header a")) {
+      if (parts.some((part) => meet(part, pill.getBoundingClientRect()))) problems.push("character under the top bar");
+    }
+  }
+  for (const box of innerHeight <= 760 ? root.querySelectorAll("textarea") : []) {
+    for (const dock of root.querySelectorAll(".sticky:not(nav)")) {
+      if (meet(box.getBoundingClientRect(), dock.getBoundingClientRect())) problems.push("text box under the docked button");
+    }
+  }
+  return [...new Set(problems)];
 };
 
 const report = {};
