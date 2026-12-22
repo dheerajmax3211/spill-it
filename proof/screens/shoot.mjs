@@ -71,6 +71,14 @@ const hiddenActions = () => {
     if (rect.top < 0 || rect.bottom > innerHeight) problems.push(`main action off screen: "${name}" ${Math.round(rect.top)}..${Math.round(rect.bottom)} of ${innerHeight}`);
     else if (!hit(rect.top + 6) || !hit(rect.bottom - 6)) problems.push(`main action covered: "${name}"`);
   }
+  // What is wrong must be readable without hunting for it: the first message, whole.
+  const message = [...root.querySelectorAll('[role="alert"]')].find((el) => el.textContent.trim());
+  if (message) {
+    const rect = message.getBoundingClientRect();
+    // Short of the edges: a neighbouring control's touch area may reach a few pixels in.
+    const seen = [rect.top + 3, rect.bottom - 6].every((y) => message.contains(document.elementFromPoint(rect.left + rect.width / 2, y)));
+    if (!seen) problems.push(`message hidden: "${message.textContent.trim().slice(0, 40)}" ${Math.round(rect.top)}..${Math.round(rect.bottom)} of ${innerHeight}`);
+  }
   return problems;
 };
 

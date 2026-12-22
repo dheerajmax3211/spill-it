@@ -291,7 +291,11 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
       onSubmit={no}
     />
   ),
+  "02-create-group--adult": () => <CreateGroupScreen values={{ name: "Dheeraj", groupName: "College idiots", look: dheeraj, adult: false }} errors={{ adult: "You need to be 18 or older to play." }} onChange={no} onSubmit={no} />,
+  "02-create-group--refused": () => <CreateGroupScreen values={{ name: "Dheeraj", groupName: "College idiots", look: dheeraj, adult: true }} errors={{ form: "Too many groups from here for now. Try again later." }} onChange={no} onSubmit={no} />,
   "03-first-answer": () => <FirstAnswerScreen {...pick} />,
+  "03-first-answer--no-pick": () => <FirstAnswerScreen {...pick} choice={null} error="Pick one of the four first." />,
+  "03-first-answer--typed-empty": () => <FirstAnswerScreen {...pick} typing error="Write a few words, or record them instead." />,
   "03-first-answer--typed": () => <FirstAnswerScreen {...pick} typing text="Gadgets. Always gadgets." />,
   "03-first-answer--error": () => <FirstAnswerScreen {...pick} choice={null} hint="Pick one first, then say why." />,
   "04-recording": () => <RecordingScreen look={dheeraj} elapsedMs={7_400} onStop={no} onBack={no} />,
@@ -323,6 +327,8 @@ const SCREENS: Record<ScreenId, () => ReactNode> = {
   "12-today-spotlight--no-pick": () => spotlightPick({ choice: null, error: "Pick one of the four first." }),
   "12-today-spotlight--swap-used": () => spotlightPick({ canSwap: false, choice: 2 }),
   "12-today-spotlight--typed": () => spotlightPick({ typing: true, choice: 1, text: "" }),
+  "12-today-spotlight--typed-empty": () => spotlightPick({ typing: true, choice: 1, error: "Write a few words, or record them instead." }),
+  "12-today-spotlight--typed-no-pick": () => spotlightPick({ typing: true, choice: null, text: "Because", error: "Pick one of the four first." }),
   "13-post-question": () => (
     <PostQuestionScreen look={dheeraj} message={questionPost(salary.them, "…/g/8fK2qX")} revealAt="9 pm" onBack={no} onPost={no} onCopy={no} />
   ),

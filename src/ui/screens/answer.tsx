@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { LIMITS, type Look, type QuestionView } from "@/contract/api";
 import { BackBar, StepsBar } from "@/ui/components/bars";
 import { Button, TextButton } from "@/ui/components/button";
+import { cx } from "@/ui/components/cx";
 import { Dock } from "@/ui/components/dock";
 import { TextBox } from "@/ui/components/field";
 import { GroupFrame, type Frame } from "@/ui/components/group-frame";
@@ -11,6 +12,7 @@ import { Screen } from "@/ui/components/screen";
 import { Stage } from "@/ui/components/stage";
 import { Notice } from "@/ui/components/states";
 import { formatDuration, VoicePlayer } from "@/ui/components/voice";
+import { useShowProblem } from "@/ui/components/use-show-problem";
 
 export interface PickProps {
   question: QuestionView;
@@ -29,7 +31,7 @@ export interface PickProps {
 
 function Options({ question, choice, onPick, height, gap }: Pick<PickProps, "question" | "choice" | "onPick"> & { height: number; gap: string }) {
   return (
-    <div role="group" aria-label="Pick one" className={`flex flex-col ${gap}`}>
+    <div role="group" aria-label="Pick one" data-problem={choice === null || undefined} className={`flex flex-col ${gap}`}>
       {question.options.map((option, i) => (
         <OptionButton key={option} height={height} state={choice === i ? "picked" : "idle"} onClick={() => onPick(i)}>
           {option}
@@ -39,51 +41,85 @@ function Options({ question, choice, onPick, height, gap }: Pick<PickProps, "que
   );
 }
 
-function TypedAnswer({ text, busy, onText, onSaveText }: Pick<PickProps, "text" | "busy" | "onText" | "onSaveText">) {
+/**
+ * The text box and its Save, which stays in view. A direct child of the tall column, so that
+ * the dock can stick above the tab bar.
+ */
+function TypedAnswer({ tabs, choice, text, busy, error, onText, onSaveText }: PickProps & { tabs?: boolean }) {
   return (
     <form
-      className="flex flex-col"
+      className="contents"
       onSubmit={(event) => {
         event.preventDefault();
         onSaveText();
       }}
     >
-      <TextBox label="Say why" max={LIMITS.textAnswerMax} value={text} onChange={(e) => onText(e.target.value)} placeholder="Because…" />
-      <Button type="submit" className="mt-2" busy={busy} busyLabel="Saving…">
-        Save
-      </Button>
+      <TextBox
+        className="mt-4"
+        label="Say why"
+        max={LIMITS.textAnswerMax}
+        value={text}
+        aria-invalid={error && choice !== null ? true : undefined}
+        onChange={(e) => onText(e.target.value)}
+        // The docked Save covers the foot of a short screen; bring the box clear of it to type.
+        onFocus={(e) => e.currentTarget.scrollIntoView({ block: "center" })}
+        placeholder="Because…"
+      />
+      <Dock tabs={tabs} className="mt-2 pb-2">
+        {error && <Notice>{error}</Notice>}
+        <Button data-main type="submit" busy={busy} busyLabel="Saving…">
+          Save
+        </Button>
+      </Dock>
     </form>
   );
 }
 
+/** What the mic is for, or why it did not start: said where the thumb already is. */
+function MicCaption({ error, hint, children, className }: { error?: string | null; hint?: string | null; children: string; className: string }) {
+  const kind = error ? "alert" : hint ? "status" : undefined;
+  return (
+    <p key={kind ?? "caption"} role={kind} className={cx(className, error && "text-record", !error && hint && "text-muted")}>
+      {error || hint || children}
+    </p>
+  );
+}
+
+/** Shows what is wrong after a tap on the mic or Save that could not go through. */
+function useAnswerProblem(props: PickProps) {
+  const problem = useShowProblem<HTMLDivElement>(props.error);
+  const retried = (action: () => void) => () => {
+    problem.tried();
+    action();
+  };
+  return { ref: problem.ref, props: { ...props, onMic: retried(props.onMic), onSaveText: retried(props.onSaveText) } };
+}
+
 /** 03. The host's first answer, made while starting the group. */
-export function FirstAnswerScreen({ onBack, ...props }: PickProps & { onBack?: () => void }) {
+export function FirstAnswerScreen({ onBack, ...given }: PickProps & { onBack?: () => void }) {
+  const { ref, props } = useAnswerProblem(given);
   return (
     <Screen>
       <StepsBar step={2} onBack={onBack} href={onBack ? undefined : "/"} />
-      <div className="flex flex-1 flex-col px-6 pt-5 short:pt-1">
+      <div ref={ref} className="flex flex-1 flex-col px-6 pt-5 short:pt-1">
         <h1 className="text-center text-27 short:text-22">{props.question.you}</h1>
         <div className="mt-7 short:mt-3">
           <Options question={props.question} choice={props.choice} onPick={props.onPick} height={54} gap="gap-[7px]" />
         </div>
         <p className="mx-auto mt-2 max-w-[322px] text-center text-14 font-bold text-muted short:mt-1 short:text-13">Now say why. Anyone with your group link can guess and hear this one.</p>
         {props.typing ? (
-          <div className="mt-4">
-            <TypedAnswer {...props} />
-          </div>
+          <TypedAnswer {...props} />
         ) : (
           // Side by side on a short screen, so the button and what it does are both on it.
           <div className="mt-7 flex flex-col items-center short:mt-2 short:flex-row short:justify-center short:gap-2">
             <div className="shrink-0 short:[zoom:0.7]">
               <MicButton size={96} disabled={props.choice === null} onClick={props.onMic} label="Record your answer" />
             </div>
-            <p className="mt-3.5 text-center text-15 font-bold short:mt-0 short:max-w-40 short:text-left">Tap and talk, up to 20 seconds</p>
+            <MicCaption error={props.error} hint={props.hint} className="mt-3.5 text-center text-15 font-bold short:mt-0 short:max-w-40 short:text-left">
+              Tap and talk, up to 20 seconds
+            </MicCaption>
           </div>
         )}
-        <div className="mt-3 flex flex-col gap-2">
-          {props.hint && <Notice tone="muted">{props.hint}</Notice>}
-          {props.error && <Notice>{props.error}</Notice>}
-        </div>
         <TextButton className="mt-auto" onClick={() => props.onType(!props.typing)}>
           {props.typing ? "Use the mic instead" : "Type it instead"}
         </TextButton>
@@ -94,10 +130,11 @@ export function FirstAnswerScreen({ onBack, ...props }: PickProps & { onBack?: (
 }
 
 /** 12. Your turn on a normal day. */
-export function SpotlightPickScreen({ frame, look, canSwap, swapping, onSwap, ...props }: PickProps & { frame: Frame; look: Look; canSwap: boolean; swapping?: boolean; onSwap: () => void }) {
+export function SpotlightPickScreen({ frame, look, canSwap, swapping, onSwap, ...given }: PickProps & { frame: Frame; look: Look; canSwap: boolean; swapping?: boolean; onSwap: () => void }) {
+  const { ref, props } = useAnswerProblem(given);
   return (
     <GroupFrame frame={frame} tab="today">
-      <div className="flex flex-1 flex-col px-6 pt-2 short:pt-0">
+      <div ref={ref} className="flex flex-1 flex-col px-6 pt-2 short:pt-0">
         <Stage look={look} mood="shock" size={112} top={66} half={140} />
         <h1 className="mt-1.5 text-center text-34 text-accent short:mt-0 short:text-27">You&rsquo;re up!</h1>
         <h2 className="mt-2.5 text-center text-19 short:mt-1 short:text-16">{props.question.you}</h2>
@@ -110,29 +147,27 @@ export function SpotlightPickScreen({ frame, look, canSwap, swapping, onSwap, ..
           </TextButton>
         )}
         {props.typing ? (
-          <div className="mt-4">
-            <TypedAnswer {...props} />
+          <>
+            <TypedAnswer {...props} tabs />
             <TextButton className="mt-1 w-full text-14" onClick={() => props.onType(false)}>
               Use the mic instead
             </TextButton>
-          </div>
+          </>
         ) : (
           <div className={`flex flex-col items-center short:mt-1 short:flex-row short:justify-center short:gap-1 ${canSwap ? "mt-2" : "mt-6"}`}>
             <div className="shrink-0 short:[zoom:0.75]">
               <MicButton size={72} disabled={props.choice === null} onClick={props.onMic} label="Record your answer" />
             </div>
             <div className="flex flex-col items-center short:items-start">
-              <p className="mt-3 text-center text-14 font-bold text-muted short:mt-0 short:px-3 short:text-left">Pick one, then tap to say why</p>
+              <MicCaption error={props.error} hint={props.hint} className="mt-3 text-center text-14 font-bold text-muted short:mt-0 short:max-w-48 short:px-3 short:text-left">
+                Pick one, then tap to say why
+              </MicCaption>
               <TextButton className="-mt-1 text-14 short:self-start" onClick={() => props.onType(true)}>
                 Type it instead
               </TextButton>
             </div>
           </div>
         )}
-        <div className="flex flex-col gap-2 pb-1">
-          {props.hint && <Notice tone="muted">{props.hint}</Notice>}
-          {props.error && <Notice>{props.error}</Notice>}
-        </div>
       </div>
     </GroupFrame>
   );
