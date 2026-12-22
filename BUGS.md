@@ -86,13 +86,17 @@ Every bug found while building version one, with the commit that fixed it and th
 | Save for a typed answer was behind the tab bar | review N1 | `a68b240` | Script `shoot.mjs`: "main action covered", on `12-today-spotlight--typed` |
 | "Pick one of the four first." was half behind the tab bar | review N2 | `a68b240` | Script `shoot.mjs`: "message hidden", on `12-today-spotlight--no-pick` |
 | A form error was printed over the accessories | review N3 | `a68b240` | No test |
+| `/` and `/me/account` treated a failed load as "no seat" | review N5 | `356da31` | `e2e/12-failed-load.spec.ts`: "N5 U7: the front page offers to try again, not a new group, when it cannot tell who is asking" and "N5 U7: saving an account does not show an empty form when the seat could not be loaded" |
+| `/new` and the group link did the same | ui | `1c06d77` | `e2e/12-failed-load.spec.ts`: "N5 U7: the new-group form waits until it knows whether this browser has a seat" and "N5 U7: on a group link, someone with a seat elsewhere is not asked who they are from scratch" |
+| Radii and spacing were written as raw values in the screens | review U2 | `f771e8c` | `src/ui/theme.test.ts`: "no radius or spacing is written as a raw value" |
+| At 360x640 the reveal character went under the top bar | ui | `2d1410f` | Script `shoot.mjs`: "character under the top bar" |
+| At 360x640 the box for a typed answer went under Save | ui | `2d1410f` | Script `shoot.mjs`: "text box under the docked button" |
 
 ## Still open or accepted
 
 | Item | Found by | Status |
 |---|---|---|
 | People who stopped playing still get the spotlight | review M4 | Follows DESIGN §4. The owner's decision |
-| `/` and `/me/account` treat a failed load as "no seat" | review N5 | Open, low |
 | A group can lose its first answer for good | review L3 | Accepted: DESIGN allows it |
 | Moving out of a chat app's browser counts one person twice | review L4 | Accepted, noted in `funnel.sql` (`570236b`) |
 | Rate limits trust the caller's headers unless the host overwrites them | SEC-S11 | Accepted, explained in `DEPLOY.md` |

@@ -10,6 +10,8 @@ Re-checked by reading the code changes since `00af71c` and looking at all 95 scr
 
 **Update, code at `2ce39a1`:** M8 and N1 to N3 were fixed in `a68b240` and checked again on a dev server without a database: `/new` itself, and 12 gallery screens, the six new ones included, at 320x640, 360x640, 375x667, 390x664, 360x740 and 390x844. Accessibility checks (axe) on 16 screens at 3 sizes found nothing.
 
+**Update, code at `2d1410f`:** N5 is fixed, and the changes since `2ce39a1` bring no new high or medium problem. Checked by reading every change, comparing old and new class values with a script (the renames change no value), looking at new screenshots, and running `src/ui/theme.test.ts` and `src/client/recording-limit.test.ts` (12 passed). The new and changed e2e tests were read, not run: they need the database, and `proof/e2e/results.txt` is from `4d16724`, before they were written.
+
 | Item | Status | What was seen |
 |---|---|---|
 | H1 | Fixed (read) | A claimer who takes a seat from someone with other groups or an email gets a new player for this group only |
@@ -58,11 +60,14 @@ This is the first step for every host, and the box always starts empty, so a new
 - **N2. Fixed (`a68b240`).** "Pick one of the four first." on 12 was half behind the tab bar at 320 and 390x844. It now stands beside or under the mic, whole at every size.
 - **N3. Fixed (`a68b240`).** A form error on 02 was printed over the accessories. The dock is now solid when it holds a message.
 - **N4. Reworded questions need a reseed.** The curly-quote edit changed the text the seed matches on. A database that is already seeded keeps the old wording until `scripts/seed.mjs` runs; after that a group could see a reworded question again within 180 days. A new database is not affected.
-- **N5. Open. Two pages treat a failed load as "you have no seat".** Read. `src/client/containers/home.tsx` and `SaveAccount` in `src/client/containers/me.tsx`. If the first request fails, `/` shows a returning member "Start a group", and `/me/account` shows the page as if they had no seat or saved email. Other data pages show the offline or error screen with "Try again". *Fix:* show those screens unless the error is `UNAUTHENTICATED`.
+- **N5. Fixed (read; `356da31`, `1c06d77`).** `/` and `/me/account` treated a failed first load as "you have no seat". They now show the offline or error screen with "Try again" unless the server says there is no seat. `/new` and the group link had the same fault and got the same fix. Test: `e2e/12-failed-load.spec.ts`.
 
 ### Requirements
 
-U1, U4, U5, U11, B2, B4 and X12 can be ticked. U1 is about screens being built, shot and compared, which they are. B2's 29 February rule and B4's window were checked by reading the code and its test cases, not by running them. X12 asks only for the pages and their mark; the legal review itself is still to do.
+U1, U2, U4, U5, U7, U11, B2, B4 and X12 can be ticked. U1 is about screens being built, shot and compared, which they are. B2's 29 February rule and B4's window were checked by reading the code and its test cases, not by running them. X12 asks only for the pages and their mark; the legal review itself is still to do.
+
+- **U2, tick.** Proof: `src/ui/theme.test.ts` fails on a stray colour, a raw radius or spacing, or a raw size used twice; it passes. A width or position drawn only once may still stand in its screen; the test says so.
+- **U7, tick**, once `e2e/12-failed-load.spec.ts` has a recorded pass. Proof: every page that loads data goes through `Gate` or handles loading, offline and error itself; the gallery shows those states and the empty ones, with no problem in `proof/screens/report.json`.
 
 ## 1. Question bank
 
