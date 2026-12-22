@@ -70,7 +70,7 @@ const ATTEMPTS: Attempt[] = [
   ["DELETE", "rounds/[id]/clip", () => `/api/rounds/${ids.finished}/clip`, null, [404]],
 ];
 
-/** Routes whose access is a secret token or the caller's own session, with where that is tested. */
+/** Routes that take no id of anyone's: what guards each, and where that is tested. */
 const NOT_ID_BASED: Record<string, string> = {
   "g/[token]": "the token is the permission (access.test.ts, limits.test.ts)",
   "g/[token]/teaser-guess": "the token is the permission",
@@ -81,6 +81,7 @@ const NOT_ID_BASED: Record<string, string> = {
   groups: "acts on the session only",
   me: "acts on the session only",
   "me/recordings": "acts on the session only",
+  "me/email": "takes an address and only removes a login that has no seat (email.test.ts)",
   media: "acts on the session only",
   "test/clock": "development only (security.test.ts)",
 };
