@@ -1,0 +1,7 @@
+# X3: private values from .env.local searched in the browser files of a production build of afd91bc, 2026-12-22 21:08
+browser files searched: 75
+SUPABASE_SECRET_KEY: found in 0 files
+DATABASE_URL: found in 0 files
+APP_URL: found in 0 files
+TOKEN_SECRET: found in 0 files
+control, a public value (NEXT_PUBLIC_SUPABASE_URL): found in 1 files
