@@ -1,0 +1,66 @@
+/* Generated from tokens.json by `node src/ui/gen-theme.mjs`. Do not edit by hand. */
+@theme static {
+  --color-*: initial;
+  --color-bg: #15111F;
+  --color-floor: #0E0B16;
+  --color-surface: #221C33;
+  --color-raised: #2E2645;
+  --color-line: #3D3459;
+  --color-text: #F7F4FF;
+  --color-muted: #B4ABCC;
+  --color-accent: #FFC83D;
+  --color-accentDeep: #B8860F;
+  --color-onAccent: #1B1404;
+  --color-record: #FF6B6B;
+  --color-recordDeep: #B33F45;
+  --color-good: #4ADE9A;
+  --color-goodDeep: #22945F;
+  --color-info: #8B7CFF;
+  --color-peach: #FF9F68;
+  --color-paper: #FFF6DC;
+  --color-edge: #120E1C;
+  --color-sky: #5BC8FF;
+  --color-pink: #FF8AD1;
+  --color-lime: #C6F068;
+  --color-art-bun: #B8456A;
+  --color-art-curls: #5B45C8;
+  --color-art-cap: #2B2250;
+  --color-art-beanie: #1F7A6D;
+  --color-art-beanieFold: #2AA391;
+  --color-art-bow: #FF5D8F;
+  --color-art-tongue: #FF8A8A;
+  --color-art-white: #FFFFFF;
+  --color-art-cardTop: #FFD667;
+  --color-art-cardBottom: #FFB21F;
+  --color-art-scrim: #08060D;
+  --color-art-beam: #FFE7A8;
+
+  --font-display: "Baloo 2", ui-rounded, system-ui, sans-serif;
+  --font-body: "Nunito Sans", system-ui, sans-serif;
+
+  --radius-option: 18px;
+  --radius-button: 18px;
+  --radius-card: 22px;
+  --radius-hero: 32px;
+
+  --text-12: 0.75rem;
+  --text-13: 0.8125rem;
+  --text-14: 0.875rem;
+  --text-15: 0.9375rem;
+  --text-16: 1rem;
+  --text-17: 1.0625rem;
+  --text-18: 1.125rem;
+  --text-19: 1.1875rem;
+  --text-22: 1.375rem;
+  --text-24: 1.5rem;
+  --text-25: 1.5625rem;
+  --text-26: 1.625rem;
+  --text-27: 1.6875rem;
+  --text-28: 1.75rem;
+  --text-30: 1.875rem;
+  --text-32: 2rem;
+  --text-34: 2.125rem;
+  --text-36: 2.25rem;
+  --text-38: 2.375rem;
+  --text-40: 2.5rem;
+}

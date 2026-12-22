@@ -1,0 +1,142 @@
+/* Gentle life for the characters, and one big moment at the reveal. */
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.018, 0.982);
+  }
+}
+@keyframes blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  95.5% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes talk {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  25% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.55);
+  }
+  75% {
+    transform: scaleY(0.9);
+  }
+}
+@keyframes mic-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@keyframes confetti-fall {
+  from {
+    transform: translateY(-48px) rotate(0deg);
+    opacity: 0;
+  }
+}
+@keyframes beam-narrow {
+  from {
+    transform: scaleX(1.7);
+    opacity: 0.35;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.96);
+  }
+  60% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes hop {
+  0% {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(3px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.char-body {
+  transform-box: view-box;
+  transform-origin: 50px 98px;
+  animation: breathe 3.4s ease-in-out infinite;
+}
+.char-eyes {
+  transform-box: view-box;
+  transform-origin: 50px 49px;
+  animation: blink 4.6s linear infinite;
+}
+.char-talk {
+  transform-box: view-box;
+  transform-origin: 50px 68px;
+  animation: talk 0.46s ease-in-out infinite;
+}
+.mic-rings {
+  animation: mic-pulse 1.6s ease-in-out infinite;
+}
+.sheet-in {
+  animation: sheet-up 220ms ease-out both;
+}
+.rise-in {
+  animation: rise-in 220ms ease-out both;
+}
+.confetti-piece {
+  animation: confetti-fall 700ms ease-out both;
+}
+/* The reveal: the beam narrows, a short pause, the answer pops, then everyone hops onto their pick. */
+.reveal .beam {
+  transform-origin: 50% 100%;
+  animation: beam-narrow 500ms ease-out both;
+}
+.reveal .reveal-answer {
+  animation: pop 260ms ease-out 700ms both;
+}
+.reveal .reveal-hop {
+  animation: hop 260ms ease-out both;
+  animation-delay: calc(950ms + var(--hop, 0) * 110ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
