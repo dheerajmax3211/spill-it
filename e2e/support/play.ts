@@ -68,6 +68,7 @@ export async function startGroup(who: Person, group: string, first: Answer = { c
   await button(who, "Share to WhatsApp").click();
   await expect.poll(() => who.shares.length).toBeGreaterThan(0);
   const url = linkIn(who.lastShare().text);
+  await expect(heading(who, "2 more and the show starts")).toBeVisible();
   return { name: group, id: groupIdIn(who.page.url()), token: url.pathname.split("/").pop()!, link: url.origin + url.pathname };
 }
 
@@ -103,9 +104,11 @@ export async function open(who: Person, group: Group): Promise<void> {
   await expect(heading(who, "Warming up the lights…")).toHaveCount(0);
 }
 
-/** From a finished round on to the current one. */
+/** From a finished round on to the current one, if this phone has not watched that reveal yet (D32). */
 export async function carryOn(who: Person): Promise<void> {
-  await button(who, /^(See today's|You're up\. Go|Carry on)$/).click();
+  const go = button(who, /^(See today.s|You.re up\. Go|Carry on)$/);
+  await expect(go.or(options(who).first()).first()).toBeVisible();
+  if (await go.isVisible()) await go.click();
 }
 
 export async function lockIn(who: Person, choice: number): Promise<void> {

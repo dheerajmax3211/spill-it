@@ -43,7 +43,6 @@ test("U8 1–11: starting and joining, with the longest names, at 320 to 1440", 
   await checkLayout(host, "06-invite");
   await button(host, "Copy link").click();
   const link = await page.evaluate(() => navigator.clipboard.readText());
-  await button(host, /and the game starts/).click();
   await expect(heading(host, "2 more and the show starts")).toBeVisible();
   await checkLayout(host, "07-waiting-room--one-member");
 

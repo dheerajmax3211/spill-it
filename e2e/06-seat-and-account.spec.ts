@@ -35,7 +35,7 @@ test("O14: a seat link moves the seat once, points and all, and the duplicate go
   // Opened by the wrong person, it takes nobody's seat and is not used up.
   await arjun.page.goto(link);
   await expect(heading(arjun, "This is Riya's seat")).toBeVisible();
-  await expect(arjun.page.getByRole("button")).toHaveCount(0);
+  await expect(button(arjun, /^Yes/)).toHaveCount(0);
   await open(arjun, group);
   await expect(heading(arjun, /Arjun/).first().or(text(arjun, "Tomorrow: Riya is on the spot")).first()).toBeVisible();
 

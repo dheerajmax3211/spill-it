@@ -56,7 +56,7 @@ test("V2 W1 W3 in Safari's engine: a full round, and the card in the share sheet
   await lockIn(riya, 1);
   await expect(text(riya, "You +1 (1 total)")).toBeVisible();
   await hear(riya, "Arjun");
-  await button(riya, "Post the reveal").click();
+  await button(riya, /^Post the reveal/).click();
   await expect.poll(() => riya.shares.length).toBe(1);
   expect(riya.lastShare().files.map((f) => f.type)).toEqual(["image/png"]);
 });

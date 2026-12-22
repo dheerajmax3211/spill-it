@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
-import { BASE } from "./support/env";
+import postgres from "postgres";
+import { BASE, localEnv } from "./support/env";
 import { answer, button, groupOf, heading, open, pickBirthday, row, says, settingsOf, tab, text, type Group } from "./support/play";
 import { startServer } from "./support/server";
 import { expect, test, type Person } from "./support/world";
@@ -82,7 +83,6 @@ test("B2 B3 B4 B5 B6: soonest first, reminders, the banner, and nothing at all f
   await expect(heading(arjun, "Saved. Now make them guess.")).toBeVisible();
   await button(arjun, "Post to your group").click();
   await expect.poll(() => arjun.shares.length).toBe(1);
-  await button(arjun, "Back").click();
   await expect(text(arjun, "Riya's birthday is in 5 days")).toBeVisible();
   await tab(arjun, "Birthdays").click();
   await expect(cards(arjun)).toHaveCount(2);
@@ -104,10 +104,22 @@ test("B2 B3 B4 B5 B6: soonest first, reminders, the banner, and nothing at all f
     const json = JSON.parse(body) as { items?: { player?: { name: string }; daysAway?: number }[]; birthdayBanner?: { player: { name: string } } | null };
     expect(json.birthdayBanner?.player.name, url).not.toBe("Arjun");
     if (/\/birthdays$/.test(url)) expect(json.items!.map((i) => i.player!.name), url).not.toContain("Arjun");
-    expect(body, url).not.toMatch(/gift(?!":false|":true)/i);
+    // Some quiz questions are about gifts; those are the same for everybody and not what this looks for.
+    const rest = JSON.stringify(json, (key, value: unknown) => (key === "question" ? undefined : value));
+    expect(rest, url).not.toMatch(/gift(?!":false|":true)/i);
   }
   // W7: no message anyone sent mentions a birthday or a gift.
-  for (const who of people) for (const share of who.shares) expect(share.text).not.toMatch(/birthday|gift/i);
+  const sql = postgres(localEnv().DATABASE_URL!, { max: 1 });
+  const quiz = await sql<{ words: string }[]>`
+    select replace(q.text_third, '{name}', p.display_name) as words from rounds r
+    join questions q on q.id = r.question_id join players p on p.id = r.spotlight_id where r.group_id = ${group.id}`;
+  await sql.end();
+  for (const who of people) {
+    for (const share of who.shares) {
+      const rest = quiz.reduce((words, q) => words.replace(q.words, ""), share.text);
+      expect(rest).not.toMatch(/birthday|gift/i);
+    }
+  }
 });
 
 test("B2: a 29 February birthday is kept on the 28th in other years, and on the 29th in leap years", async ({ world }) => {
@@ -172,6 +184,13 @@ test.describe("B6 B7: gift requests", () => {
     await expect.poll(() => priya.whatsapp.length).toBe(1);
     expect(priya.whatsapp[0]!.pathname).toBe("/919000000000");
     expect(priya.whatsapp[0]!.searchParams.get("text")).toContain("a Spotlight voice gift for Arjun");
+    // B7: it is written down for the owner.
+    const sql = postgres(localEnv().DATABASE_URL!, { max: 1 });
+    const requests = await sql`
+      select r.display_name as asker, f.display_name as friend from gift_requests g
+      join players r on r.id = g.requester_id join players f on f.id = g.for_player_id where g.group_id = ${group.id}`;
+    await sql.end();
+    expect([...requests]).toEqual([{ asker: "Priya", friend: "Arjun" }]);
 
     // Neither the birthday person nor another member sees a trace of it.
     for (const who of [arjun, riya]) {

@@ -14,6 +14,7 @@ export interface DeviceOptions {
 
 export interface QaWindow extends Window {
   qaShift: number;
+  qaShareSheet: DeviceOptions["share"];
   qaMic: { asked: number; stream: MediaStream | null };
   /** Every play() call, and whether a tap was behind it. */
   qaPlays: { tapped: boolean }[];
@@ -23,8 +24,9 @@ export interface QaWindow extends Window {
 
 export function installDevice(options: DeviceOptions): void {
   const w = window as unknown as QaWindow;
-  if (w.qaMic) return void (w.qaShift = options.shift);
   w.qaShift = options.shift;
+  w.qaShareSheet = options.share;
+  if (w.qaMic) return;
   const RealDate = Date;
   window.Date = new Proxy(RealDate, {
     construct: (target, args: unknown[], self) =>
@@ -64,14 +66,7 @@ export function installDevice(options: DeviceOptions): void {
     };
   }
 
-  const set = (key: "share" | "canShare", value: unknown) => Object.defineProperty(navigator, key, { value, configurable: true });
-  if (options.share === "none") {
-    set("share", undefined);
-    set("canShare", undefined);
-    return;
-  }
-  set("canShare", (data?: ShareData) => !data?.files?.length || options.share === "files");
-  set("share", async (data: ShareData) => {
+  const share = async (data: ShareData) => {
     // Safari's rule: only straight from a tap.
     if (navigator.userActivation && !navigator.userActivation.isActive) throw new DOMException("Not from a tap", "NotAllowedError");
     const files = await Promise.all(
@@ -83,5 +78,9 @@ export function installDevice(options: DeviceOptions): void {
       }),
     );
     await w.qaShare?.({ text: data.text, files });
-  });
+  };
+  const canShare = (data?: ShareData) => !data?.files?.length || w.qaShareSheet === "files";
+  for (const [key, value] of [["share", share], ["canShare", canShare]] as const) {
+    Object.defineProperty(navigator, key, { get: () => (w.qaShareSheet === "none" ? undefined : value), configurable: true });
+  }
 }

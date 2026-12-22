@@ -1,4 +1,4 @@
-import { answer, button, carryOn, dialog, entries, groupOf, groupSettings, heading, lockIn, notNow, open, openAndJoin, openStory, options, row, says, settingsOf, startGroup, streak, tab, text } from "./support/play";
+import { answer, button, carryOn, dialog, entries, groupOf, groupSettings, heading, linkIn, lockIn, notNow, open, openAndJoin, openStory, options, row, says, settingsOf, startGroup, streak, tab, text } from "./support/play";
 import { expect, test, type Person, type World } from "./support/world";
 
 const cast = (world: World, ...names: string[]): Promise<Person[]> => names.reduce<Promise<Person[]>>(async (all, name) => [...(await all), await world.person(name)], Promise.resolve([]));
@@ -75,8 +75,9 @@ test("R2 R3 R5: a late start opens at once for tomorrow, and revealing tonight l
 
   // Tomorrow is a normal day, and the streak goes on.
   await world.at(1, "09:00");
+  // Riya watched the reveal last night, so the morning starts with today (D32).
   await open(riya, group);
-  await carryOn(riya);
+  await expect(heading(riya, "You're up!")).toBeVisible();
   await answer(riya, { choice: 0, say: "text", text: "Still me" });
   await expect(heading(riya, "Saved. Now make them guess.")).toBeVisible();
   for (const who of [priya, arjun]) {
@@ -126,7 +127,8 @@ test("R14 R17: a spotlight who leaves ends the round at once, and under three th
   await leave(arjun, group);
 
   await open(priya, group);
-  await expect(heading(priya, "Arjun never showed up")).toBeVisible();
+  await expect(heading(priya, "Arjun left the group")).toBeVisible();
+  await expect(button(priya, /^Tease/)).toHaveCount(0);
   await expect(text(priya, "Tomorrow: Riya is on the spot")).toBeVisible();
 
   // Riya goes too, before her round has opened: it passes on, or stops, as only two are left.
@@ -141,6 +143,21 @@ test("R14 R17: a spotlight who leaves ends the round at once, and under three th
   await openAndJoin(dev, group);
   await open(sam, group);
   await expect(text(sam, /Sam is on the spot|you.re on the spot|You.re up/i).first()).toBeVisible();
+});
+
+test("R14: removing the spotlight ends the round at once too", async ({ world }) => {
+  await world.at(0, "10:00");
+  const [priya, arjun, riya, sam] = (await cast(world, "Priya", "Arjun", "Riya", "Sam")) as [Person, Person, Person, Person];
+  const group = await groupOf([priya, arjun, riya, sam], "Bouncers");
+  await open(priya, group);
+  await groupSettings(priya, group);
+  arjun.expectProblem(/status of 40[34].*\/groups\//);
+  await button(priya, "Remove Arjun").click();
+  await dialog(priya).getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(dialog(priya)).toContainText("The old link stopped working.");
+  await riya.page.goto(`/groups/${group.id}`);
+  await expect(heading(riya, "Arjun left the group")).toBeVisible();
+  await expect(text(riya, "Tomorrow: you're on the spot")).toBeVisible();
 });
 
 test("R16 R18: after five idle days one round has finished, one is waiting, and the streak is gone", async ({ world }) => {
@@ -198,7 +215,8 @@ test("R19 R20: the host renames, moves the reveal to 6 pm from the next round, r
   await priya.page.getByLabel("Group name").fill("New name");
   await priya.page.getByRole("radio", { name: "6 pm" }).check();
   await button(priya, "Save").click();
-  await expect(text(priya, "Saved. A new reveal time starts from the next round.")).toBeVisible();
+  await expect(button(priya, "Delete my account")).toBeVisible();
+  await expect(row(priya, "Leave New name")).toBeVisible();
   group.name = "New name";
 
   // This round still reveals at 9.
@@ -213,15 +231,29 @@ test("R19 R20: the host renames, moves the reveal to 6 pm from the next round, r
   await riya.page.goto(`/groups/${group.id}/settings`);
   await expect(heading(riya, "Host only")).toBeVisible();
 
-  // Remove Neha: she can read nothing any more.
+  // Remove Neha: they can read nothing any more.
   await expect(heading(neha, "Arjun's on the spot")).toBeVisible();
+  neha.expectProblem(/status of 40[34].*\/groups\//); // their open page keeps asking
+  await row(priya, "Group settings").click();
   await button(priya, "Remove Neha").click();
   await expect(dialog(priya)).toContainText("Remove Neha?");
   await dialog(priya).getByRole("button", { name: "Keep them" }).click();
   await expect(button(priya, "Remove Neha")).toBeVisible();
   await button(priya, "Remove Neha").click();
   await dialog(priya).getByRole("button", { name: "Remove", exact: true }).click();
+  // Removing somebody changes the link too, or they could walk straight back in (D28).
+  await expect(dialog(priya)).toContainText("The old link stopped working.");
+  await button(priya, "Share the new link").click();
+  await expect.poll(() => priya.shares.length).toBe(2);
+  const old = group.link;
+  const fresh = linkIn(priya.lastShare().text);
+  group.link = fresh.origin + fresh.pathname;
+  expect(group.link).not.toBe(old);
+  if (await dialog(priya).isVisible()) await button(priya, "Done").click();
   await expect(button(priya, "Remove Neha")).toHaveCount(0);
+  neha.expectProblem(/status of 404.*\/api\/g\//);
+  await neha.page.goto(old);
+  await expect(heading(neha, "This link stopped working")).toBeVisible();
   neha.expectProblem(/status of 40[34].*\/groups\//);
   for (const path of ["", "/story", "/birthdays"]) {
     await neha.page.goto(`/groups/${group.id}${path}`);

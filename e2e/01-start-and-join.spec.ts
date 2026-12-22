@@ -75,14 +75,10 @@ test("O1 O2 O3 O4 O5 O6 O17: a host starts a group, records, reviews, records ag
   await expect.poll(() => priya.shares.length).toBe(1);
   const shared = linkIn(priya.lastShare().text);
   expect(shared.searchParams.get("d")).toBe(world.date(0));
-  await button(priya, "Copy link").click();
-  await expect(button(priya, "Link copied")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(shared.href);
   // 128 bits or more, written in base64url.
   expect(shared.pathname.split("/").pop()!.length * 6).toBeGreaterThanOrEqual(128);
 
   // O12: the waiting room with one member. O1: she never sees the landing page again.
-  await button(priya, "2 more friends and the game starts").click();
   await expect(heading(priya, "2 more and the show starts")).toBeVisible();
   await expect(page.getByText("Host, answered")).toBeVisible();
   await expect(page.getByText("Empty seat")).toHaveCount(2);

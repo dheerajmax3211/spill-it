@@ -1,4 +1,4 @@
-import { answer, button, dialog, entries, fillCreate, groupOf, heading, lockIn, open, openAndJoin, options, recordTake, row, startGroup, tab, type Group } from "./support/play";
+import { answer, button, dialog, entries, fillCreate, groupOf, heading, linkIn, lockIn, open, openAndJoin, options, recordTake, row, startGroup, tab, type Group } from "./support/play";
 import { expect, test, type Person } from "./support/world";
 
 // U9: every tap link on the page "Version 1" of design/spotlight.figcraft, by journey.
@@ -68,6 +68,29 @@ test("U9 row 1: after sharing or copying the link, the waiting room is next", as
   const priya = await world.person("Priya");
   await startGroup(priya, "College idiots");
   await expect(heading(priya, "2 more and the show starts"), "06 Share to WhatsApp → 07").toBeVisible();
+  const shared = linkIn(priya.lastShare().text).href;
+
+  await priya.page.goto("/new");
+  await priya.page.getByLabel("Group name").fill("Cousins");
+  await priya.page.getByRole("checkbox").check();
+  await button(priya, "Continue").click();
+  await answer(priya, { choice: 0, say: "text", text: "Yes" });
+  await button(priya, "Copy link").click();
+  await expect(button(priya, "Link copied")).toBeVisible();
+  const copied = await priya.page.evaluate(() => navigator.clipboard.readText());
+  await expect(heading(priya, "2 more and the show starts"), "06 Copy link → 07").toBeVisible();
+  expect(new URL(copied).search).toBe(new URL(shared).search);
+  expect(new URL(copied).pathname).not.toBe(new URL(shared).pathname);
+});
+test("U9 row 1: the seats on 06 lead to 07 too", async ({ world }) => {
+  await world.at(0, "10:00");
+  const priya = await world.person("Priya");
+  await priya.page.goto("/new");
+  await fillCreate(priya, "College idiots");
+  await button(priya, "Continue").click();
+  await answer(priya, { choice: 0, say: "text", text: "Yes" });
+  await button(priya, "2 more friends and the game starts").click();
+  await expect(heading(priya, "2 more and the show starts")).toBeVisible();
 });
 
 test("U9 row 2: open a friend's link", async ({ world }) => {
@@ -151,6 +174,7 @@ test("U9 rows 3 and 4: a day, the story and birthdays", async ({ world }) => {
   await expect(heading(riya, "Too easy, Arjun!")).toBeVisible();
   await frame(riya, group, "16");
   await tab(riya, "Story").click();
+  await expect(heading(riya, "The group's story")).toBeVisible();
   await frame(riya, group, "18");
   await entries(riya).nth(0).getByRole("button", { name: /^Options for/ }).click(); // 18 → 19
   await dialog(riya).getByRole("button", { name: "Cancel" }).click(); // 19 → 18

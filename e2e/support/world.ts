@@ -41,6 +41,11 @@ export class Person {
     if (!share) throw new Error(`${this.name} has not shared anything`);
     return share;
   }
+  /** Swaps the phone's share sheet for another kind, from the next page on. */
+  async setShare(share: DeviceOptions["share"]): Promise<void> {
+    this.device.share = share;
+    await this.setShift(this.device.shift);
+  }
   async setShift(shift: number): Promise<void> {
     this.device.shift = shift;
     await this.context.addInitScript(installDevice, { ...this.device });

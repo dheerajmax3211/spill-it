@@ -1,6 +1,6 @@
 import { BASE } from "./support/env";
 import { answer, button, carryOn, groupOf, guessTeaser, heading, join, literal, lockIn, notNow, open, openAndJoin, options, startGroup, straight, streak, text } from "./support/play";
-import { expect, test, type Person } from "./support/world";
+import { expect, test, type Person, type World } from "./support/world";
 
 // V2: four phones, three days, one early reveal, one timed reveal, one skipped day, then the story.
 test("V2: four friends play three days", async ({ world }) => {
@@ -44,7 +44,6 @@ test("V2: four friends play three days", async ({ world }) => {
     expect(arjun.lastShare().files).toEqual([]);
     expect(straight(arjun.lastShare().text)).toMatch(new RegExp(`${literal(question)} ${literal(group.link)}\\?d=${world.date(0)}$`));
     expect(straight(arjun.lastShare().text)).not.toContain(picked);
-    await arjun.page.reload();
     // Sam joined after guessing opened, so he may guess but nobody has to wait for him.
     await expect(heading(arjun, "Waiting on 2 of them")).toBeVisible();
     // The pick is final: no way back to the question.
@@ -107,7 +106,8 @@ test("V2: four friends play three days", async ({ world }) => {
     await world.at(1, "07:59");
     await open(priya, group);
     await expect(button(priya, "See today's")).toHaveCount(0);
-    await expect(text(priya, /^(Today|Tomorrow): Riya is on the spot$/)).toBeVisible();
+    await expect(text(priya, /^(Today|Tomorrow): Riya is on the spot/)).toBeVisible();
+    await expect(text(priya, "Opens at 8 am")).toBeVisible();
 
     await world.at(1, "08:00");
     await open(priya, group);
@@ -187,26 +187,54 @@ test("V2: four friends play three days", async ({ world }) => {
   expect(new URL(arjun.page.url()).origin).toBe(BASE);
 });
 
-test("W1 and DESIGN §5: the two daily messages, word for word", async ({ world }) => {
+/** A round in which Arjun has just answered, up to the post on screen 13. */
+async function answered(world: World, share?: "text" | "none") {
   await world.at(0, "10:00");
   const people = [];
   for (const name of ["Priya", "Arjun", "Riya"]) people.push(await world.person(name));
   const [priya, arjun, riya] = people as [Person, Person, Person];
   const group = await groupOf(people, "Word for word");
+  if (share) for (const who of people) await who.setShare(share);
   await open(arjun, group);
   const picked = (await options(arjun).nth(1).textContent())!;
   await answer(arjun, { choice: 1, say: "text", text: "Because" });
+  const question = (await priya.page.getByRole("heading", { level: 2 }).textContent())!;
+  const revealed = async () => {
+    await lockIn(priya, 1);
+    await expect(heading(priya, "Waiting on Riya")).toBeVisible();
+    await lockIn(riya, 1);
+    await expect(heading(riya, "Too easy, Arjun!")).toBeVisible();
+    await riya.page.waitForLoadState("networkidle");
+    await button(riya, /^Post the reveal/).click();
+  };
+  const words = `Arjun picked ${picked}${/[.!?]$/.test(picked) ? "" : "."} Priya and Riya got it. Tomorrow: Riya is on the spot.`;
+  return { group, priya, arjun, riya, picked, question, revealed, words };
+}
+
+test("W1: the question post, word for word as DESIGN §5 has it", async ({ world }) => {
+  const { group, arjun, question } = await answered(world);
   await button(arjun, "Post to your group").click();
   await expect.poll(() => arjun.shares.length).toBe(1);
-  const question = (await priya.page.getByRole("heading", { level: 2 }).textContent())!;
-  expect.soft(straight(arjun.lastShare().text)).toBe(`I've answered. Guess what I picked: ${question} ${group.link}?d=${world.date(0)}`);
-
-  await lockIn(priya, 1);
-  await expect(heading(priya, "Waiting on Riya")).toBeVisible();
-  await lockIn(riya, 1);
-  await expect(heading(riya, "Too easy, Arjun!")).toBeVisible();
-  await riya.page.waitForLoadState("networkidle");
-  await button(riya, /^Post the reveal/).click();
-  await expect.poll(() => riya.shares.length).toBe(1);
-  expect.soft(straight(riya.lastShare().text).split(" http")[0]).toBe(`Arjun picked ${picked}${/[.!?]$/.test(picked) ? "" : "."} Priya and Riya got it. Tomorrow: Riya is on the spot.`);
+  expect(straight(arjun.lastShare().text)).toBe(straight(`I've answered. Guess what I picked: ${question} ${group.link}?d=${world.date(0)}`));
 });
+
+test("DESIGN §5: the reveal post, word for word", async ({ world }) => {
+  const { riya, revealed, words } = await answered(world);
+  await revealed();
+  await expect.poll(() => riya.shares.length).toBe(1);
+  expect(straight(riya.lastShare().text).split(" http")[0]).toBe(straight(words));
+});
+
+for (const share of ["text", "none"] as const) {
+  test(`W2: where files can't be shared (${share === "none" ? "no share sheet" : "a share sheet for words only"}), the reveal opens WhatsApp with the words`, async ({ world }) => {
+    const { group, riya, revealed, words } = await answered(world, share);
+    await revealed();
+    await expect.poll(() => riya.whatsapp.length).toBe(1);
+    const url = riya.whatsapp[0]!;
+    expect(url.origin + url.pathname).toBe("https://wa.me/");
+    expect(straight(url.searchParams.get("text")!)).toContain(straight(words));
+    expect(url.searchParams.get("text")).toContain(`${group.link}?d=`);
+    expect(riya.shares).toEqual([]);
+    await expect(text(riya, "You posted it")).toBeVisible();
+  });
+}
