@@ -1,0 +1,284 @@
+# pnpm test, verbose, commit 2ce39a1, 2026-12-22 19:08
+ ✓ |unit| src/client/supabase.test.ts > S6: adding an email never moves this browser into another account > restores the session and says so when the code belonged to someone else's request 26ms
+ ✓ |unit| src/client/supabase.test.ts > S6: adding an email never moves this browser into another account > accepts a code that keeps the same account 1ms
+ ✓ |unit| src/client/supabase.test.ts > S6: adding an email never moves this browser into another account > lets a sign-in code change the account, which is what it is for 0ms
+ ✓ |unit| src/client/supabase.test.ts > S6: signing in to an address that already has a seat is asked first > says so and sends nothing; the same request again is the yes 2ms
+ ✓ |unit| src/client/supabase.test.ts > S6: signing in to an address that already has a seat is asked first > asks again for a different address 1ms
+ ✓ |unit| src/client/supabase.test.ts > S6: signing in to an address that already has a seat is asked first > does not ask a browser with no seat 1ms
+ ✓ |unit| src/core/looks.test.ts > suggestLook > never repeats a combination while a group of 20 fills up 6ms
+ ✓ |unit| src/core/looks.test.ts > suggestLook > uses every colour and accessory once before repeating one 1ms
+ ✓ |unit| src/core/looks.test.ts > suggestLook > finds the last free combination 1ms
+ ✓ |unit| src/core/rotation.test.ts > nextSpotlight > the first daily spotlight is the second member 1ms
+ ✓ |unit| src/core/rotation.test.ts > nextSpotlight > never had a turn goes before the oldest turn 0ms
+ ✓ |unit| src/core/rotation.test.ts > nextSpotlight > never had a turn: joining order 0ms
+ ✓ |unit| src/core/rotation.test.ts > nextSpotlight > otherwise the oldest last turn 0ms
+ ✓ |unit| src/core/rotation.test.ts > nextSpotlight > same last turn: joining order 0ms
+ ✓ |unit| src/core/rotation.test.ts > nextSpotlight > same everything: stable by id 15ms
+ ✓ |unit| src/core/rotation.test.ts > nextSpotlight > has nobody to pick from an empty group 0ms
+ ✓ |unit| src/ui/words.test.ts > messages that leave the app > names who got it and who is next 1ms
+ ✓ |unit| src/ui/words.test.ts > messages that leave the app > words the daily question post as DESIGN §5 does 0ms
+ ✓ |unit| src/ui/words.test.ts > messages that leave the app > never mentions birthdays or gifts 0ms
+ ✓ |unit| src/ui/words.test.ts > dates in the group's timezone > reads the clock and the day there 32ms
+ ✓ |unit| src/ui/words.test.ts > dates in the group's timezone > says when guessing opens 2ms
+ ✓ |unit| src/ui/words.test.ts > dates in the group's timezone > dates past and coming rounds 0ms
+ ✓ |unit| src/ui/words.test.ts > browser and address-bar checks > spots chat apps' own browsers 0ms
+ ✓ |unit| src/ui/words.test.ts > browser and address-bar checks > only follows paths inside the app 0ms
+ ✓ |unit| src/ui/theme.test.ts > design tokens > theme.css is what tokens.json generates (run `node src/ui/gen-theme.mjs`) 2ms
+ ✓ |unit| src/ui/theme.test.ts > design tokens > keeps every value of the design's tokens 2ms
+ ✓ |unit| src/ui/theme.test.ts > design tokens > no colour is written anywhere else 47ms
+ ✓ |unit| src/core/time.test.ts > localDate > 2026-01-10T18:29:59Z in Asia/Kolkata is 2026-01-10 43ms
+ ✓ |unit| src/core/time.test.ts > localDate > 2026-01-10T18:30:00Z in Asia/Kolkata is 2026-01-11 0ms
+ ✓ |unit| src/core/time.test.ts > localDate > 2026-01-11T04:59:00Z in America/New_York is 2026-01-10 1ms
+ ✓ |unit| src/core/time.test.ts > localDate > 2026-01-10T11:00:00Z in Pacific/Auckland is 2026-01-11 1ms
+ ✓ |unit| src/core/time.test.ts > localDate > 2026-01-10T23:59:00Z in UTC is 2026-01-10 0ms
+ ✓ |unit| src/core/time.test.ts > zonedTime > 2026-01-10 21:00 in Asia/Kolkata 0ms
+ ✓ |unit| src/core/time.test.ts > zonedTime > 2026-01-10 8:00 in Europe/London 0ms
+ ✓ |unit| src/core/time.test.ts > zonedTime > 2026-07-10 8:00 in Europe/London 0ms
+ ✓ |unit| src/core/time.test.ts > zonedTime > 2026-03-29 21:00 in Europe/London 0ms
+ ✓ |unit| src/core/time.test.ts > zonedTime > 2026-10-25 21:00 in Europe/London 0ms
+ ✓ |unit| src/core/time.test.ts > zonedTime > 2026-03-08 8:00 in America/New_York 0ms
+ ✓ |unit| src/core/time.test.ts > zonedTime > 2026-01-10 21:00 in Pacific/Auckland 0ms
+ ✓ |unit| src/core/time.test.ts > zonedTime > 2026-01-10 18:00 in Pacific/Kiritimati 0ms
+ ✓ |unit| src/core/time.test.ts > addDays > 2026-01-31 1 days 0ms
+ ✓ |unit| src/core/time.test.ts > addDays > 2026-02-28 1 days 0ms
+ ✓ |unit| src/core/time.test.ts > addDays > 2028-02-28 1 days 0ms
+ ✓ |unit| src/core/time.test.ts > addDays > 2026-12-31 1 days 0ms
+ ✓ |unit| src/core/time.test.ts > addDays > 2026-01-01 -1 days 0ms
+ ✓ |unit| src/core/time.test.ts > isTimezone: a named zone only > "Asia/Kolkata" is true 0ms
+ ✓ |unit| src/core/time.test.ts > isTimezone: a named zone only > "Europe/London" is true 0ms
+ ✓ |unit| src/core/time.test.ts > isTimezone: a named zone only > "UTC" is true 0ms
+ ✓ |unit| src/core/time.test.ts > isTimezone: a named zone only > "+05:30" is false 0ms
+ ✓ |unit| src/core/time.test.ts > isTimezone: a named zone only > "-0800" is false 0ms
+ ✓ |unit| src/core/time.test.ts > isTimezone: a named zone only > "Not/AZone" is false 0ms
+ ✓ |unit| src/core/time.test.ts > isTimezone: a named zone only > "" is false 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundDay: the first daily round > early morning 42ms
+ ✓ |unit| src/core/rounds.test.ts > roundDay: the first daily round > exactly 2 hours before the reveal 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundDay: the first daily round > one second less than 2 hours 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundDay: the first daily round > after the reveal time 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundDay: the first daily round > 2 hours before an 18:00 reveal 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundDay: the first daily round > just inside an 18:00 reveal 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundDay: the first daily round > a 23:00 reveal at 21:00 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundDay: later rounds > the day after, when the last one just finished 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundDay: later rounds > the day after, when it finished early that day 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundDay: later rounds > today, when the day after has passed to today with time left 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundDay: later rounds > tomorrow, when today has less than 2 hours left 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundDay: later rounds > tomorrow, when today's reveal has passed 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundDay: later rounds > the day after, even with hours to spare the day before 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundTimes > the first round opens at once and reveals at the reveal hour on its day 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundTimes > the first round opens at once even when its day is tomorrow 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundTimes > a later round opens at 08:00 on its day 0ms
+ ✓ |unit| src/core/rounds.test.ts > roundTimes > a later round opens at once if 08:00 has passed 0ms
+ ✓ |unit| src/server/proxy.test.ts > X8: origin checks on every change > POST needs our own origin 6ms
+ ✓ |unit| src/server/proxy.test.ts > X8: origin checks on every change > PUT needs our own origin 1ms
+ ✓ |unit| src/server/proxy.test.ts > X8: origin checks on every change > PATCH needs our own origin 1ms
+ ✓ |unit| src/server/proxy.test.ts > X8: origin checks on every change > DELETE needs our own origin 1ms
+ ✓ |unit| src/server/proxy.test.ts > X8: origin checks on every change > lets reads through without an Origin 0ms
+ ✓ |unit| src/server/proxy.test.ts > X8: origin checks on every change > never accepts another site's origin on the test clock 0ms
+ ✓ |unit| src/server/proxy.test.ts > X8: headers and cookies in production over https > sends a nonce CSP without eval, HSTS and no framing 1ms
+ ✓ |unit| src/server/proxy.test.ts > X8: headers and cookies in production over https > allows Turnstile only when its site key is set (O17) 0ms
+ ✓ |unit| src/server/clock.test.ts > V3: the test clock > moves time outside production 7ms
+ ✓ |unit| src/server/clock.test.ts > V3: the test clock > cannot be read or set in production, and an earlier offset is ignored 2ms
+ ✓ |unit| src/core/streak.test.ts > playersNeeded: the larger of 2 and 60% of expected, rounded up > 0 expected need 2 1ms
+ ✓ |unit| src/core/streak.test.ts > playersNeeded: the larger of 2 and 60% of expected, rounded up > 1 expected need 2 0ms
+ ✓ |unit| src/core/streak.test.ts > playersNeeded: the larger of 2 and 60% of expected, rounded up > 2 expected need 2 0ms
+ ✓ |unit| src/core/streak.test.ts > playersNeeded: the larger of 2 and 60% of expected, rounded up > 3 expected need 2 0ms
+ ✓ |unit| src/core/streak.test.ts > playersNeeded: the larger of 2 and 60% of expected, rounded up > 4 expected need 3 0ms
+ ✓ |unit| src/core/streak.test.ts > playersNeeded: the larger of 2 and 60% of expected, rounded up > 5 expected need 3 0ms
+ ✓ |unit| src/core/streak.test.ts > playersNeeded: the larger of 2 and 60% of expected, rounded up > 6 expected need 4 0ms
+ ✓ |unit| src/core/streak.test.ts > playersNeeded: the larger of 2 and 60% of expected, rounded up > 10 expected need 6 0ms
+ ✓ |unit| src/core/streak.test.ts > playersNeeded: the larger of 2 and 60% of expected, rounded up > 15 expected need 9 0ms
+ ✓ |unit| src/core/streak.test.ts > playersNeeded: the larger of 2 and 60% of expected, rounded up > 20 expected need 12 0ms
+ ✓ |unit| src/core/streak.test.ts > streakAfter > grows on consecutive days 1ms
+ ✓ |unit| src/core/streak.test.ts > streakAfter > starts at 1 with no previous round 0ms
+ ✓ |unit| src/core/streak.test.ts > streakAfter > starts again at 1 after a gap 0ms
+ ✓ |unit| src/core/streak.test.ts > streakAfter > drops to 0 when too few played 0ms
+ ✓ |unit| src/core/streak.test.ts > streakAfter > 2 of 3 is enough 0ms
+ ✓ |unit| src/core/streak.test.ts > streakAfter > 1 is never enough 0ms
+ ✓ |unit| src/core/streak.test.ts > streakOnNewRound: missed days zero the streak > the next day keeps it 0ms
+ ✓ |unit| src/core/streak.test.ts > streakOnNewRound: missed days zero the streak > a skipped day drops it 0ms
+ ✓ |unit| src/core/streak.test.ts > streakOnNewRound: missed days zero the streak > a long gap drops it 0ms
+ ✓ |unit| src/core/streak.test.ts > streakOnNewRound: missed days zero the streak > the first round keeps it 0ms
+ ✓ |unit| src/core/birthdays.test.ts > isValidBirthday > day 1 month 1 is true 1ms
+ ✓ |unit| src/core/birthdays.test.ts > isValidBirthday > day 29 month 2 is true 0ms
+ ✓ |unit| src/core/birthdays.test.ts > isValidBirthday > day 30 month 2 is false 0ms
+ ✓ |unit| src/core/birthdays.test.ts > isValidBirthday > day 31 month 4 is false 0ms
+ ✓ |unit| src/core/birthdays.test.ts > isValidBirthday > day 31 month 12 is true 0ms
+ ✓ |unit| src/core/birthdays.test.ts > isValidBirthday > day 0 month 5 is false 0ms
+ ✓ |unit| src/core/birthdays.test.ts > isValidBirthday > day 5 month 0 is false 0ms
+ ✓ |unit| src/core/birthdays.test.ts > isValidBirthday > day 5 month 13 is false 0ms
+ ✓ |unit| src/core/birthdays.test.ts > isValidBirthday > day 1.5 month 3 is false 0ms
+ ✓ |unit| src/core/birthdays.test.ts > nextBirthday and daysUntilBirthday > from 2026-03-10, 10/3 is 2026-03-10 3ms
+ ✓ |unit| src/core/birthdays.test.ts > nextBirthday and daysUntilBirthday > from 2026-03-10, 11/3 is 2026-03-11 0ms
+ ✓ |unit| src/core/birthdays.test.ts > nextBirthday and daysUntilBirthday > from 2026-03-10, 9/3 is 2027-03-09 0ms
+ ✓ |unit| src/core/birthdays.test.ts > nextBirthday and daysUntilBirthday > from 2026-12-30, 2/1 is 2027-01-02 0ms
+ ✓ |unit| src/core/birthdays.test.ts > nextBirthday and daysUntilBirthday > from 2026-02-20, 29/2 is 2026-02-28 0ms
+ ✓ |unit| src/core/birthdays.test.ts > nextBirthday and daysUntilBirthday > from 2028-02-20, 29/2 is 2028-02-29 0ms
+ ✓ |unit| src/core/birthdays.test.ts > nextBirthday and daysUntilBirthday > from 2026-03-01, 29/2 is 2027-02-28 0ms
+ ✓ |unit| src/core/birthdays.test.ts > nextBirthday and daysUntilBirthday > from 2027-03-01, 29/2 is 2028-02-29 0ms
+ ✓ |unit| src/core/birthdays.test.ts > inBirthdayWindow: the 14 days before, and the day itself > 0 days away is true 0ms
+ ✓ |unit| src/core/birthdays.test.ts > inBirthdayWindow: the 14 days before, and the day itself > 1 days away is true 0ms
+ ✓ |unit| src/core/birthdays.test.ts > inBirthdayWindow: the 14 days before, and the day itself > 14 days away is true 0ms
+ ✓ |unit| src/core/birthdays.test.ts > inBirthdayWindow: the 14 days before, and the day itself > 15 days away is false 0ms
+ ✓ |unit| src/core/birthdays.test.ts > inBirthdayWindow: the 14 days before, and the day itself > 364 days away is false 0ms
+ ✓ |unit| src/core/birthdays.test.ts > inGiftWindow: the 14 days before only > 0 days away is false 0ms
+ ✓ |unit| src/core/birthdays.test.ts > inGiftWindow: the 14 days before only > 1 days away is true 0ms
+ ✓ |unit| src/core/birthdays.test.ts > inGiftWindow: the 14 days before only > 14 days away is true 0ms
+ ✓ |unit| src/core/birthdays.test.ts > inGiftWindow: the 14 days before only > 15 days away is false 0ms
+ ✓ |unit| src/core/birthdays.test.ts > reminderDate: 7 days before, or today if that has passed > from 2026-03-01 for 20/3 is 2026-03-13 0ms
+ ✓ |unit| src/core/birthdays.test.ts > reminderDate: 7 days before, or today if that has passed > from 2026-03-13 for 20/3 is 2026-03-13 0ms
+ ✓ |unit| src/core/birthdays.test.ts > reminderDate: 7 days before, or today if that has passed > from 2026-03-15 for 20/3 is 2026-03-15 0ms
+ ✓ |unit| src/core/birthdays.test.ts > reminderDate: 7 days before, or today if that has passed > from 2026-03-20 for 20/3 is 2026-03-20 0ms
+ ✓ |unit| src/core/birthdays.test.ts > reminderDate: 7 days before, or today if that has passed > from 2026-12-20 for 3/1 is 2026-12-27 0ms
+ ✓ |unit| src/core/birthdays.test.ts > reminderDate: 7 days before, or today if that has passed > from 2026-01-01 for 29/2 is 2026-02-21 0ms
+ ✓ |unit| src/core/reveal.test.ts > shouldRevealEarly > answered and everyone expected has guessed 1ms
+ ✓ |unit| src/core/reveal.test.ts > shouldRevealEarly > a late joiner's guess is extra 0ms
+ ✓ |unit| src/core/reveal.test.ts > shouldRevealEarly > the spotlight has not answered 0ms
+ ✓ |unit| src/core/reveal.test.ts > shouldRevealEarly > someone expected is missing 0ms
+ ✓ |unit| src/core/reveal.test.ts > shouldRevealEarly > someone expected is missing even with enough guesses 0ms
+ ✓ |unit| src/core/reveal.test.ts > shouldRevealEarly > only one guess 0ms
+ ✓ |unit| src/core/reveal.test.ts > shouldRevealEarly > nobody expected and one late guess 0ms
+ ✓ |unit| src/core/reveal.test.ts > shouldRevealEarly > nobody expected and two late guesses 0ms
+ ✓ |unit| src/core/reveal.test.ts > shouldRevealEarly > no guesses 0ms
+ ✓ |unit| src/server/env.test.ts > B6: the gift button > flag undefined with number "919000000000" shows: false 1ms
+ ✓ |unit| src/server/env.test.ts > B6: the gift button > flag false with number "919000000000" shows: false 0ms
+ ✓ |unit| src/server/env.test.ts > B6: the gift button > flag yes with number "919000000000" shows: false 0ms
+ ✓ |unit| src/server/env.test.ts > B6: the gift button > flag true with number "" shows: false 0ms
+ ✓ |unit| src/server/env.test.ts > B6: the gift button > flag true with number "  " shows: false 0ms
+ ✓ |unit| src/server/env.test.ts > B6: the gift button > flag true with number "+91 90000 00000" shows: true 0ms
+ ✓ |unit| src/server/env.test.ts > B6: the gift button > keeps only the digits of the owner's number 0ms
+ ✓ |unit| src/server/env.test.ts > B6: the gift button > refuses a short signing secret 1ms
+ ✓ |unit| src/core/players.test.ts > expectedPlayers > everyone is active in a new group 2ms
+ ✓ |unit| src/core/players.test.ts > expectedPlayers > everyone is active with fewer than 3 finished rounds 0ms
+ ✓ |unit| src/core/players.test.ts > expectedPlayers > someone who played none of the last 3 is not expected 0ms
+ ✓ |unit| src/core/players.test.ts > expectedPlayers > playing 1 of the last 3 is enough 0ms
+ ✓ |unit| src/core/players.test.ts > expectedPlayers > someone who joined within the last 3 rounds is expected 0ms
+ ✓ |unit| src/core/players.test.ts > expectedPlayers > someone who joined before them and never played is not 0ms
+ ✓ |unit| src/core/players.test.ts > expectedPlayers > the spotlight is expected even if inactive 0ms
+ ✓ |unit| src/core/players.test.ts > expectedPlayers > leaves out someone who joined after guessing opened, but not at the same moment 0ms
+ ✓ |unit| src/core/players.test.ts > expectedPlayers > takes the three most recent rounds whatever order they are given in 0ms
+ ✓ |server| tests/server/seats-round2.test.ts > S13: a guess is the guesser's own until the reveal > is not shown to a login attached afterwards 3963ms
+ ✓ |server| tests/server/seats-round2.test.ts > S14: no named copy is left behind > is cleared when the original account is deleted, and so is a copy of the copy 1226ms
+ ✓ |server| tests/server/seats-round2.test.ts > S14: no named copy is left behind > does not take the original with it when the copy is deleted 706ms
+ ✓ |server| tests/server/seats-round2.test.ts > S14: no named copy is left behind > clears a replaced second seat that no login can reach 405ms
+ ✓ |server| tests/server/seats-round2.test.ts > S18: deleting an account takes back only what came from it > leaves the holder's own group, name, answers and recordings 2521ms
+ ✓ |server| tests/server/seats-round2.test.ts > S18: deleting an account takes back only what came from it > keeps an email holder signed in, and takes the copied name 972ms
+ ✓ |server| tests/server/seats-round2.test.ts > S18: deleting an account takes back only what came from it > keeps a birthday the holder set themselves 1154ms
+ ✓ |server| tests/server/seats-round2.test.ts > S17: a taken-over guess stays hidden through a second claim > is not re-dated by replacing the seat that was claimed 608ms
+ ✓ |server| tests/server/seats-round2.test.ts > S15: nothing moves under a claim while it decides > makes a join and an email wait, so the claimer gets neither 1859ms
+ ✓ |server| tests/server/seats-round2.test.ts > S16: an answer that was never revealed stays unheard > is not in the recordings of whoever took the seat, even once its round is skipped 1269ms
+ ✓ |server| tests/server/seats-round2.test.ts > an author who has left > can still remove their typed answer 1905ms
+ ✓ |server| tests/server/seats-round2.test.ts > S19: a request still waiting when its seat is claimed is refused > for an answer, and for leaving the group 890ms
+ ✓ |server| tests/server/membership.test.ts > R14 and R17: a spotlight who goes, and a group below three > skips an open round at once, and starts again at three 422ms
+ ✓ |server| tests/server/membership.test.ts > R14 and R17: a spotlight who goes, and a group below three > skips a round that has not opened yet, and gives the next one the following day 1304ms
+ ✓ |server| tests/server/membership.test.ts > R14 and R17: a spotlight who goes, and a group below three > keeps the day of an open first round that is skipped before it 445ms
+ ✓ |server| tests/server/membership.test.ts > R19 and R20: the host > renames, and a new reveal hour applies from the next round 950ms
+ ✓ |server| tests/server/membership.test.ts > R19 and R20: the host > replaces the link (O11), and a removed member can read nothing but keeps their past answers (R21) 2428ms
+ ✓ |server| tests/server/membership.test.ts > R19 and R20: the host > passes to the earliest-joined member when the host leaves, and the old teaser is no longer played 930ms
+ ✓ |server| tests/server/membership.test.ts > R19 and R20: the host > R22: someone in two groups sees both 333ms
+ ✓ |server| tests/server/membership.test.ts > O10: no teaser to play > offers none when it was never made or has been deleted 1269ms
+ ✓ |server| tests/server/membership.test.ts > O14: seat links > keeps the secret out of the database, and replaces a second seat in the group 497ms
+ ✓ |server| tests/server/membership.test.ts > O14: seat links > never treats the host, or anyone who was there first, as the duplicate 617ms
+ ✓ |server| tests/server/membership.test.ts > X10: deleting an account > needs DELETE typed, and removes name, birthday and recordings while keeping anonymous guesses 1058ms
+ ✓ |server| tests/server/membership.test.ts > X11: reporting > hides the clip for the reporter at once, marks it for the host, who can remove it for everyone 1718ms
+ ✓ |server| tests/server/membership.test.ts > W3: posting > records who posted the reveal first, and only the spotlight posts the question 1372ms
+ ✓ |server| tests/server/membership.test.ts > R7: no question twice in 180 days > picks the only one the group has not been asked, even by swapping 269ms
+ ✓ |server| tests/server/hardening.test.ts > S3: a removed member stays out > gets a new group link with the removal, and the old one stops working 416ms
+ ✓ |server| tests/server/hardening.test.ts > S4 and S5: a deleted recording leaves no file > when it is deleted while converting 1020ms
+ ✓ |server| tests/server/hardening.test.ts > S4 and S5: a deleted recording leaves no file > when its upload URL is used again 443ms
+ ✓ |server| tests/server/hardening.test.ts > S8: one upload, one conversion > converts once however many times completion is asked for at once 710ms
+ ✓ |server| tests/server/hardening.test.ts > S9: a former member > does not learn the group's new name from their recordings 971ms
+ ✓ |server| tests/server/hardening.test.ts > S10: bad input is refused, not a server error > handles NUL characters, odd cursors and invisible names 1988ms
+ ✓ |server| tests/server/hardening.test.ts > M2: a typed answer can be deleted by the person who wrote it > shows as removed; other members cannot do it 849ms
+ ✓ |server| tests/server/hardening.test.ts > the story's mediaId > names the recording to its author only, until it is removed 1071ms
+ ✓ |server| tests/server/hardening.test.ts > M5: recordings that never became an answer > are cleared an hour later, and answered ones are kept 1083ms
+ ✓ |server| tests/server/hardening.test.ts > M7: the story > costs the same number of database and storage calls however long it is 4250ms
+ ✓ |server| tests/server/seats.test.ts > S1: a seat link gives access to that group's seat only > does not hand over the person's other groups, hosting or recordings 1676ms
+ ✓ |server| tests/server/seats.test.ts > S1: a seat link gives access to that group's seat only > does not hand over an email account 601ms
+ ✓ |server| tests/server/seats.test.ts > S1: a seat link gives access to that group's seat only > does not show the spotlight's answer, recording or not, to whoever took the seat before the reveal 1149ms
+ ✓ |server| tests/server/seats.test.ts > S1: a seat link gives access to that group's seat only > still shows the answer to a login that was there when it was saved 416ms
+ ✓ |server| tests/server/seats.test.ts > S2 and H2: nobody is merged or deleted without knowing > names the seat and what it would replace, and asks before replacing 642ms
+ ✓ |server| tests/server/seats.test.ts > S2 and H2: nobody is merged or deleted without knowing > refuses a browser whose player has another group, confirmed or not 840ms
+ ✓ |server| tests/server/seats.test.ts > S2 and H2: nobody is merged or deleted without knowing > refuses a browser whose player has a saved email, confirmed or not 641ms
+ ✓ |server| tests/server/seats.test.ts > S2 and H2: nobody is merged or deleted without knowing > refuses a browser whose player has answered, confirmed or not 508ms
+ ✓ |server| tests/server/seats.test.ts > S2 and H2: nobody is merged or deleted without knowing > refuses a browser whose player has a finished guess, confirmed or not 1114ms
+ ✓ |server| tests/server/seats.test.ts > S2 and H2: nobody is merged or deleted without knowing > refuses a friend from outside who hosts their own group, and takes nothing from them 621ms
+ ✓ |server| tests/server/seats.test.ts > M1: a second seat that has only just started is folded into the first > keeps the pending guess and earlier history, and clears only the replaced seat 1267ms
+ ✓ |server| tests/server/seats.test.ts > M1: a second seat that has only just started is folded into the first > hands an open turn of the second seat to the seat instead of skipping it 567ms
+ ✓ |server| tests/server/seats.test.ts > O14 and S7: once, within 24 hours, and only while its maker hosts > refuses a second use, a replaced link, an expired one and one for someone who left 732ms
+ ✓ |server| tests/server/seats.test.ts > O14 and S7: once, within 24 hours, and only while its maker hosts > dies when the host who made it leaves 541ms
+ ✓ |server| tests/server/concurrency.test.ts > two final guesses arriving together > reveal the round exactly once 2256ms
+ ✓ |server| tests/server/concurrency.test.ts > two final guesses arriving together > count one guess when the same person sends it many times 384ms
+ ✓ |server| tests/server/concurrency.test.ts > two final guesses arriving together > start one first round when two join together 341ms
+ ✓ |server| tests/server/concurrency.test.ts > two final guesses arriving together > never let more than 20 in 1039ms
+ ✓ |server| tests/server/concurrency.test.ts > after five idle days > exactly one round finishes and one starts, however many times it is read 899ms
+ ✓ |server| tests/server/idor.test.ts > X6: another group's ids > covers every route and method the app has 4ms
+ ✓ |server| tests/server/idor.test.ts > X6: another group's ids > another group's host is refused everywhere and changes nothing 2758ms
+ ✓ |server| tests/server/idor.test.ts > X6: another group's ids > a signed-in stranger with no player, and no session at all, are refused too 2076ms
+ ✓ |server| tests/server/idor.test.ts > X6: another group's ids > a member who is not the host cannot use host actions (403) 513ms
+ ✓ |server| tests/server/idor.test.ts > X6: another group's ids > a player id in the body is ignored: the player is the session 167ms
+ ✓ |server| tests/server/idor.test.ts > X6: another group's ids > another group's recording cannot be attached to an answer 153ms
+ ✓ |server| tests/server/idor.test.ts > X6: another group's ids > garbage ids are 404, not errors 105ms
+ ✓ |server| tests/server/idor.test.ts > X6: another group's ids > an outsider's event cannot be counted against a group by its id 41ms
+ ✓ |server| tests/server/idor.test.ts > O9: teaser receipts > refuses a forged, altered or borrowed receipt and joins nobody 289ms
+ ✓ |server| tests/server/flow.test.ts > from a new group to the story > create, invite, guess without an account, join, three days of rounds 1394ms
+ ✓ |server| tests/server/flow.test.ts > from a new group to the story > reveals at the reveal time when someone is missing 575ms
+ ✓ |server| tests/server/flow.test.ts > from a new group to the story > refuses a guess or an answer at the reveal time, before anything has settled (R13) 354ms
+ ✓ |server| tests/server/flow.test.ts > from a new group to the story > gives the first round tomorrow when less than 2 hours remain, and keeps the date it reveals on (R3, R5) 502ms
+ ✓ |server| tests/server/flow.test.ts > from a new group to the story > swaps the question once, only before anyone guesses (R9) 927ms
+ ✓ |server| tests/server/flow.test.ts > from a new group to the story > takes one final guess each and one final answer (R8, R10) 649ms
+ ✓ |server| tests/server/flow.test.ts > from a new group to the story > lets someone who joins mid-round guess, without waiting for them next time 408ms
+ ✓ |server| tests/server/limits.test.ts > X7: rate limits > create 499ms
+ ✓ |server| tests/server/limits.test.ts > X7: rate limits > link lookup, including the preview picture 495ms
+ ✓ |server| tests/server/limits.test.ts > X7: rate limits > link preview metadata on the group page stops once the address is over the limit 655ms
+ ✓ |server| tests/server/limits.test.ts > X7: rate limits > teaser guess 387ms
+ ✓ |server| tests/server/limits.test.ts > X7: rate limits > join 346ms
+ ✓ |server| tests/server/limits.test.ts > X7: rate limits > upload 383ms
+ ✓ |server| tests/server/limits.test.ts > X7: rate limits > conversion 502ms
+ ✓ |server| tests/server/limits.test.ts > X7: rate limits > report 1051ms
+ ✓ |server| tests/server/limits.test.ts > X7: rate limits > seat claim 359ms
+ ✓ |server| tests/server/limits.test.ts > X7: rate limits > gift request 214ms
+ ✓ |server| tests/server/limits.test.ts > X7: rate limits > events 966ms
+ ✓ |server| tests/server/limits.test.ts > X7: rate limits > stores no addresses 6ms
+ ✓ |server| tests/server/audio.test.ts > A4: the stored file > from Chromium's WebM/Opus is AAC mono 64 kbps in m4a, without metadata, and the original is gone 1475ms
+ ✓ |server| tests/server/audio.test.ts > A4: the stored file > from Safari's MP4/AAC is AAC mono 64 kbps in m4a, without metadata, and the original is gone 790ms
+ ✓ |server| tests/server/audio.test.ts > A4: the stored file > from WAV is AAC mono 64 kbps in m4a, without metadata, and the original is gone 663ms
+ ✓ |server| tests/server/audio.test.ts > A4: the stored file > completing twice at once is safe 632ms
+ ✓ |server| tests/server/audio.test.ts > A4: the stored file > completing again is safe 368ms
+ ✓ |server| tests/server/audio.test.ts > A3: limits on the server > refuses a recording that is too short and keeps nothing 163ms
+ ✓ |server| tests/server/audio.test.ts > A3: limits on the server > refuses a recording that is too long and keeps nothing 207ms
+ ✓ |server| tests/server/audio.test.ts > A3: limits on the server > refuses a recording that is not audio at all and keeps nothing 72ms
+ ✓ |server| tests/server/audio.test.ts > A3: limits on the server > refuses a recording that is a playlist that points at another file and keeps nothing 65ms
+ ✓ |server| tests/server/audio.test.ts > A3: limits on the server > refuses a recording that is a truncated file and keeps nothing 100ms
+ ✓ |server| tests/server/audio.test.ts > A3: limits on the server > accepts exactly 1 and 20 seconds 1369ms
+ ✓ |server| tests/server/audio.test.ts > A3: limits on the server > refuses a file over 2 MB: when asked, and by storage if the size was understated 177ms
+ ✓ |server| tests/server/audio.test.ts > X9: deleting a recording > removes the file, and the story shows it as removed 1216ms
+ ✓ |server| tests/server/birthdays.test.ts > birthdays > B1: takes a day and a month, both or neither, and refuses dates that do not exist 381ms
+ ✓ |server| tests/server/birthdays.test.ts > birthdays > B2–B4, B6, B7: soonest first, reminder, banner and gift request for friends only 652ms
+ ✓ |server| tests/server/birthdays.test.ts > birthdays > B5: nothing about their own birthday or gift reaches the birthday person, from any route 1755ms
+ ✓ |server| tests/server/birthdays.test.ts > birthdays > L2: marks the day itself with the banner, without the gift button 433ms
+ ✓ |server| tests/server/birthdays.test.ts > birthdays > offers no gift or reminder for a stranger or someone without a birthday 498ms
+ ✓ |server| tests/server/access.test.ts > X1: row level security > is on for every table, with no policies and no grants for browser roles 14ms
+ ✓ |server| tests/server/access.test.ts > X1: row level security > a real member's token reads and writes nothing in any table 337ms
+ ✓ |server| tests/server/access.test.ts > X2: storage is private > a member's token cannot list, download, sign, overwrite or delete recordings 266ms
+ ✓ |server| tests/server/access.test.ts > X2: storage is private > audio is reached only by a signed URL that lasts 10 minutes 85ms
+ ✓ |server| tests/server/access.test.ts > X4: before the reveal only the spotlight gets their pick > API: nobody else receives the pick, text or recording, or anyone's guess 876ms
+ ✓ |server| tests/server/access.test.ts > X4: before the reveal only the spotlight gets their pick > API: someone else's recording cannot be fetched, finished or deleted by id 107ms
+ ✓ |server| tests/server/access.test.ts > X5: the teaser answer > is only given to a member, or in reply to that caller's own teaser guess 713ms
+ ✓ |server| tests/server/measuring.test.ts > M1: events > records every event in ARCHITECTURE §14 872ms
+ ✓ |server| tests/server/measuring.test.ts > M1: events > counts a link open only when the browser reports it, so preview bots are not counted 330ms
+ ✓ |server| tests/server/measuring.test.ts > M2: funnel.sql > answers each signal in DESIGN §1 151ms
+ ✓ |server| tests/server/setup.test.ts > S4: from an empty database > applies every migration and seeds, twice over 2148ms
+ ✓ |server| tests/server/email.test.ts > O15: email codes > keeps the seat across browsers, with wrong and expired codes refused 1555ms
+ ✓ |server| tests/server/email.test.ts > O15: email codes > says an address is taken, so the app can send a sign-in code instead 253ms
+ ✓ |server| tests/server/email.test.ts > O15: email codes > does not create an account for an address nobody saved 3ms
+ ✓ |server| tests/server/email.test.ts > O15: email codes > a seat link leaves an email login able to sign back in 602ms
+ ✓ |server| tests/server/security.test.ts > X8 on the running app > refuses a change from another site, and changes nothing 307ms
+ ✓ |server| tests/server/security.test.ts > X8 on the running app > sends the security headers on pages and routes 698ms
+ ✓ |server| tests/server/security.test.ts > X8 on the running app > puts the proxy's nonce on the page's own scripts 41ms
+ ✓ |server| tests/server/security.test.ts > O17: the server refreshes the session > re-sets the cookie when the access token has run out 130ms
+ ✓ |server| tests/server/security.test.ts > O17: the server refreshes the session > treats a made-up token as no session 9ms
+ ✓ |server| tests/server/security.test.ts > O17: the server refreshes the session > does not accept a token whose player id was altered 194ms
+ ✓ |server| tests/server/preview.test.ts > W5: link preview > is the same page text and picture before and after the spotlight answers 920ms
+ Test Files  30 passed (30)
+      Tests  280 passed (280)
+   Duration  106.36s (tests 98%, import 2%)

@@ -1,0 +1,30 @@
+# attack suite on a production build, commit 2ce39a1, 2026-12-22 19:10
+ ✓ tests/security/attacks.test.ts > findings > S1: a host cannot read the spotlight's answer early by claiming their seat 479ms
+ ✓ tests/security/attacks.test.ts > findings > S1: a seat link for one group gives nothing in the member's other groups 322ms
+ ✓ tests/security/attacks.test.ts > findings > S2: opening a stranger's seat link does not hand over the groups you already have 273ms
+ ✓ tests/security/attacks.test.ts > findings > S2: a real member who joined later is not deleted by opening someone else's link 209ms
+ ✓ tests/security/attacks.test.ts > findings > S3: a removed member cannot walk back in with the same link 228ms
+ ✓ tests/security/attacks.test.ts > findings > S4: deleting a recording while it is converting leaves no file 1054ms
+ ✓ tests/security/attacks.test.ts > findings > S5: an upload URL is no use once its recording is deleted 400ms
+ ✓ tests/security/attacks.test.ts > findings > S6: a code from someone else's request does not move this browser into their account 158ms
+ ✓ tests/security/attacks.test.ts > findings > S7: a seat link dies when the host who made it leaves 225ms
+ ✓ tests/security/attacks.test.ts > findings > S9: a former member does not learn the group's new name 560ms
+ ✓ tests/security/attacks.test.ts > findings > S10: a NUL character is refused as bad input, not a server error 60ms
+ ✓ tests/security/attacks.test.ts > found in the second round > S13: a host cannot read a guesser's pick early by claiming their seat 311ms
+ ✓ tests/security/attacks.test.ts > found in the second round > S14: deleting an account also clears the copy a seat link made 410ms
+ ✓ tests/security/attacks.test.ts > found in the second round > S16: whoever took a seat cannot play an answer whose round was skipped 660ms
+ ✓ tests/security/attacks.test.ts > found in the second round > a refused seat claim costs nothing, and replacing your own second seat needs a yes 453ms
+ ✓ tests/security/attacks.test.ts > found in the second round > the author can take down a typed answer after the reveal, not before, and other members never 469ms
+ ✓ tests/security/attacks.test.ts > found in the third round > S17: a second seat claim does not reveal the pick the first one hid 418ms
+ ✓ tests/security/attacks.test.ts > found in the third round > S18: deleting an account leaves alone what the claimer of its seat did elsewhere 479ms
+ ✓ tests/security/attacks.test.ts > found in the third round > S15: a group joined while a seat is being claimed is not handed over 1237ms
+ ✓ tests/security/attacks.test.ts > found in the fourth round > S19: a guess on its way while the seat is claimed is not shown to the claimer 1264ms
+ ✓ tests/security/attacks.test.ts > attacks that fail > V3: the test clock and the gallery do not exist in production 20ms
+ ✓ tests/security/attacks.test.ts > attacks that fail > X4: before the reveal no page or route gives a guesser the answer, and errors do not hint at it 467ms
+ ✓ tests/security/attacks.test.ts > attacks that fail > O14: four claims at once give one seat, and an expired link gives none 5247ms
+ ✓ tests/security/attacks.test.ts > attacks that fail > X8: other sites cannot make a change, even with Next's internal header 69ms
+ ✓ tests/security/attacks.test.ts > attacks that fail > an address signed up with a password first cannot be used to get into the account later 1328ms
+ ✓ tests/security/attacks.test.ts > attacks that fail > X10: the session of a deleted account can do nothing 169ms
+ ✓ tests/security/attacks.test.ts > attacks that fail > audio: a playlist dressed as a recording is refused 223ms
+ Test Files  1 passed (1)
+      Tests  27 passed (27)

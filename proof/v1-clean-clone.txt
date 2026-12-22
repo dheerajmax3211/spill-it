@@ -1,0 +1,186 @@
+# V1: clean clone of commit 2ce39a1, 2026-12-22 19:07. git clone, pnpm install, pnpm dev (cold: database stopped first), then pnpm verify.
+$ pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e
+$ next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+$ eslint .
+
+/Users/dheerajsrinivasa/Documents/Claude Code Paid/Spotlight/.v1/app/postcss.config.mjs
+  1:1  warning  Assign object to a variable before exporting as module default  import/no-anonymous-default-export
+
+✖ 1 problem (0 errors, 1 warning)
+
+$ vitest run
+
+ RUN  v5.1.2 /Users/dheerajsrinivasa/Documents/Claude Code Paid/Spotlight/.v1/app
+
+
+ Test Files  30 passed (30)
+      Tests  280 passed (280)
+   Start at  18:54:01
+   Duration  107.81s (tests 98%, import 2%, transform 1%)
+
+$ next build
+▲ Next.js 16.5.3 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 41ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.1s
+  Running TypeScript ...
+  Finished TypeScript in 4.4s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/19) ...
+  Generating static pages using 9 workers (4/19) 
+  Generating static pages using 9 workers (9/19) 
+  Generating static pages using 9 workers (14/19) 
+✓ Generating static pages using 9 workers (19/19) in 119ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /api/events
+├ ƒ /api/g/[token]
+├ ƒ /api/g/[token]/join
+├ ƒ /api/g/[token]/teaser-guess
+├ ƒ /api/groups
+├ ƒ /api/groups/[id]
+├ ƒ /api/groups/[id]/birthdays
+├ ƒ /api/groups/[id]/birthdays/[playerId]/reminder.ics
+├ ƒ /api/groups/[id]/gift-requests
+├ ƒ /api/groups/[id]/leave
+├ ƒ /api/groups/[id]/members/[playerId]
+├ ƒ /api/groups/[id]/members/[playerId]/seat-link
+├ ƒ /api/groups/[id]/new-link
+├ ƒ /api/groups/[id]/story
+├ ƒ /api/groups/[id]/today
+├ ƒ /api/me
+├ ƒ /api/me/recordings
+├ ƒ /api/media
+├ ƒ /api/media/[id]
+├ ƒ /api/media/[id]/complete
+├ ƒ /api/og/[token]
+├ ƒ /api/rounds/[id]/answer
+├ ƒ /api/rounds/[id]/card.png
+├ ƒ /api/rounds/[id]/clip
+├ ƒ /api/rounds/[id]/guess
+├ ƒ /api/rounds/[id]/posted
+├ ƒ /api/rounds/[id]/report
+├ ƒ /api/rounds/[id]/swap
+├ ƒ /api/seat/[token]
+├ ƒ /api/test/clock
+├ ƒ /dev/screens
+├ ƒ /dev/screens/[id]
+├ ƒ /g/[token]
+├ ƒ /groups/[id]
+├ ƒ /groups/[id]/birthdays
+├ ƒ /groups/[id]/settings
+├ ƒ /groups/[id]/story
+├ ○ /icon.svg
+├ ƒ /me
+├ ƒ /me/account
+├ ƒ /me/birthday
+├ ƒ /me/character
+├ ƒ /me/recordings
+├ ƒ /new
+├ ƒ /privacy
+├ ƒ /seat/[token]
+└ ƒ /terms
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+$ playwright test
+
+Running 67 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/01-start-and-join.spec.ts:8:1 › O1 O2 O3 O4 O5 O6 O17: a host starts a group, records, reviews, records again and invites (18.9s)
+  ✓   2 [chromium] › e2e/01-start-and-join.spec.ts:90:1 › O6: without a share sheet the invite opens WhatsApp with the same words (1.3s)
+  ✓   3 [chromium] › e2e/01-start-and-join.spec.ts:106:1 › O3 O7 O8 O9 O12 O13 O16 R2: visitors guess, hear, join, and the third one starts the show (26.6s)
+  ✓   4 [chromium] › e2e/01-start-and-join.spec.ts:188:1 › O9: a forged receipt is refused, and the app recovers with a real one (2.0s)
+  ✓   5 [chromium] › e2e/02-three-days.spec.ts:6:1 › V2: four friends play three days (32.3s)
+  ✓   6 [chromium] › e2e/02-three-days.spec.ts:214:1 › W1: the question post, word for word as DESIGN §5 has it (4.3s)
+  ✓   7 [chromium] › e2e/02-three-days.spec.ts:221:1 › DESIGN §5: the reveal post, word for word (6.0s)
+  ✓   8 [chromium] › e2e/02-three-days.spec.ts:229:3 › W2: where files can't be shared (a share sheet for words only), the reveal opens WhatsApp with the words (5.9s)
+  ✓   9 [chromium] › e2e/02-three-days.spec.ts:229:3 › W2: where files can't be shared (no share sheet), the reveal opens WhatsApp with the words (5.8s)
+  ✓  10 [chromium] › e2e/03-rules.spec.ts:12:1 › R9: one swap, and a guess at the swapped question is turned away (5.5s)
+  ✓  11 [chromium] › e2e/03-rules.spec.ts:37:1 › R9: no swap once somebody has guessed (4.6s)
+  ✓  12 [chromium] › e2e/03-rules.spec.ts:54:1 › R2 R3 R5: a late start opens at once for tomorrow, and revealing tonight leaves no day empty (9.1s)
+  ✓  13 [chromium] › e2e/03-rules.spec.ts:92:1 › R4: the next round's guessing is closed until 8 am, and its spotlight may answer the night before (8.7s)
+  ✓  14 [chromium] › e2e/03-rules.spec.ts:122:1 › R14 R17: a spotlight who leaves ends the round at once, and under three the show pauses until it is three again (10.2s)
+  ✓  15 [chromium] › e2e/03-rules.spec.ts:148:1 › R14: removing the spotlight ends the round at once too (7.2s)
+  ✓  16 [chromium] › e2e/03-rules.spec.ts:163:1 › R16 R18: after five idle days one round has finished, one is waiting, and the streak is gone (6.2s)
+  ✓  17 [chromium] › e2e/03-rules.spec.ts:188:1 › R18: two last guesses at the same moment reveal the round once (7.7s)
+  ✓  18 [chromium] › e2e/03-rules.spec.ts:207:1 › R19 R20: the host renames, moves the reveal to 6 pm from the next round, removes someone; leaving hands over (15.0s)
+  ✓  19 [chromium] › e2e/03-rules.spec.ts:286:1 › R21: someone who left can read nothing, and their past answers stay (14.7s)
+  ✓  20 [chromium] › e2e/03-rules.spec.ts:308:1 › R22: one person, two groups, and the switcher between them (7.5s)
+  ✓  21 [chromium] › e2e/03-rules.spec.ts:338:1 › O2: the group keeps the host's timezone, wherever a member is (5.1s)
+  ✓  22 [chromium] › e2e/04-group-link.spec.ts:8:1 › O11 R20: a replaced link stops working at once and the new one works (4.3s)
+  ✓  23 [chromium] › e2e/04-group-link.spec.ts:36:1 › O11: twenty is a full house (17.6s)
+  ✓  24 [chromium] › e2e/04-group-link.spec.ts:55:1 › O11: inside WhatsApp's own browser, a notice before joining (2.2s)
+  ✓  25 [chromium] › e2e/04-group-link.spec.ts:74:1 › O10 O12: with no first answer, visitors name themselves; the host is reminded to make one (5.0s)
+  ✓  26 [chromium] › e2e/04-group-link.spec.ts:108:1 › O10: a deleted first answer leaves nothing to guess, and the visitor goes to today (7.3s)
+  ✓  27 [chromium] › e2e/04-group-link.spec.ts:135:1 › W5 W6 W7: the preview names group, spotlight and question, never the answer; the card needs a member (7.7s)
+  ✓  28 [chromium] › e2e/05-audio.spec.ts:21:1 › A7: the microphone is asked for on tap only, and let go afterwards; nothing plays by itself (5.8s)
+  ✓  29 [chromium] › e2e/05-audio.spec.ts:58:1 › A3 R8: recording stops by itself at 20 seconds and is accepted; under a second is not kept (22.3s)
+  ✓  30 [chromium] › e2e/05-audio.spec.ts:75:1 › R8: a typed answer stops at 200 characters, and an empty one is refused (1.7s)
+  ✓  31 [chromium] › e2e/05-audio.spec.ts:96:1 › A5: a failed upload keeps the recording, through a reload, and goes up on the next try (5.0s)
+  ✓  32 [chromium] › e2e/05-audio.spec.ts:142:1 › A5: offline when saving, then back online (3.5s)
+  ✓  33 [chromium] › e2e/05-audio.spec.ts:157:1 › A6: a blocked microphone shows screen 11, keeps the draft, and typing works (1.8s)
+  ✓  34 [chromium] › e2e/05-audio.spec.ts:188:1 › A6: in a chat app's browser, screen 11 offers the link for a real one (1.3s)
+  ✓  35 [chromium] › e2e/05-audio.spec.ts:203:1 › 03 12: tapping the mic before picking an option never leads to a recording that cannot be used (2.5s)
+  ✓  36 [chromium] › e2e/06-seat-and-account.spec.ts:9:1 › O14: a seat link moves the seat once, points and all, and the duplicate goes (18.5s)
+  ✓  37 [chromium] › e2e/06-seat-and-account.spec.ts:69:1 › O14: a seat link works for 24 hours, on a browser with no seat at all (4.9s)
+  ✓  38 [chromium] › e2e/06-seat-and-account.spec.ts:95:1 › O15: an email and a 6-digit code bring the same seat back on another browser (4.5s)
+  ✓  39 [chromium] › e2e/06-seat-and-account.spec.ts:163:1 › X10 R20: deleting an account needs DELETE typed, and removes name, birthday and recordings (21.7s)
+  ✓  40 [chromium] › e2e/06-seat-and-account.spec.ts:224:1 › O3 B1 22 23 27: settings change the character, the birthday and the recordings (6.8s)
+  ✓  41 [chromium] › e2e/06-seat-and-account.spec.ts:264:1 › O13: a visitor can save a birthday straight after joining (2.7s)
+  ✓  42 [chromium] › e2e/07-birthdays.spec.ts:25:1 › B2 B3 B4 B5 B6: soonest first, reminders, the banner, and nothing at all for the birthday person (13.7s)
+  ✓  43 [chromium] › e2e/07-birthdays.spec.ts:125:1 › B2: a 29 February birthday is kept on the 28th in other years, and on the 29th in leap years (7.3s)
+  ✓  44 [chromium] › e2e/07-birthdays.spec.ts:153:3 › B6 B7: gift requests › the button shows only with the flag and a number, only for a friend within 14 days, and opens WhatsApp (20.5s)
+  ✓  45 [chromium] › e2e/08-story.spec.ts:26:1 › X11 18 19: a reported clip is hidden for the reporter, marked for the host, and the host can remove it for everyone (24.2s)
+  ✓  46 [chromium] › e2e/08-story.spec.ts:64:1 › X9 18 19: deleting your own recording leaves Removed for everyone; cancelling changes nothing (18.9s)
+  ✓  47 [chromium] › e2e/08-story.spec.ts:94:1 › 18: a typed answer can be reported and removed too (15.1s)
+  ✓  48 [chromium] › e2e/08-story.spec.ts:110:1 › 18 R7: older days come a page at a time, and no question comes up twice (13.9s)
+  ✓  49 [chromium] › e2e/09-layout.spec.ts:10:1 › U8 1–11: starting and joining, with the longest names, at 320 to 1440 (12.6s)
+  ✓  50 [chromium] › e2e/09-layout.spec.ts:91:1 › U8 12–28: a day, the story and settings, with the longest names, at 320 to 1440 (21.6s)
+  ✓  51 [chromium] › e2e/10-prototype-links.spec.ts:15:1 › U9 row 1: start a group, and mic blocked (8.1s)
+  ✓  52 [chromium] › e2e/10-prototype-links.spec.ts:66:1 › U9 row 1: after sharing or copying the link, the waiting room is next (3.3s)
+  ✓  53 [chromium] › e2e/10-prototype-links.spec.ts:85:1 › U9 row 1: the seats on 06 lead to 07 too (1.0s)
+  ✓  54 [chromium] › e2e/10-prototype-links.spec.ts:96:1 › U9 row 2: open a friend's link (2.6s)
+[WebServer] ⨯ Error: The destination stream errored while writing data.
+[WebServer]     at ignore-listed frames {
+[WebServer]   digest: '2596699359'
+[WebServer] }
+  ✓  55 [chromium] › e2e/10-prototype-links.spec.ts:141:1 › U9 rows 3 and 4: a day, the story and birthdays (36.3s)
+[WebServer] Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException: Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ uncaughtException:  Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+  ✓  56 [chromium] › e2e/10-prototype-links.spec.ts:208:3 › U9 row 3: 13 "Post to your group" → 15 (4.8s)
+  ✓  57 [chromium] › e2e/10-prototype-links.spec.ts:208:3 › U9 row 3: 13 "Copy message" → 15 (6.2s)
+  ✓  58 [chromium] › e2e/10-prototype-links.spec.ts:221:1 › U9 row 3: 17 "Tease" → 18 (4.9s)
+  ✓  59 [chromium] › e2e/10-prototype-links.spec.ts:232:1 › U9 row 5: account and group (11.0s)
+  ✓  60 [chromium] › e2e/10-prototype-links.spec.ts:282:3 › U9 row 5: 24 "Back" → 22 (1.7s)
+  ✓  61 [chromium] › e2e/10-prototype-links.spec.ts:282:3 › U9 row 5: 24 "Save" → 22 (1.8s)
+  ✓  62 [chromium] › e2e/11-production.spec.ts:14:3 › the production build › V3: a full round with no console error and no policy violation, and no test clock (8.3s)
+  ✓  63 [chromium] › e2e/11-production.spec.ts:51:3 › O17: Turnstile › with a site key, making an account sends Turnstile's token; without one nothing is loaded (8.1s)
+  ✓  64 [webkit] › e2e/webkit.spec.ts:25:1 › A1 A2: recorded in Safari's engine, heard in Chrome's (11.3s)
+  ✓  65 [webkit] › e2e/webkit.spec.ts:35:1 › A1 A2: recorded in Chrome's engine, heard in Safari's (7.3s)
+  ✓  66 [webkit] › e2e/webkit.spec.ts:45:1 › V2 W1 W3 in Safari's engine: a full round, and the card in the share sheet (11.1s)
+  ✓  67 [webkit] › e2e/webkit.spec.ts:64:1 › A6 in Safari's engine: a blocked microphone shows screen 11 and typing works (3.0s)
+
+  67 passed (10.9m)
+verify exit 0

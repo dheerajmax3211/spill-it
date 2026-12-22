@@ -11,7 +11,17 @@
 - Playwright Chromium and WebKit
 
 ## Skills and MCP servers
-Used from the existing Claude Code setup; nothing new was installed:
-superpowers (writing plans, test-driven development, systematic debugging, verification),
-frontend-design, supabase and supabase-postgres-best-practices, vercel-react-best-practices,
-webapp-testing, code-review, security-review. FigCraft is read with `figcraft-cli`.
+Used from the existing Claude Code setup; no new skill and no MCP server was installed.
+
+| Skill | Source |
+|---|---|
+| superpowers (plans, test-driven development, systematic debugging, verification) | `superpowers` plugin, already installed |
+| frontend-design | `frontend-design` plugin, already installed |
+| supabase, supabase-postgres-best-practices | `supabase` plugin (`anthropic-plugin-directory`), already installed |
+| vercel-react-best-practices | user skill in `~/.claude/skills` (MIT) |
+| webapp-testing | user skill in `~/.claude/skills` (terms in its LICENSE.txt) |
+| code-review, security-review | built into Claude Code |
+
+No separate accessibility skill was used; accessibility is checked by axe, a keyboard sweep and Lighthouse.
+The FigCraft MCP server was **not** added: the steps in the brief are Hermes commands and this was built with
+Claude Code (`DECISIONS.md` D1). The design was read from its PNGs and with the `figcraft-cli` command line.
