@@ -13,7 +13,7 @@ import { birthdayDate } from "@/ui/format";
 import { RecordingsScreen, SaveAccountScreen, type AccountStep } from "@/ui/screens/account";
 import { BirthdayScreen } from "@/ui/screens/birthday";
 import { CharacterScreen, SettingsScreen } from "@/ui/screens/settings";
-import { Gate } from "./gate";
+import { couldNotTell, Gate } from "./gate";
 
 const useMe = () => useResource("me", () => api<MeResult>("/api/me"));
 
@@ -266,6 +266,7 @@ export function SaveAccount({ groupId }: { groupId: string | null }) {
   const [error, setError] = useState<string | null>(null);
 
   if (me.loading) return <LoadingScreen />;
+  if (couldNotTell(me)) return <Gate resource={me}>{() => null}</Gate>;
   const player = me.data?.player ?? null;
 
   async function send() {

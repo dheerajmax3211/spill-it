@@ -8,6 +8,7 @@ import { store } from "@/client/store";
 import { useResource } from "@/client/use-resource";
 import { LoadingScreen } from "@/ui/components/states";
 import { LandingScreen } from "@/ui/screens/landing";
+import { couldNotTell, Gate } from "./gate";
 
 /** A returning player goes straight to today. Everyone else gets the front door. */
 export function Home() {
@@ -22,5 +23,7 @@ export function Home() {
   }, [router, target]);
 
   if (groups.loading || target) return <LoadingScreen />;
+  // Offline or broken, with "Try again".
+  if (couldNotTell(groups)) return <Gate resource={groups}>{() => null}</Gate>;
   return <LandingScreen />;
 }
