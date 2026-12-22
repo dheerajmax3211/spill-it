@@ -174,6 +174,7 @@ test("U9 rows 3 and 4: a day, the story and birthdays", async ({ world }) => {
   await expect(heading(riya, "Too easy, Arjun!")).toBeVisible();
   await frame(riya, group, "16");
   await tab(riya, "Story").click();
+  await riya.page.waitForURL("**/story");
   await expect(heading(riya, "The group's story")).toBeVisible();
   await frame(riya, group, "18");
   await entries(riya).nth(0).getByRole("button", { name: /^Options for/ }).click(); // 18 → 19

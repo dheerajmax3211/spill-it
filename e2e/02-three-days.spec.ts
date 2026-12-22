@@ -42,8 +42,8 @@ test("V2: four friends play three days", async ({ world }) => {
     await expect.poll(() => arjun.shares.length).toBe(1);
     // The exact words are checked by the W1 test below.
     expect(arjun.lastShare().files).toEqual([]);
-    expect(straight(arjun.lastShare().text)).toMatch(new RegExp(`${literal(question)} ${literal(group.link)}\\?d=${world.date(0)}$`));
-    expect(straight(arjun.lastShare().text)).not.toContain(picked);
+    expect(straight(arjun.lastShare().text)).toMatch(new RegExp(`${literal(straight(question))} ${literal(group.link)}\\?d=${world.date(0)}$`));
+    expect(straight(arjun.lastShare().text)).not.toContain(straight(picked));
     // Sam joined after guessing opened, so he may guess but nobody has to wait for him.
     await expect(heading(arjun, "Waiting on 2 of them")).toBeVisible();
     // The pick is final: no way back to the question.

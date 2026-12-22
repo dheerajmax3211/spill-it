@@ -158,7 +158,6 @@ test("O3 O7 O8 O9 O12 O13 O16 R2: visitors guess, hear, join, and the third one 
   expect(arjun.lastShare().text).toContain("College idiots needs 1 more friend before the show starts.");
 
   // The host's waiting room catches up by itself.
-  await button(priya, /more friends? and the game starts/).click();
   await expect(heading(priya, "1 more and the show starts")).toBeVisible({ timeout: 25_000 });
 
   // ---- Riya guesses wrong, and is the third ----
