@@ -126,7 +126,6 @@ function Visitor({
   // A visitor who reloads keeps the guess they already made.
   useEffect(() => {
     if (restored.current || !roundId) return;
-    restored.current = true;
     let saved: { roundId?: string; choice?: number } | null = null;
     try {
       saved = JSON.parse(store.get(saveKey) ?? "null");
@@ -135,7 +134,10 @@ function Visitor({
     }
     if (saved?.roundId !== roundId || typeof saved?.choice !== "number") return;
     const choice = saved.choice;
-    const timer = window.setTimeout(() => void guess(choice), 0);
+    const timer = window.setTimeout(() => {
+      restored.current = true;
+      void guess(choice);
+    }, 0);
     return () => window.clearTimeout(timer);
   }, [roundId, saveKey, guess]);
 

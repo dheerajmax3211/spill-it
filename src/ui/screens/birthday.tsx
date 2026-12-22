@@ -17,7 +17,8 @@ function Stepper({ label, value, text, count, className, textClass, onChange }: 
     event.preventDefault();
     onChange(wrap(value + step, count));
   };
-  const arrow = "flex h-11 w-full items-center justify-center text-muted";
+  // Above the big number: the font's tall glyph box would otherwise swallow taps on the arrows.
+  const arrow = "relative z-10 flex h-11 w-full items-center justify-center text-muted";
   return (
     <div className={`flex min-h-[124px] flex-col items-center justify-between rounded-[24px] border-[1.5px] border-line bg-surface py-0.5 ${className}`}>
       <button type="button" aria-label={`Next ${label}`} className={arrow} onClick={() => onChange(wrap(value + 1, count))}>
