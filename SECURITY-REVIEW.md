@@ -2,6 +2,39 @@
 
 Independent attack on a production build (`next build`, `next start` on port 3300, Next 16.5.3) with the local Supabase, 2026-12-22. The build was of commit `8ba62c7`. `f73b12c` and `7e55603` landed later and were not attacked; neither touches the code behind a finding, except that `removeMember` (S7) now skips a round differently. Line numbers are as of `7e55603`. The application code was not changed.
 
+## Fourth round: commit `b51893e`, 2026-12-22
+
+Only S17, S18 and variations. **No high or medium finding is open.** One new low finding, S19, in the same area. The attack suite gives 26 passes and 1 expected failure (S19).
+
+| Finding | Status | How it was re-attacked |
+|---|---|---|
+| S17 medium | **Closed** | Three claims in a row in one window, and a second window claiming the same seat again: the pick stays hidden. Someone replacing their own second seat still sees their own pick |
+| S18 low | **Closed** | Holders with a group of their own, or an email, keep their login, that group and their answers. The deleted person's recording file, typed answer, name and birthday are gone from the copy, a copy of it in the same group, and a copy of it in another group. A copy with nothing of its own is deleted |
+
+What is left of S18: if the holder of a copy with nothing of its own joins a first group while the original account is being deleted (0.1 to 0.4 s here), the copy can still be deleted with it. It loses only that new group, and nobody can aim it. Accepted unless you want `hasOwn` checked again under the player's lock.
+
+### S19 (low): a guess or answer sent during a claim is shown to the claimer
+**Where:** `src/server/rounds.ts:18-28` (`changeRound`), with `src/server/views.ts:123-124`. The request's login is checked before it waits for the group's lock, and not again afterwards. When a claim hands over the player itself, a guess waiting behind it is saved *after* the claimer's `since`, so it counts as the claimer's own.
+
+1. The host claims V's seat in a private window.
+2. V's guess arrives within about 35 ms of that. V gets 200.
+3. `today` in the private window returns V's pick before the reveal. The same goes for the spotlight's answer, text included.
+
+It happened every time a guess was sent 0 to 30 ms after the claim, with no help from the database, and never from 40 ms on (V is then signed out). A slower database makes the window longer. The host cannot see when V is about to tap and gets one try per link, so it is low. The answer case was run only with the order fixed by a lock.
+
+**Fix:** in `changeRound`, once the group is locked, check that this login still belongs to this player, and answer 401 if not.
+
+### What can be ticked now
+
+| Item | Tick? | Basis |
+|---|---|---|
+| **X4** | **Not yet** | S19 is low, but it does show another person's pick. Yes once its test passes |
+| **X10** | **Yes** | S14 and S18 closed |
+
+The project's own test suite was not run in this round.
+
+---
+
 ## Third round: commit `902ac2c`, 2026-12-22
 
 Server fixes are from `bc661d4`; `902ac2c` builds as committed, type check included. **Nothing high is open. One medium (S17) and one low (S18) are new**, both in seat claims. The attack suite gives 24 passes and 2 expected failures (S17, S18).

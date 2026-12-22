@@ -278,6 +278,28 @@ describe("found in the third round", () => {
   });
 });
 
+describe("found in the fourth round", () => {
+  it.fails("S19: a guess on its way while the seat is claimed is not shown to the claimer", async () => {
+    const game = await groupOf(4);
+    const { current, others } = await round(game);
+    const guesser = others.find((p) => p !== game.host)!;
+    const sock = await Browser.signedIn();
+    const path = await seatPath(game, guesser);
+    // The lock only fixes the order: the claim first, the guess waiting behind it.
+    const calls = await sql.begin(async (tx) => {
+      await tx`select 1 from groups where id = ${game.groupId} for update`;
+      const claim = sock.post(path);
+      await sleep(500);
+      const late = guesser.post(`/api/rounds/${current.roundId}/guess`, { questionId: current.question.id, choice: 2 });
+      await sleep(500);
+      return { claim, late };
+    });
+    ok(await calls.claim);
+    await calls.late;
+    expect((await today(game, sock)).current!.myGuess).toBeNull();
+  });
+});
+
 describe("attacks that fail", () => {
   it("V3: the test clock and the gallery do not exist in production", async () => {
     const browser = new Browser();
