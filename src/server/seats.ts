@@ -115,10 +115,12 @@ export async function claimSeat(session: Session, token: string, input: SeatClai
       if (input.confirmReplace !== true) {
         throw new ApiError("ALREADY_MEMBER", `This would replace ${replaces} in this group. Confirm to go on.`);
       }
-      // This browser made these itself, so it goes on seeing them: see S13 in views.
+      // This browser goes on seeing the guesses it made itself (see views, S13). Only those: one
+      // saved before its login was attached is someone else's pick, and stays hidden (S17).
       await tx`
         update guesses g set created_at = ${at} from rounds r
-        where r.id = g.round_id and r.group_id = ${group.id} and r.finished_at is null and g.player_id = ${browser!.id}`;
+        where r.id = g.round_id and r.group_id = ${group.id} and r.finished_at is null and g.player_id = ${browser!.id}
+          and g.created_at >= ${browser!.since}`;
       await moveSeat(tx, group.id, browser!.id, seat);
     }
 
@@ -128,7 +130,7 @@ export async function claimSeat(session: Session, token: string, input: SeatClai
     if (await onlyHere(tx, group.id, seat)) {
       await tx`delete from identities where player_id = ${seat} and auth_user_id <> ${session.authUserId}`;
     } else {
-      keeper = await copyOf(tx, seat);
+      keeper = await copyOf(tx, seat, group.id, at);
       await moveSeat(tx, group.id, seat, keeper);
     }
     await tx`
@@ -143,10 +145,12 @@ export async function claimSeat(session: Session, token: string, input: SeatClai
   });
 }
 
-async function copyOf(tx: Sql, playerId: string): Promise<string> {
+/** A new player to hold one group's history. It records what it took, for account deletion. */
+async function copyOf(tx: Sql, playerId: string, groupId: string, at: Date): Promise<string> {
   const [copy] = await tx<{ id: string }[]>`
-    insert into players (display_name, colour, accessory, birth_day, birth_month, adult_confirmed_at, copied_from)
-    select display_name, colour, accessory, birth_day, birth_month, adult_confirmed_at, id
+    insert into players (display_name, colour, accessory, birth_day, birth_month, adult_confirmed_at, created_at,
+      copied_from, copied_group, name_copied, birthday_copied)
+    select display_name, colour, accessory, birth_day, birth_month, adult_confirmed_at, ${at}, id, ${groupId}, true, true
     from players where id = ${playerId}
     returning id`;
   return copy!.id;

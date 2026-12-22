@@ -52,7 +52,7 @@ describe("S13: a guess is the guesser's own until the reveal", () => {
 });
 
 describe("S14: no named copy is left behind", () => {
-  it("goes when the original account is deleted, and so does a copy of the copy", async () => {
+  it("is cleared when the original account is deleted, and so is a copy of the copy", async () => {
     await setNow(ist("2044-03-14T10:00:00"));
     const game = await groupOf(3);
     const { member } = await memberOfTwo(game);
@@ -66,11 +66,14 @@ describe("S14: no named copy is left behind", () => {
     expect(new Set([member.playerId, copy, copyOfCopy]).size).toBe(3);
 
     ok(await member.del("/api/me", { confirm: "DELETE" }));
-    for (const id of [member.playerId, copy, copyOfCopy]) {
+    for (const id of [member.playerId, copyOfCopy]) {
       expect(await row(id)).toMatchObject({ displayName: "Deleted player", birthDay: null });
     }
     expect((await today(game)).members).toHaveLength(2);
     expect((await second.get("/api/me")).body.player).toBeNull();
+    // The first copy has a group of its own: it keeps its login and that group, without the name.
+    expect(await row(copy)).toMatchObject({ displayName: "Player", birthDay: null, deletedAt: null });
+    expect(await groupIds(first)).toHaveLength(1);
   });
 
   it("does not take the original with it when the copy is deleted", async () => {
@@ -93,6 +96,74 @@ describe("S14: no named copy is left behind", () => {
     ok(await again.post(await seatPath(game, game.players[1]!.playerId), { confirmReplace: true }));
     expect(await row(secondSeat)).toMatchObject({ displayName: "Deleted player", birthDay: null });
     expect((await me(again)).name).toBe("Arjun");
+  });
+});
+
+describe("S18: deleting an account takes back only what came from it", () => {
+  async function claimed() {
+    const game = await groupOf(3);
+    const { member } = await memberOfTwo(game);
+    const { current, spotlight } = await round(game);
+    expect(spotlight).toBe(member);
+    const { mediaId } = await uploadAudio(member, tone(2), "audio/webm");
+    ok(await member.post(`/api/rounds/${current.roundId}/answer`, { questionId: current.question.id, choice: 1, mediaId }));
+    const claimer = await Browser.signedIn();
+    ok(await claimer.post(await seatPath(game, member.playerId)));
+    const copy = (await me(claimer)).id;
+    return { game, member, claimer, copy, mediaId };
+  }
+  const gone = async (mediaId: string) =>
+    (await sql`select 1 from media where id = ${mediaId} and deleted_at is not null and storage_path is null`).length === 1;
+
+  it("leaves the holder's own group, name, answers and recordings", async () => {
+    await setNow(ist("2044-04-04T10:00:00"));
+    const { game, member, claimer, copy, mediaId } = await claimed();
+    const own = ok(await claimer.post("/api/groups", { ...profile(7), groupName: "Their own", timezone: "Asia/Kolkata" }));
+    const clip = await uploadAudio(claimer, tone(2), "audio/webm");
+    ok(await claimer.post(`/api/rounds/${own.teaser.roundId}/answer`, { questionId: own.teaser.question.id, choice: 0, mediaId: clip.mediaId }));
+
+    ok(await member.del("/api/me", { confirm: "DELETE" }));
+
+    expect(await groupIds(claimer)).toEqual([own.groupId]);
+    expect(await row(copy)).toMatchObject({ displayName: profile(7).name, birthDay: null, deletedAt: null });
+    expect(ok(await claimer.get<Recordings>("/api/me/recordings")).items.map((i) => i.mediaId)).toEqual([clip.mediaId]);
+    expect(await gone(mediaId)).toBe(true);
+    expect((await today(game)).members.map((m) => m.id)).not.toContain(copy);
+    expect((await claimer.get(`/api/groups/${game.groupId}/today`)).status).toBe(404);
+  });
+
+  it("keeps an email holder signed in, and takes the copied name", async () => {
+    await setNow(ist("2044-04-06T10:00:00"));
+    const { member, claimer, copy, mediaId } = await claimed();
+    await sql`update auth.users set email = ${`copy-${Date.now()}@example.com`} where id = ${await claimer.authUserId()}`;
+    ok(await member.del("/api/me", { confirm: "DELETE" }));
+    expect((await me(claimer)).id).toBe(copy);
+    expect(await row(copy)).toMatchObject({ displayName: "Player", birthDay: null, deletedAt: null });
+    expect(await gone(mediaId)).toBe(true);
+  });
+
+  it("keeps a birthday the holder set themselves", async () => {
+    await setNow(ist("2044-04-08T10:00:00"));
+    const { member, claimer, copy } = await claimed();
+    await join(await groupOf(1), { browser: claimer });
+    ok(await claimer.patch("/api/me", { birthDay: 9, birthMonth: 9, name: "Mine now" }));
+    ok(await member.del("/api/me", { confirm: "DELETE" }));
+    expect(await row(copy)).toMatchObject({ displayName: "Mine now", birthDay: 9 });
+  });
+});
+
+describe("S17: a taken-over guess stays hidden through a second claim", () => {
+  it("is not re-dated by replacing the seat that was claimed", async () => {
+    await setNow(ist("2044-04-11T10:00:00"));
+    const game = await groupOf(4);
+    await setNow(ist("2044-04-12T09:00:00"));
+    const others = (await round(game)).others.filter((p) => p !== game.host);
+    const [older, guesser] = [others[0]!, others.at(-1)!];
+    ok(await guess(game, guesser, 2));
+    const claimer = await Browser.signedIn();
+    ok(await claimer.post(await seatPath(game, guesser.playerId)));
+    ok(await claimer.post(await seatPath(game, older.playerId), { confirmReplace: true }));
+    expect((await today(game, claimer)).current!.myGuess).toBeNull();
   });
 });
 

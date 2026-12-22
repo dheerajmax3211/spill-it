@@ -234,7 +234,7 @@ describe("found in the second round", () => {
 });
 
 describe("found in the third round", () => {
-  it.fails("S17: a second seat claim does not reveal the pick the first one hid", async () => {
+  it("S17: a second seat claim does not reveal the pick the first one hid", async () => {
     const game = await groupOf(4);
     const members = (await round(game)).others.filter((p) => p !== game.host);
     const [older, guesser] = [members[0]!, members.at(-1)!];
@@ -245,7 +245,7 @@ describe("found in the third round", () => {
     expect((await today(game, sock)).current!.myGuess).toBeNull();
   });
 
-  it.fails("S18: deleting an account leaves alone what the claimer of its seat did elsewhere", async () => {
+  it("S18: deleting an account leaves alone what the claimer of its seat did elsewhere", async () => {
     const game = await groupOf(3);
     const member = game.players[1]!;
     ok(await member.post(`/api/g/${(await createGroup()).token}/join`, profile(1)));

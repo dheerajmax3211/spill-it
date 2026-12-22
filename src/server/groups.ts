@@ -48,7 +48,8 @@ async function upsertPlayer(tx: Sql, session: Session, profile: Profile): Promis
   }
   if (existing) {
     await tx`
-      update players set display_name = ${profile.name}, colour = ${profile.colour}, accessory = ${profile.accessory}
+      update players set name_copied = name_copied and display_name = ${profile.name},
+        display_name = ${profile.name}, colour = ${profile.colour}, accessory = ${profile.accessory}
       where id = ${existing.id}`;
     return { ...existing, displayName: profile.name, colour: profile.colour, accessory: profile.accessory };
   }
