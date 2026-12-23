@@ -9,7 +9,7 @@ You need:
 - a host that runs Next.js on Node. The steps below use Vercel;
 - the public address the app will have, for example `https://spotlight.example.com`. HTTPS is required: browsers allow the microphone only on HTTPS.
 
-Cost and plan limits are in `../ARCHITECTURE.md` §12. **Vercel's Hobby plan is for non-commercial use: do not switch gift requests on while on it.**
+Cost and plan limits are in `docs/ARCHITECTURE.md` §12. **Vercel's Hobby plan is for non-commercial use: do not switch gift requests on while on it.**
 
 ## 1. Database
 

@@ -12,3 +12,8 @@ next-env.d.ts
 .DS_Store
 .next-*/
 AGENTS.md
+
+# screenshots made by proof/screens/shoot.mjs; its report.json is kept
+proof/screens/*.png
+proof/screens/flows/
+proof/screens/side-by-side/

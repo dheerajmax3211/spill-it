@@ -10,14 +10,14 @@ Generating route types...
 ✓ Types generated successfully
 $ eslint .
 
-/Users/dheerajsrinivasa/Documents/Claude Code Paid/Spotlight/.v1/postcss.config.mjs
+~/Documents/Claude Code Paid/Spotlight/.v1/postcss.config.mjs
   1:1  warning  Assign object to a variable before exporting as module default  import/no-anonymous-default-export
 
 ✖ 1 problem (0 errors, 1 warning)
 
 $ vitest run
 
- RUN  v5.1.2 /Users/dheerajsrinivasa/Documents/Claude Code Paid/Spotlight/.v1
+ RUN  v5.1.2 ~/Documents/Claude Code Paid/Spotlight/.v1
 
 
  Test Files  32 passed (32)

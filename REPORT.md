@@ -2,7 +2,7 @@
 
 The game is built and runs on this Mac. It has **not** been deployed, and nobody has played it on a real phone.
 
-All 98 boxes in `../REQUIREMENTS.md` are ticked. You then asked for Google sign-in, which is built. Real phones, real WhatsApp, real email and real Google have not been tried (see "Untested").
+All 98 boxes in `docs/REQUIREMENTS.md` are ticked. You then asked for Google sign-in, which is built. Real phones, real WhatsApp, real email and real Google have not been tried (see "Untested").
 
 ## Run it
 

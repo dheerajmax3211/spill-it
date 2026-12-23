@@ -1,6 +1,6 @@
 # Plan
 
-Every milestone ends working, tested and committed. Proof for each ID is written into `../REQUIREMENTS.md`.
+Every milestone ends working, tested and committed. Proof for each ID is written into `docs/REQUIREMENTS.md`.
 
 | Milestone | What | Requirement IDs | Owner |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Every milestone ends working, tested and committed. Proof for each ID is written
 | M7 | Full verification | S5, X3–X8, M1, M2, V1–V7 | qa, reviewer, security |
 
 ## Who owns which files
-- **lead:** `src/contract`, root config, `PLAN.md`, `DECISIONS.md`, `SETUP_NOTES.md`, `../REQUIREMENTS.md`
+- **lead:** `src/contract`, root config, `PLAN.md`, `DECISIONS.md`, `SETUP_NOTES.md`, `docs/REQUIREMENTS.md`
 - **core:** `supabase/`, `src/core`, `src/server`, `src/app/api`, `src/proxy.ts`, `scripts/`, server tests
 - **ui:** `src/ui`, `src/client`, `src/app` except `api`, `public/`
 - **qa:** `e2e/`, `playwright.config.ts`, `proof/`

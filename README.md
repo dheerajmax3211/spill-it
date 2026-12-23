@@ -1,8 +1,41 @@
-# Spotlight
+# spotlight
 
-A daily voice guessing game for friend groups. One person is on the spot, records an answer, and everyone else guesses what they picked.
+**One question a day. One friend on the spot. Guess before you hear them say it.**
 
-The rules of the game are in `../DESIGN.md`, the design of the system in `../ARCHITECTURE.md`, and choices made while building in `DECISIONS.md`.
+[![A 22 second tour of spotlight](docs/video/spotlight.gif)](docs/video/spotlight.mp4)
+
+[Watch it with sound](docs/video/spotlight.mp4) (22 s)
+
+Spotlight is a daily voice guessing game for friend groups, played in the phone's browser from one link in the group chat. Each day one friend is on the spot: they pick one of four answers and say why in a voice note. Everyone else guesses the pick first, then hears it.
+
+## How a day goes
+
+1. Someone starts a group, records a first answer and pins the link in the chat.
+2. Friends open the link and guess without signing up. They join by picking a name and a character.
+3. Daily rounds start once there are three people (up to twenty).
+4. The person on the spot picks an answer and records up to 20 seconds, or types instead.
+5. The others guess. The reveal comes at the reveal time (9 pm unless the host changes it), or sooner once everyone expected has guessed and the answer is in.
+6. Right guesses score, the group's streak grows, and the voice note joins the group's story.
+
+## Screens
+
+![Landing page, guessing from a link, being on the spot, guessing, and the reveal](docs/screenshots/play.png)
+
+![Recording, inviting, the group's story and birthdays](docs/screenshots/more.png)
+
+## What is in it
+
+- One link per group, no app to install, guessing before signing up.
+- Voice or typed answers, one question swap, early and timed reveal, scores and streaks.
+- Share posts and a result card for WhatsApp.
+- The group's story of past voice notes, with report and delete.
+- Birthdays with calendar reminders, and an optional gift request button (off by default).
+- Accounts by email code or Google, or a seat link from the host.
+- 240 original questions.
+
+## Status
+
+Version one runs locally and is **not deployed**. It has not been tried on real phones, inside real WhatsApp, with real email delivery or against real Google. See [REPORT.md](REPORT.md).
 
 ## Run it
 
@@ -39,7 +72,7 @@ Off until you give it your own keys. It sits under **Save my account**, beside t
 3. In `supabase/config.jsonc`, under `"google"`, set `"enabled": true`.
 4. Restart: `pnpm db:stop`, then `pnpm dev`.
 
-While the Google app is in testing mode, add the Google addresses you will try under **Audience → Test users**. For a public site see `DEPLOY.md`.
+While the Google app is in testing mode, add the Google addresses you will try under **Audience → Test users**. For a public site see [DEPLOY.md](DEPLOY.md).
 
 ## Commands
 
@@ -115,4 +148,21 @@ Every browser request for data goes through `src/app/api`. The database gives th
 
 Next.js 16.5.3, React 19.3.1, TypeScript 6.0.3, Tailwind CSS 4.3.5, Supabase CLI 3.7.0 (Postgres 17), `@supabase/ssr` 0.12.7, `postgres` 4.3.0, Zod 4.6.7, FFmpeg 6.0 (`ffmpeg-static` 5.3.0), Vitest 5.1.2, Playwright 1.66.1. `pnpm-lock.yaml` has the exact set.
 
-To deploy, see `DEPLOY.md`.
+## Documents
+
+| Document | What it holds |
+|---|---|
+| [docs/DESIGN.md](docs/DESIGN.md) | The rules of the game, the screens and the words |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the system is put together |
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | Every requirement and its proof |
+| [DECISIONS.md](DECISIONS.md) | Choices made while building, and why |
+| [DEPLOY.md](DEPLOY.md) | How to put it online |
+| [SECURITY-REVIEW.md](SECURITY-REVIEW.md) | Attacks tried, what was fixed, what is left open |
+| [REPORT.md](REPORT.md) | State of version one and what to do before launch |
+
+## Credits
+
+- Video made with [HyperFrames](https://hyperframes.heygen.com) from the app's own screens. Names shown are sample data.
+- Music in the video: "Happy Beats & Business Moves Vol. 10" by Sascha Ende, [ende.app](https://ende.app), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Sound effects: [Kenney](https://kenney.nl) (CC0).
+- Typefaces: Baloo 2 and Nunito Sans (SIL Open Font License).
