@@ -145,12 +145,14 @@ export function WaitingRoomScreen({
             </li>
           ))}
           {Array.from({ length: Math.max(0, 3 - seats.length) }, (_, i) => (
-            <li key={i} className="flex min-h-row items-center gap-d14 short:min-h-row-short rounded-row border-hair border-line px-d14 py-2">
-              <span className="size-11 shrink-0 rounded-full bg-raised" />
-              <span>
-                <span className="block text-17 font-bold text-muted">Invite a friend</span>
-                <span className="block text-13 font-semibold text-muted">Empty seat</span>
-              </span>
+            <li key={i}>
+              <button type="button" onClick={onNudge} className="flex min-h-row w-full items-center gap-d14 short:min-h-row-short rounded-row border-hair border-line px-d14 py-2 text-left">
+                <span className="size-11 shrink-0 rounded-full bg-raised" />
+                <span>
+                  <span className="block text-17 font-bold text-muted">Invite a friend</span>
+                  <span className="block text-13 font-semibold text-muted">Empty seat · tap to invite</span>
+                </span>
+              </button>
             </li>
           ))}
         </ul>
