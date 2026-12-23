@@ -1,6 +1,6 @@
-# Spotlight: Product and UI Design (version one)
+# Spill It: Product and UI Design (version one)
 
-"Spotlight" is a working name. Check name and domain availability before launch.
+The product is called "Spill It" (it was built under the working name "Spotlight"). Check name and domain availability before launch.
 Read with `ARCHITECTURE.md` (how) and `REQUIREMENTS.md` (what must pass).
 
 ## 1. Product
@@ -36,7 +36,7 @@ A daily voice guessing game for a friend group, played from links in their Whats
 - **Host:** creates the group. Can rename it, set the reveal time, replace the link, remove people and send a seat link. If the host leaves or deletes their account, the earliest-joined member becomes host.
 - **Member:** plays, records, adds a birthday, asks for a gift for someone else.
 - **Visitor:** opens the group link with no account.
-- **Owner:** runs Spotlight. Receives gift requests on WhatsApp and makes gifts by hand.
+- **Owner:** runs Spill It. Receives gift requests on WhatsApp and makes gifts by hand.
 
 All players are 18 or older.
 

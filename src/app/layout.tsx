@@ -11,9 +11,9 @@ import type { ReactNode } from "react";
 import tokens from "@/ui/tokens.json";
 
 export const metadata: Metadata = {
-  title: { default: "spotlight", template: "%s · spotlight" },
+  title: { default: "Spill It", template: "%s · Spill It" },
   description: "One question a day. One friend on the spot. Guess before you hear them say it.",
-  applicationName: "spotlight",
+  applicationName: "Spill It",
 };
 
 export const viewport: Viewport = {

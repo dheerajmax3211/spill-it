@@ -454,7 +454,7 @@ function Reveal({
     void fetch(`/api/rounds/${result.roundId}/card.png`, { signal: AbortSignal.timeout?.(8_000) })
       .then((response) => (response.ok ? response.blob() : null))
       .then((blob) => {
-        if (live) setCard(blob ? new File([blob], "spotlight.png", { type: "image/png" }) : null);
+        if (live) setCard(blob ? new File([blob], "spill-it.png", { type: "image/png" }) : null);
       })
       .catch(() => {
         if (live) setCard(null);

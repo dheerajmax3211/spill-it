@@ -127,7 +127,7 @@ export async function previewImage(content: LinkContent): Promise<ImageResponse>
     (
       <div style={{ ...sheet, flexDirection: "row", justifyContent: "space-between", padding: 72, textAlign: "left" }}>
         <div style={{ display: "flex", flexDirection: "column", width: 660, gap: 32 }}>
-          <div style={{ display: "flex", fontFamily: BODY, fontSize: 34 }}>{`${group} on Spotlight`}</div>
+          <div style={{ display: "flex", fontFamily: BODY, fontSize: 34 }}>{`${group} on Spill It`}</div>
           <div style={{ display: "flex", fontFamily: DISPLAY, fontSize: question && question.length > 70 ? 54 : 68, lineHeight: 1.1 }}>
             {question ? printable(question, "Guess what they picked") : "Your friends answer. You guess."}
           </div>
@@ -187,7 +187,7 @@ export async function resultImage(result: RoundResult, groupName: string, streak
           )}
         </div>
         <div style={{ display: "flex", fontFamily: BODY, fontSize: 32 }}>
-          {`${printable(groupName, "Your group")} on Spotlight${streak > 1 ? ` · ${streak} day streak` : ""}`}
+          {`${printable(groupName, "Your group")} on Spill It${streak > 1 ? ` · ${streak} day streak` : ""}`}
         </div>
       </div>
     ),

@@ -48,9 +48,9 @@ describe("X7: rate limits", () => {
     await setNow(ist("2034-03-01T12:05:00"));
     const visitor = new Browser();
     const page = async () => (await visitor.get(`/g/${game.token}`)).bytes.toString();
-    expect(await page()).toContain("College idiots on Spotlight");
+    expect(await page()).toContain("College idiots on Spill It");
     await Promise.all(Array.from({ length: LIMIT_RULES.linkLookup.max }, () => visitor.get("/api/g/no-such-token")));
-    expect(await page()).not.toContain("College idiots on Spotlight");
+    expect(await page()).not.toContain("College idiots on Spill It");
   });
 
   it("teaser guess", async () => {

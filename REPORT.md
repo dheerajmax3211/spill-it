@@ -1,4 +1,4 @@
-# Spotlight, version one: report (23 December 2026)
+# Spill It, version one: report (23 December 2026)
 
 The game is built and runs on this Mac. It has **not** been deployed, and nobody has played it on a real phone.
 

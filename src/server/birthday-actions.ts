@@ -42,7 +42,7 @@ export async function reminder(player: Player, groupId: string, friendId: string
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Spotlight//Birthdays//EN",
+    "PRODID:-//Spill It//Birthdays//EN",
     "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
     `UID:${f.playerId}-${icsDay(birthday)}@spotlight`,
@@ -50,7 +50,7 @@ export async function reminder(player: Player, groupId: string, friendId: string
     `DTSTART;VALUE=DATE:${icsDay(date)}`,
     `DTEND;VALUE=DATE:${icsDay(addDays(date, 1))}`,
     `SUMMARY:${icsText(summary)}`,
-    `DESCRIPTION:${icsText(`From your Spotlight group ${group.name}.`)}`,
+    `DESCRIPTION:${icsText(`From your Spill It group ${group.name}.`)}`,
     "TRANSP:TRANSPARENT",
     // 09:00 on the day, whatever the calendar's own default for all-day events.
     "BEGIN:VALARM",
@@ -79,7 +79,7 @@ export async function requestGift(player: Player, groupId: string, forPlayerId: 
     values (${groupId}, ${player.id}, ${forPlayerId}, ${now()})`;
   await track(sql, "gift_requested", { playerId: player.id, groupId });
   const text =
-    `Hi! I'd like a Spotlight voice gift for ${f.displayName}, birthday ${f.birthDay} ${MONTHS[f.birthMonth - 1]}. ` +
+    `Hi! I'd like a Spill It voice gift for ${f.displayName}, birthday ${f.birthDay} ${MONTHS[f.birthMonth - 1]}. ` +
     `Our group is "${group.name}". I'm ${player.displayName}.`;
   return { whatsappUrl: `https://wa.me/${env.ownerWhatsapp}?text=${encodeURIComponent(text)}` };
 }

@@ -153,7 +153,7 @@ await step("invite: share sheet gets the question and the group link; share and 
 
 await step("link preview names the group and question, with a card image", A, async () => {
   const html = await (await fetch(`${BASE}/g/${token}`)).text();
-  expect(html).toMatch(/property="og:title" content="Flow test on Spotlight"/);
+  expect(html).toMatch(/property="og:title" content="Flow test on Spill It"/);
   expect(html).toMatch(/property="og:description" content="Asha is on the spot: [^"]+"/);
   const image = /property="og:image" content="([^"]+)"/.exec(html)[1].replaceAll("&amp;", "&");
   const response = await fetch(image);

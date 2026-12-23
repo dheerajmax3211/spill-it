@@ -108,7 +108,7 @@ export async function claimSeat(session: Session, token: string, input: SeatClai
     if (!canClaim) {
       throw new ApiError(
         "ALREADY_MEMBER",
-        "This browser has its own Spotlight seat. Open the link on the phone of the person it's for.",
+        "This browser has its own Spill It seat. Open the link on the phone of the person it's for.",
       );
     }
     if (replaces !== null) {

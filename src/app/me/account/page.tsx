@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SaveAccount, type GoogleReturn } from "@/client/containers/me";
 import { isUuid } from "@/client/paths";
 
-export const metadata: Metadata = { title: "Save my account · Spotlight" };
+export const metadata: Metadata = { title: "Save my account" };
 
 const RETURNS: readonly string[] = ["done", "none", "taken", "cancelled", "failed"] satisfies GoogleReturn[];
 

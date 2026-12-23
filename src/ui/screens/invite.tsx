@@ -19,7 +19,7 @@ export function ShareCard({ look, question, groupName }: { look: Look; question:
         <Character colour={look.colour} accessory={look.accessory} mood="smug" size={130} />
       </div>
       <p className="mt-4 flex min-h-11 w-full max-w-[266px] items-center justify-center rounded-full bg-onAccent px-4 text-16 font-bold text-accent">Guess, then hear me</p>
-      <p className="mt-8 text-13 font-bold [overflow-wrap:anywhere]">{groupName} on Spotlight</p>
+      <p className="mt-8 text-13 font-bold [overflow-wrap:anywhere]">{groupName} on Spill It</p>
     </div>
   );
 }

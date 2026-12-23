@@ -87,7 +87,7 @@ test("V2: four friends play three days", async ({ world }) => {
     // The next round is tomorrow's, so the link carries tomorrow's date or today's, never none.
     expect(post.text).toMatch(new RegExp(`Arjun picked ${literal(picked)}[.!?]? Sam and Priya got it\\. Tomorrow: Riya is on the spot\\. ${literal(group.link)}\\?d=(${world.date(0)}|${world.date(1)})$`));
     expect(post.files).toHaveLength(1);
-    expect(post.files[0]).toMatchObject({ name: "spotlight.png", type: "image/png" });
+    expect(post.files[0]).toMatchObject({ name: "spill-it.png", type: "image/png" });
     const png = Buffer.from(post.files[0]!.base64, "base64");
     expect(png.subarray(1, 4).toString()).toBe("PNG");
     expect(png.length).toBeGreaterThan(10_000);

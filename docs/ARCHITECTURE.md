@@ -1,4 +1,4 @@
-# Spotlight: Architecture (version one)
+# Spill It: Architecture (version one)
 
 Rules of the game live in `DESIGN.md`. This file says how to build them.
 

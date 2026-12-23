@@ -63,7 +63,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const scripted = request.nextUrl.pathname.startsWith("/api/test/") && !request.headers.has("origin");
   if (CHANGES.has(request.method) && !scripted && !sameOrigin(request)) {
     const refused = NextResponse.json(
-      { error: { code: "FORBIDDEN", message: "That request didn't come from Spotlight." } },
+      { error: { code: "FORBIDDEN", message: "That request didn't come from Spill It." } },
       { status: 403 },
     );
     securityHeaders(refused.headers, csp, https);

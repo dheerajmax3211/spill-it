@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { GroupBirthdays } from "@/client/containers/birthdays";
 import { isUuid } from "@/client/paths";
 
-export const metadata: Metadata = { title: "Birthdays · Spotlight" };
+export const metadata: Metadata = { title: "Birthdays" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

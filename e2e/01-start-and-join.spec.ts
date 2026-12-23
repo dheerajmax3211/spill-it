@@ -70,7 +70,7 @@ test("O1 O2 O3 O4 O5 O6 O17: a host starts a group, records, reviews, records ag
 
   await expect(heading(priya, "Now make them sweat")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("Pin the link in your group. Everyone plays from it.")).toBeVisible();
-  await expect(page.getByText("College idiots on Spotlight")).toBeVisible();
+  await expect(page.getByText("College idiots on Spill It")).toBeVisible();
   await button(priya, "Share to WhatsApp").click();
   await expect.poll(() => priya.shares.length).toBe(1);
   const shared = linkIn(priya.lastShare().text);

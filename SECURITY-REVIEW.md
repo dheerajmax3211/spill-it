@@ -103,7 +103,7 @@ Real Google was never used, so its consent screen, and what it says about an add
 4. The victim later saves their own seat with Google: `taken`. They continue as the screen suggests and land in the attacker's seat, losing their unsaved one.
 5. The victim joined another group from there; the attacker opened that group too (200).
 
-It needs the victim to open the link and agree at Google, to what is really Spotlight. A Google account already saved to a seat is not affected.
+It needs the victim to open the link and agree at Google, to what is really Spill It. A Google account already saved to a seat is not affected.
 
 **Fix:** turn manual linking off, and save a seat with `signInWithOAuth`, whose code only works in the browser that started it. When the callback finds a new login with no seat, and this browser has a seat and asked to save (a short-lived cookie set at the start), attach the new login to that player in `identities`. Do it under the player's lock (S15), keep the old `created_at` (S13, S17), and retire the anonymous login. Checking in the callback after `linkIdentity` is not enough: the attacker never needs the callback. Removing the app's own call is not enough either: the setting itself must be off.
 

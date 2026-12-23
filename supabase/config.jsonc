@@ -100,7 +100,7 @@
   },
 
   "realtime": {
-    // Not used by Spotlight.
+    // Not used by Spill It.
     "enabled": false,
     // Bind realtime via either IPv4 or IPv6. (default: IPv4)
     // "ip_version": "IPv6",
@@ -296,15 +296,15 @@
       // Every auth email shows a 6-digit code to type into the app, never a link (DESIGN §6).
       "template": {
         "confirmation": {
-          "subject": "Your Spotlight code",
+          "subject": "Your Spill It code",
           "content_path": "./supabase/templates/code.html"
         },
         "magic_link": {
-          "subject": "Your Spotlight code",
+          "subject": "Your Spill It code",
           "content_path": "./supabase/templates/code.html"
         },
         "email_change": {
-          "subject": "Your Spotlight code",
+          "subject": "Your Spill It code",
           "content_path": "./supabase/templates/code.html"
         }
       },
@@ -486,7 +486,7 @@
   },
 
   "edge_runtime": {
-    // Not used by Spotlight.
+    // Not used by Spill It.
     "enabled": false,
     // Supported request policies: `oneshot`, `per_worker`.
     // `per_worker` (default) — enables hot reload during local development.

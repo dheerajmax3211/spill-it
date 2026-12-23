@@ -49,6 +49,7 @@ describe("O15: email codes", () => {
     expect((await player.supabase.auth.updateUser({ email })).error).toBeNull();
     const first = await mail(email);
     expect(first.code).toMatch(/^\d{6}$/);
+    expect(first.html).toContain("Your Spill It code");
     expect(first.html).not.toContain("<a "); // a code, not a link
     const wrong = first.code === "000000" ? "111111" : "000000";
     expect((await player.supabase.auth.verifyOtp({ email, token: wrong, type: "email_change" })).error?.code).toBe("otp_expired");

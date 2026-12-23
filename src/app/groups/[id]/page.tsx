@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { GroupToday } from "@/client/containers/group-today";
 import { isUuid } from "@/client/paths";
 
-export const metadata: Metadata = { title: "Today · Spotlight" };
+export const metadata: Metadata = { title: "Today" };
 
 export default async function TodayPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ setup?: string }> }) {
   const [{ id }, { setup }] = await Promise.all([params, searchParams]);

@@ -45,7 +45,7 @@ export function StepsBar({ step, href, onBack }: { step: 1 | 2 | 3; href?: strin
 export function Wordmark({ size = 24 }: { size?: number }) {
   return (
     <span className="font-display font-extrabold leading-none text-accent" style={{ fontSize: `${size / 16}rem` }}>
-      spotlight
+      spill it
     </span>
   );
 }

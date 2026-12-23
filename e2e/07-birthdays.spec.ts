@@ -183,7 +183,7 @@ test.describe("B6 B7: gift requests", () => {
     await button(priya, "Message us on WhatsApp").click();
     await expect.poll(() => priya.whatsapp.length).toBe(1);
     expect(priya.whatsapp[0]!.pathname).toBe("/919000000000");
-    expect(priya.whatsapp[0]!.searchParams.get("text")).toContain("a Spotlight voice gift for Arjun");
+    expect(priya.whatsapp[0]!.searchParams.get("text")).toContain("a Spill It voice gift for Arjun");
     // B7: it is written down for the owner.
     const sql = postgres(localEnv().DATABASE_URL!, { max: 1 });
     const requests = await sql`

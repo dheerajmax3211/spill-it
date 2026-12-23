@@ -123,7 +123,7 @@ test("O15: an email and a 6-digit code bring the same seat back on another brows
   await settingsOf(priya, group);
   await expect(row(priya, "Save my account")).toContainText(address);
 
-  // A laptop that has never seen Spotlight. An unknown address is told so.
+  // A laptop that has never seen Spill It. An unknown address is told so.
   const laptop = await world.person("Priya's laptop");
   await laptop.page.goto(group.link);
   await laptop.page.getByRole("link", { name: "Or sign in with your email" }).click();

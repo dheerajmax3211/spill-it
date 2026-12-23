@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { GroupStory } from "@/client/containers/story";
 import { isUuid } from "@/client/paths";
 
-export const metadata: Metadata = { title: "The story · Spotlight" };
+export const metadata: Metadata = { title: "The story" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

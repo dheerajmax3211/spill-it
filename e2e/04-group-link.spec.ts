@@ -151,7 +151,7 @@ test("W5 W6 W7: the preview names group, spotlight and question, never the answe
   const page = await request.get(`${group.link}?d=${world.date(0)}`, crawler);
   const html = await page.text();
   const meta = (property: string) => new RegExp(`<meta property="${property}" content="([^"]*)"`).exec(html)?.[1]?.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
-  expect(meta("og:title")).toBe("College idiots on Spotlight");
+  expect(meta("og:title")).toBe("College idiots on Spill It");
   expect(meta("og:description")).toBe(`Arjun is on the spot: ${question}`);
   for (const secret of [picked, "Very secret words", "Teaser secret words"]) expect(html).not.toContain(secret);
   const image = await request.get(meta("og:image")!, crawler);

@@ -54,7 +54,7 @@ export async function getLinkPreview(token: string): Promise<LinkPreview | null>
   if (!content) return null;
   const day = localDate(now(), content.timezone);
   return {
-    title: `${content.groupName} on Spotlight`,
+    title: `${content.groupName} on Spill It`,
     description: content.spotlight
       ? `${content.spotlight.name} is on the spot: ${content.question}`
       : "Your friends answer. You guess.",

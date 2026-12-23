@@ -22,7 +22,7 @@ describe("W5: link preview", () => {
     };
 
     const before = await preview();
-    expect(before.tags).toContain("College idiots on Spotlight");
+    expect(before.tags).toContain("College idiots on Spill It");
     expect(before.tags).toContain(`${current.spotlight.name} is on the spot`);
     expect(before.tags).toContain("og:image");
 

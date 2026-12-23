@@ -18,7 +18,7 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
 export function PrivacyScreen() {
   return (
     <Page title="Privacy">
-      <p>Spotlight is a daily voice guessing game for friend groups. You must be 18 or older to play.</p>
+      <p>Spill It is a daily voice guessing game for friend groups. You must be 18 or older to play.</p>
       <h2>What we keep</h2>
       <ul>
         <li>The name and character you choose, and your birthday (day and month only) if you add it.</li>
@@ -47,7 +47,7 @@ export function PrivacyScreen() {
 export function TermsScreen() {
   return (
     <Page title="Terms">
-      <p>By playing Spotlight you agree to these terms.</p>
+      <p>By playing Spill It you agree to these terms.</p>
       <h2>Who can play</h2>
       <p>Adults only: you must be 18 or older.</p>
       <h2>Be a good friend</h2>
@@ -59,7 +59,7 @@ export function TermsScreen() {
       <h2>Your content</h2>
       <p>Your answers stay yours. You let us store them and play them to your group so the game can work. We may remove anything that breaks these terms.</p>
       <h2>The service</h2>
-      <p>Spotlight is an early version and may change, pause or stop. The daily game is free. Nothing is charged inside the app.</p>
+      <p>Spill It is an early version and may change, pause or stop. The daily game is free. Nothing is charged inside the app.</p>
     </Page>
   );
 }

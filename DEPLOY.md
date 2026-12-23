@@ -1,4 +1,4 @@
-# Deploying Spotlight
+# Deploying Spill It
 
 Nothing here has been run against a real hosted project. The steps come from the code and from the Supabase documentation as of December 2026. Dashboard labels change, so check them as you go.
 
@@ -56,10 +56,10 @@ The button appears by itself once the provider is on.
 
 Supabase's built-in sender only delivers to your own team, a couple of messages an hour, and free projects cannot edit its templates. Set up your own first.
 
-1. **Authentication → SMTP Settings**: enable custom SMTP and enter the host, port, user, password, sender address and sender name (`Spotlight`) from your email service.
+1. **Authentication → SMTP Settings**: enable custom SMTP and enter the host, port, user, password, sender address and sender name (`Spill It`) from your email service.
 2. Publish the SPF, DKIM and DMARC records your email service gives you, so that codes don't land in spam.
 3. **Authentication → Rate Limits**: raise "emails sent per hour" from the default of 30 to what your sender allows.
-4. **Authentication → Email Templates**: for **each** of *Confirm sign up*, *Magic link or OTP* and *Change email address*, set the subject to `Your Spotlight code` and paste the contents of `supabase/templates/code.html`. The templates must show `{{ .Token }}` and contain no link: the app only accepts a typed code.
+4. **Authentication → Email Templates**: for **each** of *Confirm sign up*, *Magic link or OTP* and *Change email address*, set the subject to `Your Spill It code` and paste the contents of `supabase/templates/code.html`. The templates must show `{{ .Token }}` and contain no link: the app only accepts a typed code.
 
 Test it after deploying: add your email in **Settings → Save my account**, then use it to sign in on another device.
 

@@ -1,12 +1,12 @@
-# spotlight
+# Spill It
 
 **One question a day. One friend on the spot. Guess before you hear them say it.**
 
-[![A 22 second tour of spotlight](docs/video/spotlight.gif)](docs/video/spotlight.mp4)
+[![A 22 second tour of Spill It](docs/video/spill-it.gif)](docs/video/spill-it.mp4)
 
-[Watch it with sound](docs/video/spotlight.mp4) (22 s)
+[Watch it with sound](docs/video/spill-it.mp4) (22 s)
 
-Spotlight is a daily voice guessing game for friend groups, played in the phone's browser from one link in the group chat. Each day one friend is on the spot: they pick one of four answers and say why in a voice note. Everyone else guesses the pick first, then hears it.
+Spill It is a daily voice guessing game for friend groups, played in the phone's browser from one link in the group chat. Each day one friend is on the spot: they pick one of four answers and say why in a voice note. Everyone else guesses the pick first, then hears it.
 
 ## How a day goes
 

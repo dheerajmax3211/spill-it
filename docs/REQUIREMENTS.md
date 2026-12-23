@@ -1,4 +1,4 @@
-# Spotlight: Requirement Checklist (version one)
+# Spill It: Requirement Checklist (version one)
 
 Rules: tick a box only when its proof exists. Proof = a named passing test, a screenshot path, or command output, written after the line. No proof, no tick. Never delete or reword a requirement to make it pass.
 

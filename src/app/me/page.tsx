@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Settings } from "@/client/containers/me";
 import { isUuid } from "@/client/paths";
 
-export const metadata: Metadata = { title: "Settings · Spotlight" };
+export const metadata: Metadata = { title: "Settings" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ group?: string }> }) {
   const { group } = await searchParams;

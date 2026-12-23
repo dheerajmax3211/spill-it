@@ -196,7 +196,7 @@ export function SeatScreen({ state, seat, error, onClaim }: { state: SeatState; 
     return (
       <StateScreen mood="shock" title={`This is ${seat.name}’s seat`} actions={<ButtonLink href="/">Back to the start</ButtonLink>}>
         <p>
-          This browser already has its own Spotlight seat, so it can’t take {seat.name}’s. Send them the link, or open it on their phone.
+          This browser already has its own Spill It seat, so it can’t take {seat.name}’s. Send them the link, or open it on their phone.
         </p>
       </StateScreen>
     );
