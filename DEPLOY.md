@@ -86,6 +86,7 @@ Import the repository into Vercel (the project root is this folder) and add thes
 | `GIFT_REQUEST_ENABLED` | `false` |
 | `OWNER_WHATSAPP` | Leave empty until gift requests are on. Country code and number, digits only |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Only if using the CAPTCHA |
+| `ENABLE_EXPERIMENTAL_COREPACK` | `1`, so the build uses the pnpm version in `package.json`. An older pnpm can skip FFmpeg's download |
 
 `TURNSTILE_SECRET_KEY` goes into Supabase, not the host.
 
@@ -93,7 +94,7 @@ Import the repository into Vercel (the project root is this folder) and add thes
 
 Settings to check:
 
-- Function region near the database (Mumbai is `bom1`).
+- Function region near the database. `vercel.json` sets Mumbai (`bom1`); change it if your database is elsewhere.
 - Node 22 or newer.
 - Audio conversion runs FFmpeg inside the upload route. `pnpm-workspace.yaml` lets `ffmpeg-static` download its binary during install, and a local production build includes it in that route. This has not been tried on Vercel, so record a clip right after deploying.
 
