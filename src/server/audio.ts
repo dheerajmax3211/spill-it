@@ -62,7 +62,9 @@ export async function convertRecording(input: Buffer): Promise<{ bytes: Buffer; 
         RUN,
       );
       length = await durationMs(decoded);
-    } catch {
+    } catch (error) {
+      // A binary that would not start (not shipped, not executable) is our fault: keep the recording.
+      if ((error as NodeJS.ErrnoException).syscall?.startsWith("spawn")) throw error;
       throw new ApiError("BAD_AUDIO", "That file isn't a recording we can read.");
     }
     if (!(length >= LIMITS.minAudioMs - TOLERANCE_MS)) throw new ApiError("BAD_AUDIO", "That was too short. Hold on for a second or more.");

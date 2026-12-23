@@ -27,3 +27,16 @@ describe("B6: the gift button", () => {
     expect(() => env.tokenSecret).toThrow(/32/);
   });
 });
+
+describe("the public address", () => {
+  // Vercel lists domains without "https://"; pasted like that, shared links and previews break.
+  it.each(["spill-it.example", "localhost:3000"])("is refused without http(s)://, as %j", (address) => {
+    vi.stubEnv("APP_URL", address);
+    expect(() => env.appUrl).toThrow(/APP_URL must start with https:\/\//);
+  });
+
+  it("drops a trailing slash", () => {
+    vi.stubEnv("APP_URL", "https://spill-it.example/");
+    expect(env.appUrl).toBe("https://spill-it.example");
+  });
+});

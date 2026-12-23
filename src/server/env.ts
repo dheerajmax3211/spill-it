@@ -20,7 +20,9 @@ export const env = {
     return need("DATABASE_URL", process.env.DATABASE_URL);
   },
   get appUrl() {
-    return need("APP_URL", process.env.APP_URL).replace(/\/+$/, "");
+    const url = need("APP_URL", process.env.APP_URL).replace(/\/+$/, "");
+    if (!/^https?:\/\//.test(url)) throw new Error("APP_URL must start with https:// (http:// on your own machine).");
+    return url;
   },
   get tokenSecret() {
     const secret = need("TOKEN_SECRET", process.env.TOKEN_SECRET);
