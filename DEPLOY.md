@@ -7,7 +7,7 @@ You need:
 - a Supabase project (choose a region near your players; for India, Mumbai);
 - an email sending service with SMTP details, and a sender address on a domain you control;
 - a host that runs Next.js on Node. The steps below use Vercel;
-- the public address the app will have, for example `https://spotlight.example.com`. HTTPS is required: browsers allow the microphone only on HTTPS.
+- the public address the app will have, for example `https://your-app.vercel.app`. HTTPS is required: browsers allow the microphone only on HTTPS.
 
 Cost and plan limits are in `docs/ARCHITECTURE.md` §12. **Vercel's Hobby plan is for non-commercial use: do not switch gift requests on while on it.**
 
@@ -105,6 +105,12 @@ There is no worker and no cron job. Rounds are settled when somebody opens the a
 Rate limits use the caller's address from `x-real-ip`, or else the first entry of `x-forwarded-for`. Vercel sets these itself. Behind your own proxy, make it **overwrite** both with the real address; if it passes on what the caller sent, the limits can be walked around.
 
 ## 6. Check the live site
+
+```bash
+pnpm check:live https://<your-address>
+```
+
+It only reads. It prints a PASS or FAIL line for each check and exits non-zero if one fails: the home page is 200 with `Spill It` in the title, `/api/test/clock` is 404, and the `Content-Security-Policy` and `Strict-Transport-Security` headers are there. The same checks by hand:
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' https://<your-address>/api/test/clock   # must print 404
